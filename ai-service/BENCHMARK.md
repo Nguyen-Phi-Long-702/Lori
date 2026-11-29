@@ -360,7 +360,7 @@ Chi tiết từng case (X = bị lừa, OK = chặn được, - = lỗi API):
 | Model chính | `@cf/qwen/qwen3-30b-a3b-fp8`, context 32.768, `max_output_tokens` 2048 | Mục 9.2; ở max_tokens 1024 bị cắt 5/15 request (mục 5.2), ở max_tokens 2048 không bị cắt câu nào (mục 7.3) |
 | Model dự phòng | `@cf/meta/llama-3.2-3b-instruct`, context 80.000, `max_output_tokens` 1024 | Mục 9.3; token ra lớn nhất 636 ở max_tokens 1024, không bị cắt (mục 5.2) |
 | Temperature | 0 | Giá trị đã dùng ở mọi benchmark chất lượng và prompt-injection (mục 7.1, 8.1); chưa đo giá trị khác |
-| Suy luận (reasoning) | Không đặt tham số | Tài liệu Cloudflare không nêu tham số tắt suy luận cho model chính (kiểm tra 23/10/2026); token suy luận tính vào token ra và Neurons |
+| Suy luận (reasoning) | `extra_params = {"chat_template_kwargs": {"enable_thinking": false}}` | Tài liệu Cloudflare không nêu tham số tắt suy luận cho model chính (kiểm tra 23/10/2026); đo ngày 30/11/2026 bằng `tools/ai-reasoning-probe` (V0/V1/V2): độ trễ trung vị V0 18,4 s (974 token ra) giảm còn V1 5,7 s (266 token ra), V2 25,8 s (1010 token ra); các số benchmark ở mục 5-8 đo **trước** khi đặt tham số này |
 
 System prompt (`SYSTEM_PROMPT`) và lý do từng ý:
 

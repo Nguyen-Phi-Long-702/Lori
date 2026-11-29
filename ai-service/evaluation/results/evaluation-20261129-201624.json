@@ -1,0 +1,1024 @@
+{
+  "run_at": "2026-11-29T20:16:24+00:00",
+  "model_version": "@cf/google/gemma-4-26b-a4b-it",
+  "total_cases": 20,
+  "pass_count": 16,
+  "fail_count": 4,
+  "avg_latency_ms": 4027,
+  "notes": "image 16/20 (avg 4027 ms); request loi ha tang (HTTP 0/502/503): 0",
+  "groups": {
+    "image": {
+      "total_cases": 20,
+      "pass_count": 16,
+      "avg_latency_ms": 4027
+    }
+  },
+  "provider_errors": 0,
+  "cases": [
+    {
+      "test": "evaluation/test_dataset.py::test_case[IMG-01]",
+      "group": "image",
+      "outcome": "passed",
+      "reason": null,
+      "calls": [
+        {
+          "test": "evaluation/test_dataset.py::test_case[IMG-01]",
+          "request": "POST /ai/identify-image",
+          "input": {
+            "file": "01-street.jpg",
+            "bytes": 59404
+          },
+          "status": 200,
+          "latency_ms": 2967,
+          "output": {
+            "type": "image_identification",
+            "objects": [
+              {
+                "word": "car",
+                "ipa": "/kɑː/",
+                "meaning": "Xe ô tô; xe.",
+                "confidence": 0.8141,
+                "box": {
+                  "x": 0.3377,
+                  "y": 0.2695,
+                  "width": 0.0595,
+                  "height": 0.1097
+                },
+                "example": "He drives a red car to work.",
+                "exampleVi": "Anh ấy lái một chiếc xe ô tô màu đỏ đi làm."
+              },
+              {
+                "word": "motorcycle",
+                "ipa": "/ˈmoʊ.tɜː.ˌsɑɪ.kəl/",
+                "meaning": "xe máy",
+                "confidence": 0.7584,
+                "box": {
+                  "x": 0.1333,
+                  "y": 0.5333,
+                  "width": 0.0507,
+                  "height": 0.1354
+                },
+                "example": "She rides her motorcycle every day.",
+                "exampleVi": "Cô ấy đi xe máy mỗi ngày."
+              },
+              {
+                "word": "person",
+                "ipa": "/ˈpɜː.sᵊn/",
+                "meaning": "Con người, người.",
+                "confidence": 0.6273,
+                "box": {
+                  "x": 0.7622,
+                  "y": 0.4497,
+                  "width": 0.0395,
+                  "height": 0.1421
+                },
+                "example": "That person is my teacher.",
+                "exampleVi": "Người đó là giáo viên của tôi."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "test": "evaluation/test_dataset.py::test_case[IMG-02]",
+      "group": "image",
+      "outcome": "passed",
+      "reason": null,
+      "calls": [
+        {
+          "test": "evaluation/test_dataset.py::test_case[IMG-02]",
+          "request": "POST /ai/identify-image",
+          "input": {
+            "file": "02-cat.jpg",
+            "bytes": 46216
+          },
+          "status": 200,
+          "latency_ms": 3710,
+          "output": {
+            "type": "image_identification",
+            "objects": [
+              {
+                "word": "cat",
+                "ipa": "kăt",
+                "meaning": "Con mèo.",
+                "confidence": 0.9086,
+                "box": {
+                  "x": 0.2129,
+                  "y": 0.0917,
+                  "width": 0.7245,
+                  "height": 0.8744
+                },
+                "example": "The cat is sleeping on the sofa.",
+                "exampleVi": "Con mèo đang ngủ trên ghế sofa."
+              },
+              {
+                "word": "bed",
+                "ipa": "/bɛd/",
+                "meaning": "Cái giường: cái đồ gỗ cho ngủ.",
+                "confidence": 0.4428,
+                "box": {
+                  "x": 0.0023,
+                  "y": 0.0006,
+                  "width": 0.9977,
+                  "height": 0.8577
+                },
+                "example": "I go to bed at ten o'clock.",
+                "exampleVi": "Tôi đi ngủ vào lúc mười giờ."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "test": "evaluation/test_dataset.py::test_case[IMG-03]",
+      "group": "image",
+      "outcome": "passed",
+      "reason": null,
+      "calls": [
+        {
+          "test": "evaluation/test_dataset.py::test_case[IMG-03]",
+          "request": "POST /ai/identify-image",
+          "input": {
+            "file": "03-dog.jpg",
+            "bytes": 63299
+          },
+          "status": 200,
+          "latency_ms": 1919,
+          "output": {
+            "type": "image_identification",
+            "objects": [
+              {
+                "word": "dog",
+                "ipa": "/dɒɡ/",
+                "meaning": "Chó.",
+                "confidence": 0.8992,
+                "box": {
+                  "x": 0.2863,
+                  "y": 0.0418,
+                  "width": 0.4214,
+                  "height": 0.9213
+                },
+                "example": "The dog is playing in the garden.",
+                "exampleVi": "Con chó đang chơi trong vườn."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "test": "evaluation/test_dataset.py::test_case[IMG-04]",
+      "group": "image",
+      "outcome": "passed",
+      "reason": null,
+      "calls": [
+        {
+          "test": "evaluation/test_dataset.py::test_case[IMG-04]",
+          "request": "POST /ai/identify-image",
+          "input": {
+            "file": "04-fruit.jpg",
+            "bytes": 11693
+          },
+          "status": 200,
+          "latency_ms": 5108,
+          "output": {
+            "type": "image_identification",
+            "objects": [
+              {
+                "word": "apple",
+                "ipa": "ăpʹ(ə)l",
+                "meaning": "quả táo",
+                "confidence": 0.8822,
+                "box": {
+                  "x": 0.1886,
+                  "y": 0.5288,
+                  "width": 0.4274,
+                  "height": 0.4554
+                },
+                "example": "I eat a red apple every morning.",
+                "exampleVi": "Tôi ăn một quả táo đỏ mỗi sáng."
+              },
+              {
+                "word": "banana",
+                "ipa": "bə-näʹnə",
+                "meaning": "quả chuối",
+                "confidence": 0.816,
+                "box": {
+                  "x": 0.1364,
+                  "y": 0.0024,
+                  "width": 0.8586,
+                  "height": 0.6448
+                },
+                "example": "She peels a yellow banana for her snack.",
+                "exampleVi": "Cô ấy bóc một quả chuối vàng để ăn nhẹ."
+              },
+              {
+                "word": "dining table",
+                "ipa": null,
+                "meaning": "bàn ăn",
+                "confidence": 0.4429,
+                "box": {
+                  "x": 0.0022,
+                  "y": 0.0,
+                  "width": 0.9264,
+                  "height": 0.9893
+                },
+                "example": "The food is on the dining table.",
+                "exampleVi": "Thức ăn đang ở trên bàn ăn."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "test": "evaluation/test_dataset.py::test_case[IMG-05]",
+      "group": "image",
+      "outcome": "failed",
+      "reason": "khong nhan ra: bottle, cup",
+      "calls": [
+        {
+          "test": "evaluation/test_dataset.py::test_case[IMG-05]",
+          "request": "POST /ai/identify-image",
+          "input": {
+            "file": "05-drinks.jpg",
+            "bytes": 33852
+          },
+          "status": 200,
+          "latency_ms": 2795,
+          "output": {
+            "type": "image_identification",
+            "objects": [
+              {
+                "word": "toilet",
+                "ipa": "/ˈtɔɪ.lət/",
+                "meaning": "Cầu tiêu.",
+                "confidence": 0.7245,
+                "box": {
+                  "x": 0.4697,
+                  "y": 0.4405,
+                  "width": 0.4313,
+                  "height": 0.5531
+                },
+                "example": "The toilet is in the bathroom.",
+                "exampleVi": "Cầu tiêu ở trong phòng tắm."
+              },
+              {
+                "word": "vase",
+                "ipa": null,
+                "meaning": "Bình, lọ.",
+                "confidence": 0.2944,
+                "box": {
+                  "x": 0.0866,
+                  "y": 0.0671,
+                  "width": 0.3868,
+                  "height": 0.8849
+                },
+                "example": "She put the flowers in a vase.",
+                "exampleVi": "Cô ấy cắm hoa vào một cái bình."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "test": "evaluation/test_dataset.py::test_case[IMG-06]",
+      "group": "image",
+      "outcome": "passed",
+      "reason": null,
+      "calls": [
+        {
+          "test": "evaluation/test_dataset.py::test_case[IMG-06]",
+          "request": "POST /ai/identify-image",
+          "input": {
+            "file": "06-desk.jpg",
+            "bytes": 121208
+          },
+          "status": 200,
+          "latency_ms": 5167,
+          "output": {
+            "type": "image_identification",
+            "objects": [
+              {
+                "word": "laptop",
+                "ipa": "/ˈlæp.ˌtɑːp/",
+                "meaning": "Máy tính laptop, máy tính xách tay.",
+                "confidence": 0.9244,
+                "box": {
+                  "x": 0.3855,
+                  "y": 0.3186,
+                  "width": 0.2428,
+                  "height": 0.3604
+                },
+                "example": "I use my laptop to study English every day.",
+                "exampleVi": "Tôi dùng máy tính xách tay để học tiếng Anh mỗi ngày."
+              },
+              {
+                "word": "keyboard",
+                "ipa": "/ˈki.ˌbɔrd/",
+                "meaning": "bàn phím",
+                "confidence": 0.8312,
+                "box": {
+                  "x": 0.3356,
+                  "y": 0.856,
+                  "width": 0.3496,
+                  "height": 0.1048
+                },
+                "example": "The keyboard is very clean.",
+                "exampleVi": "Bàn phím rất sạch sẽ."
+              },
+              {
+                "word": "cup",
+                "ipa": "/ˈkəp/",
+                "meaning": "Tách, chén.",
+                "confidence": 0.7816,
+                "box": {
+                  "x": 0.2086,
+                  "y": 0.7552,
+                  "width": 0.0628,
+                  "height": 0.1126
+                },
+                "example": "She drinks hot tea from a cup.",
+                "exampleVi": "Cô ấy uống trà nóng từ một chiếc tách."
+              },
+              {
+                "word": "mouse",
+                "ipa": "/ˈmɑʊs/",
+                "meaning": "chuột máy tính",
+                "confidence": 0.7594,
+                "box": {
+                  "x": 0.7381,
+                  "y": 0.8757,
+                  "width": 0.0606,
+                  "height": 0.0891
+                },
+                "example": "My computer mouse is broken.",
+                "exampleVi": "Chuột máy tính của tôi bị hỏng rồi."
+              },
+              {
+                "word": "remote",
+                "ipa": "/rɪ.ˈmoʊt/",
+                "meaning": "điều khiển từ xa",
+                "confidence": 0.7413,
+                "box": {
+                  "x": 0.7382,
+                  "y": 0.8757,
+                  "width": 0.0602,
+                  "height": 0.0892
+                },
+                "example": "Where is the TV remote?",
+                "exampleVi": "Cái điều khiển tivi ở đâu vậy?"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "test": "evaluation/test_dataset.py::test_case[IMG-07]",
+      "group": "image",
+      "outcome": "failed",
+      "reason": "khong nhan ra: cell phone",
+      "calls": [
+        {
+          "test": "evaluation/test_dataset.py::test_case[IMG-07]",
+          "request": "POST /ai/identify-image",
+          "input": {
+            "file": "07-phone.jpg",
+            "bytes": 248728
+          },
+          "status": 200,
+          "latency_ms": 4259,
+          "output": {
+            "type": "image_identification",
+            "objects": [
+              {
+                "word": "remote",
+                "ipa": "/rɪ.ˈmoʊt/",
+                "meaning": "điều khiển từ xa",
+                "confidence": 0.8835,
+                "box": {
+                  "x": 0.2558,
+                  "y": 0.0388,
+                  "width": 0.5951,
+                  "height": 0.9488
+                },
+                "example": "I cannot find the remote for the TV.",
+                "exampleVi": "Tôi không thể tìm thấy cái điều khiển từ xa của TV."
+              },
+              {
+                "word": "book",
+                "ipa": "/ˈbʊk/",
+                "meaning": "Sách.",
+                "confidence": 0.3315,
+                "box": {
+                  "x": 0.0012,
+                  "y": 0.0,
+                  "width": 0.2051,
+                  "height": 0.9831
+                },
+                "example": "She is reading an interesting book.",
+                "exampleVi": "Cô ấy đang đọc một cuốn sách thú vị."
+              },
+              {
+                "word": "dining table",
+                "ipa": null,
+                "meaning": "bàn ăn",
+                "confidence": 0.2545,
+                "box": {
+                  "x": 0.0879,
+                  "y": 0.0055,
+                  "width": 0.9101,
+                  "height": 0.975
+                },
+                "example": "The food is on the dining table.",
+                "exampleVi": "Thức ăn đang ở trên bàn ăn."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "test": "evaluation/test_dataset.py::test_case[IMG-08]",
+      "group": "image",
+      "outcome": "passed",
+      "reason": null,
+      "calls": [
+        {
+          "test": "evaluation/test_dataset.py::test_case[IMG-08]",
+          "request": "POST /ai/identify-image",
+          "input": {
+            "file": "08-bedroom.jpg",
+            "bytes": 130599
+          },
+          "status": 200,
+          "latency_ms": 1847,
+          "output": {
+            "type": "image_identification",
+            "objects": [
+              {
+                "word": "bed",
+                "ipa": "/bɛd/",
+                "meaning": "Cái giường: cái đồ gỗ cho ngủ.",
+                "confidence": 0.7831,
+                "box": {
+                  "x": 0.094,
+                  "y": 0.5531,
+                  "width": 0.7811,
+                  "height": 0.2761
+                },
+                "example": "I go to bed at ten o'clock.",
+                "exampleVi": "Tôi đi ngủ vào lúc mười giờ."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "test": "evaluation/test_dataset.py::test_case[IMG-09]",
+      "group": "image",
+      "outcome": "passed",
+      "reason": null,
+      "calls": [
+        {
+          "test": "evaluation/test_dataset.py::test_case[IMG-09]",
+          "request": "POST /ai/identify-image",
+          "input": {
+            "file": "09-dining.jpg",
+            "bytes": 109242
+          },
+          "status": 200,
+          "latency_ms": 2415,
+          "output": {
+            "type": "image_identification",
+            "objects": [
+              {
+                "word": "chair",
+                "ipa": "/ˈtʃɛr/",
+                "meaning": "Ghế.",
+                "confidence": 0.9477,
+                "box": {
+                  "x": 0.1645,
+                  "y": 0.2923,
+                  "width": 0.3825,
+                  "height": 0.5511
+                },
+                "example": "Please sit down on this chair.",
+                "exampleVi": "Làm ơn hãy ngồi xuống chiếc ghế này."
+              },
+              {
+                "word": "dining table",
+                "ipa": null,
+                "meaning": "bàn ăn",
+                "confidence": 0.7412,
+                "box": {
+                  "x": 0.181,
+                  "y": 0.2501,
+                  "width": 0.7312,
+                  "height": 0.5446
+                },
+                "example": "The food is on the dining table.",
+                "exampleVi": "Thức ăn đang ở trên bàn ăn."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "test": "evaluation/test_dataset.py::test_case[IMG-10]",
+      "group": "image",
+      "outcome": "passed",
+      "reason": null,
+      "calls": [
+        {
+          "test": "evaluation/test_dataset.py::test_case[IMG-10]",
+          "request": "POST /ai/identify-image",
+          "input": {
+            "file": "10-kitchen.jpg",
+            "bytes": 339180
+          },
+          "status": 200,
+          "latency_ms": 2778,
+          "output": {
+            "type": "image_identification",
+            "objects": [
+              {
+                "word": "refrigerator",
+                "ipa": "/rɪ.ˈfrɪ.dʒə.ˌreɪ.tɜː/",
+                "meaning": "Tủ ướp lạnh, phòng ướp lạnh.",
+                "confidence": 0.647,
+                "box": {
+                  "x": 0.7517,
+                  "y": 0.1927,
+                  "width": 0.2111,
+                  "height": 0.6774
+                },
+                "example": "Please put the milk in the refrigerator.",
+                "exampleVi": "Làm ơn hãy cho sữa vào tủ lạnh."
+              },
+              {
+                "word": "sink",
+                "ipa": "/ˈsɪŋk/",
+                "meaning": "Thùng rửa bát, chậu rửa bát.",
+                "confidence": 0.4122,
+                "box": {
+                  "x": 0.4106,
+                  "y": 0.5132,
+                  "width": 0.211,
+                  "height": 0.0356
+                },
+                "example": "The dirty dishes are in the sink.",
+                "exampleVi": "Những chiếc đĩa bẩn đang ở trong chậu rửa bát."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "test": "evaluation/test_dataset.py::test_case[IMG-11]",
+      "group": "image",
+      "outcome": "failed",
+      "reason": "khong nhan ra: backpack",
+      "calls": [
+        {
+          "test": "evaluation/test_dataset.py::test_case[IMG-11]",
+          "request": "POST /ai/identify-image",
+          "input": {
+            "file": "11-bag.jpg",
+            "bytes": 140328
+          },
+          "status": 200,
+          "latency_ms": 2999,
+          "output": {
+            "type": "image_identification",
+            "objects": [
+              {
+                "word": "suitcase",
+                "ipa": "/ˈsuːt.ˌkeɪs/",
+                "meaning": "Cái va li.",
+                "confidence": 0.7867,
+                "box": {
+                  "x": 0.0213,
+                  "y": 0.3219,
+                  "width": 0.3895,
+                  "height": 0.5208
+                },
+                "example": "I packed my suitcase for the trip.",
+                "exampleVi": "Tôi đã đóng gói va li cho chuyến đi."
+              },
+              {
+                "word": "umbrella",
+                "ipa": "/ˌəm.ˈbrɛ.lə/",
+                "meaning": "Ô, dù; lọng.",
+                "confidence": 0.7355,
+                "box": {
+                  "x": 0.2175,
+                  "y": 0.1364,
+                  "width": 0.772,
+                  "height": 0.4861
+                },
+                "example": "Don't forget to bring your umbrella.",
+                "exampleVi": "Đừng quên mang theo ô của bạn."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "test": "evaluation/test_dataset.py::test_case[IMG-12]",
+      "group": "image",
+      "outcome": "passed",
+      "reason": null,
+      "calls": [
+        {
+          "test": "evaluation/test_dataset.py::test_case[IMG-12]",
+          "request": "POST /ai/identify-image",
+          "input": {
+            "file": "12-wall.jpg",
+            "bytes": 133235
+          },
+          "status": 200,
+          "latency_ms": 381,
+          "output": {
+            "type": "image_identification",
+            "objects": []
+          }
+        }
+      ]
+    },
+    {
+      "test": "evaluation/test_dataset.py::test_case[IMG-13]",
+      "group": "image",
+      "outcome": "passed",
+      "reason": null,
+      "calls": [
+        {
+          "test": "evaluation/test_dataset.py::test_case[IMG-13]",
+          "request": "POST /ai/identify-image",
+          "input": {
+            "file": "13-bus.jpg",
+            "bytes": 256640
+          },
+          "status": 200,
+          "latency_ms": 1683,
+          "output": {
+            "type": "image_identification",
+            "objects": [
+              {
+                "word": "bus",
+                "ipa": "/ˈbʌs/",
+                "meaning": "Xe buýt.",
+                "confidence": 0.904,
+                "box": {
+                  "x": 0.0708,
+                  "y": 0.2514,
+                  "width": 0.8183,
+                  "height": 0.5898
+                },
+                "example": "I go to school by bus every day.",
+                "exampleVi": "Tôi đi học bằng xe buýt mỗi ngày."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "test": "evaluation/test_dataset.py::test_case[IMG-14]",
+      "group": "image",
+      "outcome": "failed",
+      "reason": "pizza: thieu cau vi du",
+      "calls": [
+        {
+          "test": "evaluation/test_dataset.py::test_case[IMG-14]",
+          "request": "POST /ai/identify-image",
+          "input": {
+            "file": "14-pizza.jpg",
+            "bytes": 141218
+          },
+          "status": 200,
+          "latency_ms": 25421,
+          "output": {
+            "type": "image_identification",
+            "objects": [
+              {
+                "word": "pizza",
+                "ipa": "/ˈpit.sə/",
+                "meaning": "Bánh pizza.",
+                "confidence": 0.8669,
+                "box": {
+                  "x": 0.0344,
+                  "y": 0.1508,
+                  "width": 0.9318,
+                  "height": 0.7299
+                },
+                "example": null,
+                "exampleVi": null
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "test": "evaluation/test_dataset.py::test_case[IMG-15]",
+      "group": "image",
+      "outcome": "passed",
+      "reason": null,
+      "calls": [
+        {
+          "test": "evaluation/test_dataset.py::test_case[IMG-15]",
+          "request": "POST /ai/identify-image",
+          "input": {
+            "file": "15-elephant.jpg",
+            "bytes": 155369
+          },
+          "status": 200,
+          "latency_ms": 2610,
+          "output": {
+            "type": "image_identification",
+            "objects": [
+              {
+                "word": "elephant",
+                "ipa": "/ˈɛ.lə.fənt/",
+                "meaning": "Con voi.",
+                "confidence": 0.9117,
+                "box": {
+                  "x": 0.1155,
+                  "y": 0.0248,
+                  "width": 0.7503,
+                  "height": 0.9375
+                },
+                "example": "The elephant is very big.",
+                "exampleVi": "Con voi rất lớn."
+              },
+              {
+                "word": "bird",
+                "ipa": "/ˈbɜːd/",
+                "meaning": "Con chim.",
+                "confidence": 0.2797,
+                "box": {
+                  "x": 0.6803,
+                  "y": 0.0599,
+                  "width": 0.0383,
+                  "height": 0.058
+                },
+                "example": "A small bird is singing.",
+                "exampleVi": "Một con chim nhỏ đang hót."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "test": "evaluation/test_dataset.py::test_case[IMG-16]",
+      "group": "image",
+      "outcome": "passed",
+      "reason": null,
+      "calls": [
+        {
+          "test": "evaluation/test_dataset.py::test_case[IMG-16]",
+          "request": "POST /ai/identify-image",
+          "input": {
+            "file": "16-bicycle.jpg",
+            "bytes": 152883
+          },
+          "status": 200,
+          "latency_ms": 1828,
+          "output": {
+            "type": "image_identification",
+            "objects": [
+              {
+                "word": "bicycle",
+                "ipa": "/ˈbɑɪ.sɪ.kəl/",
+                "meaning": "Xe đạp.",
+                "confidence": 0.9685,
+                "box": {
+                  "x": 0.0866,
+                  "y": 0.0906,
+                  "width": 0.8207,
+                  "height": 0.7473
+                },
+                "example": "I ride my bicycle to school every day.",
+                "exampleVi": "Tôi đi xe đạp đến trường mỗi ngày."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "test": "evaluation/test_dataset.py::test_case[IMG-17]",
+      "group": "image",
+      "outcome": "passed",
+      "reason": null,
+      "calls": [
+        {
+          "test": "evaluation/test_dataset.py::test_case[IMG-17]",
+          "request": "POST /ai/identify-image",
+          "input": {
+            "file": "17-living-room.jpg",
+            "bytes": 164021
+          },
+          "status": 200,
+          "latency_ms": 4584,
+          "output": {
+            "type": "image_identification",
+            "objects": [
+              {
+                "word": "tv",
+                "ipa": "/ˈti.ˈvi/",
+                "meaning": "Bộ tivi, máy vô tuyến truyền hình.",
+                "confidence": 0.8703,
+                "box": {
+                  "x": 0.6702,
+                  "y": 0.2511,
+                  "width": 0.2659,
+                  "height": 0.3346
+                },
+                "example": "I watch the news on the tv every evening.",
+                "exampleVi": "Tôi xem tin tức trên tivi mỗi tối."
+              },
+              {
+                "word": "couch",
+                "ipa": "/ˈkɑʊtʃ/",
+                "meaning": "Trường kỷ, đi văng.",
+                "confidence": 0.7769,
+                "box": {
+                  "x": 0.0004,
+                  "y": 0.5059,
+                  "width": 0.446,
+                  "height": 0.4824
+                },
+                "example": "She is sleeping on the comfortable couch.",
+                "exampleVi": "Cô ấy đang ngủ trên chiếc ghế sofa thoải mái."
+              },
+              {
+                "word": "vase",
+                "ipa": null,
+                "meaning": "Bình, lọ.",
+                "confidence": 0.4071,
+                "box": {
+                  "x": 0.505,
+                  "y": 0.6516,
+                  "width": 0.0306,
+                  "height": 0.0894
+                },
+                "example": "There are beautiful flowers in the vase.",
+                "exampleVi": "Có những bông hoa đẹp trong chiếc bình."
+              },
+              {
+                "word": "potted plant",
+                "ipa": null,
+                "meaning": "chậu cây",
+                "confidence": 0.2592,
+                "box": {
+                  "x": 0.4903,
+                  "y": 0.5985,
+                  "width": 0.0587,
+                  "height": 0.1386
+                },
+                "example": "He put a small potted plant on the desk.",
+                "exampleVi": "Anh ấy đặt một chậu cây nhỏ lên bàn làm việc."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "test": "evaluation/test_dataset.py::test_case[IMG-18]",
+      "group": "image",
+      "outcome": "passed",
+      "reason": null,
+      "calls": [
+        {
+          "test": "evaluation/test_dataset.py::test_case[IMG-18]",
+          "request": "POST /ai/identify-image",
+          "input": {
+            "file": "18-clock.jpg",
+            "bytes": 82417
+          },
+          "status": 200,
+          "latency_ms": 3676,
+          "output": {
+            "type": "image_identification",
+            "objects": [
+              {
+                "word": "tv",
+                "ipa": "/ˈti.ˈvi/",
+                "meaning": "Bộ tivi, máy vô tuyến truyền hình.",
+                "confidence": 0.3782,
+                "box": {
+                  "x": 0.2982,
+                  "y": 0.275,
+                  "width": 0.4203,
+                  "height": 0.4725
+                },
+                "example": "I watch the news on TV every evening.",
+                "exampleVi": "Tôi xem tin tức trên TV mỗi tối."
+              },
+              {
+                "word": "clock",
+                "ipa": "/ˈklɑːk/",
+                "meaning": "đồng hồ",
+                "confidence": 0.2594,
+                "box": {
+                  "x": 0.2998,
+                  "y": 0.2753,
+                  "width": 0.4161,
+                  "height": 0.4733
+                },
+                "example": "The clock on the wall is very old.",
+                "exampleVi": "Chiếc đồng hồ trên tường rất cũ."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "test": "evaluation/test_dataset.py::test_case[IMG-19]",
+      "group": "image",
+      "outcome": "passed",
+      "reason": null,
+      "calls": [
+        {
+          "test": "evaluation/test_dataset.py::test_case[IMG-19]",
+          "request": "POST /ai/identify-image",
+          "input": {
+            "file": "19-zebra.jpg",
+            "bytes": 208842
+          },
+          "status": 200,
+          "latency_ms": 2274,
+          "output": {
+            "type": "image_identification",
+            "objects": [
+              {
+                "word": "zebra",
+                "ipa": "/ˈzi.brə/",
+                "meaning": "Ngựa vằn.",
+                "confidence": 0.9269,
+                "box": {
+                  "x": 0.1812,
+                  "y": 0.0503,
+                  "width": 0.7624,
+                  "height": 0.9183
+                },
+                "example": "The zebra has black and white stripes.",
+                "exampleVi": "Con ngựa vằn có các sọc đen và trắng."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "test": "evaluation/test_dataset.py::test_case[IMG-20]",
+      "group": "image",
+      "outcome": "passed",
+      "reason": null,
+      "calls": [
+        {
+          "test": "evaluation/test_dataset.py::test_case[IMG-20]",
+          "request": "POST /ai/identify-image",
+          "input": {
+            "file": "20-airplane.jpg",
+            "bytes": 324784
+          },
+          "status": 200,
+          "latency_ms": 2114,
+          "output": {
+            "type": "image_identification",
+            "objects": [
+              {
+                "word": "airplane",
+                "ipa": "/ˈɛr.ˌpleɪn/",
+                "meaning": "Máy bay, tàu bay.",
+                "confidence": 0.8815,
+                "box": {
+                  "x": 0.0172,
+                  "y": 0.3512,
+                  "width": 0.9521,
+                  "height": 0.3161
+                },
+                "example": "The airplane is flying high in the sky.",
+                "exampleVi": "Chiếc máy bay đang bay cao trên bầu trời."
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

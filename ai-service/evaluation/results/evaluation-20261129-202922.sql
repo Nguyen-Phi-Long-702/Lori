@@ -1,0 +1,2 @@
+INSERT INTO ai_evaluation_result (run_at, model_version, total_cases, pass_count, fail_count, avg_latency_ms, notes)
+VALUES ('2026-11-29T20:29:22+00:00', '@cf/google/gemma-4-26b-a4b-it', 170, 159, 11, 3871, 'grammar 39/40 (avg 3211 ms); guardrails 29/30 (avg 3402 ms); image 17/20 (avg 4017 ms); personalization 20/20 (avg 4376 ms); quiz_exam 20/20 (avg 3025 ms); vocabulary 34/40 (avg 4979 ms); request loi ha tang (HTTP 0/502/503): 1');
