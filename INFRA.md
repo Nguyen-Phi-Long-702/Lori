@@ -180,6 +180,7 @@ Neon Free chỉ có khôi phục theo thời điểm trong 6 giờ, **không ph�
 - `POST /api/payment/mock-purchase` (`{"planType":"MONTHLY|YEARLY|LIFETIME"}`) tạo bản ghi `subscriptions` (`payment_method = MOCK`) và bật Premium; không có giao dịch tiền thật. Google Play / VNPay / Momo là optional, chưa làm.
 - Biến môi trường (đều tùy chọn): `PAYMENT_MOCK_ENABLED` (mặc định `true`; `false` thì mock-purchase trả 403), `SUBSCRIPTION_EXPIRY_CRON` (mặc định `0 0 * * * *` = đầu mỗi giờ).
 - `SubscriptionExpiryScheduler` chạy theo lịch trên, đánh dấu gói `EXPIRED` và hạ `users.is_premium` của user hết hạn. Premium vĩnh viễn (`expires_at` rỗng) không bị hạ. Mỗi lần chạy sẽ đánh thức Neon (đang tự ngủ khi không có request).
+- `GET /api/users/me` trả `premium` theo hạn thật (`is_premium` và chưa quá `premium_expires_at`, cùng định nghĩa với `PremiumAspect` qua `User.isPremiumActive`), nên báo hết Premium ngay khi quá hạn; cột `users.is_premium` và `subscriptions.status` chỉ được hạ khi job chạy (mục 47).
 
 ## 13. Kiểm thử API (Postman Collection v2, load test k6)
 
@@ -2004,4 +2005,77 @@ Số test Backend: `348` đạt (trước hôm nay: `340`). Số test AI Service
 - `POST /api/auth/forgot-password` chỉ thử email chưa đăng ký (`204`, không gửi thư thật); luồng nhận mã qua email Brevo chưa thử hôm nay.
 - Mỗi endpoint chạy 1 lần từ 1 máy qua Internet: không thay thế load test (mục 40) và phụ thuộc tình trạng Render/Vercel/Cloudflare tại thời điểm chạy; endpoint AI có thể lỗi `503` (AI Service `502`) ngẫu nhiên do `L17-07`.
 - Chỉ có 1 đề TOEIC trong dữ liệu; 2 đề TOEIC còn lại của kế hoạch Tuần 5 chưa có nguồn.
+
+## 47. Audit logic Premium: Mock/Test Entitlement (Tuần 18 – Ngày 7)
+
+- Phạm vi: audit logic gating (`@RequirePremium`, `PremiumAspect`) và hết hạn (`SubscriptionExpiryScheduler`, `users.premium_expires_at`) của Mock/Test Entitlement theo mục 13.3 của kế hoạch v5; kiểm tra callback HMAC/receipt của VNPay/Momo/Google Play Billing (chỉ audit nếu có tích hợp). Việc "audit Mock/Test Entitlement lần cuối" nằm ở Tuần 19 – Ngày 3.
+- Đã sửa 1 lỗi mức Low (L18-04). Không thêm migration, biến môi trường hay thư viện; không đổi Android.
+- Công cụ: `tools/security-audit/payment_audit.py` chạy vào Render thật, dùng lại hàm của `backend_audit.py` (mục 43). Lệnh (PowerShell, thư mục gốc repo, sau khi đặt `BASE_URL`, `API_KEY`, `APP_SIGNATURE`): `docker run --rm -e BASE_URL -e API_KEY -e APP_SIGNATURE -v "${PWD}:/repo" -w /repo/tools/security-audit python:3.12-slim python -u payment_audit.py`. Mã thoát 1 nếu có FAIL. Không gọi LLM.
+
+### 47.1 Kết quả đọc mã
+
+| Hạng mục | Nơi kiểm tra | Kết quả |
+|---|---|---|
+| Quyền Premium do Backend quyết định | `PremiumAspect` đọc `users` theo `userId` trong JWT ở mỗi request; JWT và client không mang cờ Premium. `PremiumManager` (Android) chỉ là bản lưu để hiện giao diện, `SyncWorker` làm mới từ `GET /api/users/me` mỗi 30 phút | Đạt |
+| Định nghĩa "còn Premium" | `User.isPremiumActive(now)` = `is_premium` và (`premium_expires_at` rỗng hoặc sau `now`); dùng ở `PremiumAspect`, `SubscriptionService.activate`, `UserService.toResponse` | Đạt sau khi sửa L18-04 |
+| Phạm vi gating | `@RequirePremium` cấp class trên `ExamController` (6 endpoint) và `AiGatewayController` (8 endpoint) = 14, khớp kế hoạch mục 20. Auth, User, Progress, Content, Leaderboard, Translate, Payment không gắn | Đạt |
+| Endpoint thanh toán | `PaymentController` chỉ có `POST /api/payment/mock-purchase`, cần JWT (không nằm trong `SecurityPaths.OPEN_PATHS`); request chỉ nhận `planType`, giá/`transactionId`/`status` do client gửi bị bỏ qua (`backend_audit.py` G01–G05, mục 43) | Đạt |
+| Gói và hạn | `PlanType`: MONTHLY 30 ngày, YEARLY 365 ngày, LIFETIME không hạn; `transaction_id` do server sinh `MOCK-<UUID>`, UNIQUE ở DB | Đạt |
+| Gia hạn | `activate()`: gói có hạn mua khi còn Premium có hạn thì nối tiếp từ hạn hiện tại; đang vĩnh viễn thì 409; Free hoặc đã hết hạn thì tính từ bây giờ; mua vĩnh viễn thì tính từ bây giờ, hạn rỗng | Đạt (`SubscriptionServiceTest`, nhóm `M`) |
+| Hết hạn | `SubscriptionExpiryScheduler` (`app.subscription.expiry-cron`, mặc định đầu mỗi giờ) gọi `expireDueSubscriptions()` trong 1 transaction: `expireDue` rồi `downgradeExpiredPremium` cùng một `now`; hạn rỗng không bị đụng | Đạt (`SubscriptionServiceTest`, `MainFlowIntegrationTest` trên PostgreSQL thật, mục 47.5) |
+| Công tắc mock | `PAYMENT_MOCK_ENABLED=false` → `mock-purchase` trả 403 `Mock purchase is disabled` | Đạt bằng `PaymentServiceTest`; không bật/tắt trên Render để khỏi làm hỏng bản demo |
+
+### 47.2 Lỗi phát hiện và cách xử lý
+
+| Mã | Mức | Mô tả | Xử lý |
+|---|---|---|---|
+| L18-04 | Low | `GET /api/users/me` trả `premium` bằng cột `is_premium` thô. Sau khi quá `premium_expires_at` và trước khi job hết hạn chạy (tối đa 1 giờ), app nhận `premium = true` (màn Cài đặt hiện "Đang hoạt động") trong khi mọi endpoint Premium đã trả 403 `PREMIUM_REQUIRED`. Không phải lỗ hổng bảo mật, chỉ là giao diện lệch | Đã sửa: `User.isPremiumActive(now)` dùng chung cho `PremiumAspect`, `SubscriptionService.activate`, `UserService.toResponse`. Test `getMeReportsFreeOnceThePremiumExpiryHasPassed` đỏ trước khi sửa (`Tests run: 32, Failures: 1, Errors: 0, Skipped: 0` ở bước 2.3), xanh sau khi sửa. `UserServiceTest` đổi hạn cố định `2027-01-01` thành `2099-01-01` để không tự đỏ từ 01/01/2027 |
+
+### 47.3 Test tự động
+
+- `PremiumAspectTest` (mới, 8 test): chưa đăng nhập 401; principal không phải UUID 401; user không tồn tại 401; Free 403; Premium vĩnh viễn qua; Premium còn hạn qua; Premium quá hạn nhưng job chưa chạy bị 403; cờ Premium tắt dù hạn còn bị 403.
+- `UserServiceTest` (+2 test): `/me` báo Free khi quá hạn; giữ Premium khi vĩnh viễn.
+- `MainFlowIntegrationTest` (+2 test, PostgreSQL và Redis thật qua Testcontainers): user quá hạn bị 403 và `/me` báo `premium = false` khi job chưa chạy; `expireDueSubscriptions()` hạ đúng user quá hạn (`is_premium = false`, gói `EXPIRED`), giữ nguyên user còn hạn và user Premium vĩnh viễn (`ACTIVE`).
+- Số test Backend: `360` đạt (trước hôm nay: `348`).
+- CI: `Run #67` (`29/11/2026 11:56 GMT+7` / `04:56:29 UTC`, tổng `1m 46s`), job `test` `Tests run: 360, Failures: 0, Errors: 0, Skipped: 0`.
+
+### 47.4 Audit trên Render thật (`payment_audit.py`)
+
+Chạy ngày `29/11/2026` sau khi bản sửa L18-04 đã deploy.
+
+| Nhóm | Số kiểm tra | Kết quả |
+|---|---|---|
+| L – user Free bị chặn ở 14 endpoint Premium (6 Exam + 8 AI), 2 endpoint Free không bị chặn nhầm | 16 | `16/16` |
+| M – vòng đời gói MOCK (30/365 ngày, gia hạn nối tiếp, vĩnh viễn, 409, `/me` khớp hạn, không lan sang user khác) | 12 | `12/12` |
+| **Tổng** | 28 | `28/28` |
+
+### 47.5 Hết hạn trên Render và Neon thật
+
+Cách làm: gửi đúng payload/header của collection Postman `2. Premium flow` (qua script Python trong PowerShell theo yêu cầu người dùng) tạo user Premium `postman.1795928935144@example.com` (gói MONTHLY); trong Neon lùi `subscriptions.expires_at` và `users.premium_expires_at` về 1 phút trước; kiểm tra ngay, rồi chờ job đầu giờ.
+
+- Ngay sau khi lùi hạn (job chưa chạy): `P3` trả `HTTP 403, message=PREMIUM_REQUIRED`; `GET /api/users/me` trả `premium = false`; trong Neon `is_premium = t`, `status = ACTIVE`.
+- Sau lần chạy job lúc `13:00:01 GMT+7 (06:00:01.641 UTC)`: Neon `is_premium = f`, `status = EXPIRED`; log Render: `2026-11-29T06:00:01.641Z  INFO 1 --- [lori-backend] [   scheduling-1] c.e.lori.service.SubscriptionService     : Het han Premium: 1 subscription, 1 user`.
+- Premium vĩnh viễn không bị hạ: kiểm bằng `MainFlowIntegrationTest` (PostgreSQL thật), không thử riêng trên Render.
+
+### 47.6 Tích hợp thanh toán ngoài (VNPay / Momo / Google Play Billing)
+
+Không áp dụng. `git grep` không thấy mã tích hợp: chỉ 4 dòng chú thích (`PaymentService`, `SubscriptionService`, `Subscription`, `V1__init_schema.sql`); `PaymentController` chỉ có `mock-purchase`, không có endpoint callback/IPN; `SecurityPaths.OPEN_PATHS` không mở đường dẫn payment; `pom.xml` và `app/build.gradle.kts` không có thư viện thanh toán. Nếu sau này thêm, phải audit callback (xác thực chữ ký HMAC, chống xử lý trùng bằng `transaction_id` UNIQUE, xác thực receipt Google Play ở phía server) trước khi dùng.
+
+### 47.7 Dấu vết để lại
+
+- Neon: các user `secaudit.<số>.<n>@example.com` (`3` user từ 1 lần chạy `payment_audit.py`) và 1 user `postman.1795928935144@example.com`; đã xóa ngày `29/11/2026` (`DELETE 4`), kiểm lại bằng `count(*) = 0`. Các bản ghi `subscriptions` bị xóa theo (`ON DELETE CASCADE`).
+- Upstash: các key `rate_limit:*`, `ai_rate_limit:*`, `login_attempts:*` tự hết hạn; không có điểm trên bảng xếp hạng vì các user thử không nộp bài nên không cần `ZREM`.
+- Cloudflare Workers AI: không tốn Neurons (user Free bị chặn trước khi tới AI Service; 1 request của user Premium bị lớp Sanitizer chặn trước khi gọi LLM).
+- Render: 1 lần deploy cho bản sửa L18-04.
+
+### 47.8 Giới hạn đã biết (không sửa)
+
+- Mua gói đồng thời (bấm hai lần rất nhanh, hoặc hai thiết bị): `activate` chưa khóa dòng user nên hai yêu cầu có thể cùng đọc một hạn hiện tại và một lần gia hạn bị mất. Chỉ ảnh hưởng gói mock, không có tiền thật.
+- Gói gia hạn nối tiếp có `starts_at` ở tương lai nhưng `status` đã là `ACTIVE`; quyền Premium chỉ phụ thuộc `users.is_premium` và `users.premium_expires_at` nên không ảnh hưởng.
+- Job hết hạn chạy mỗi giờ và cần Render đang thức (UptimeRobot ping 5 phút, mục 45). Nếu job trễ, quyền vẫn đúng vì gating và `/me` tính theo hạn thật; chỉ cột `is_premium` và `subscriptions.status` cập nhật chậm.
+- `PAYMENT_MOCK_ENABLED` mặc định `true` (bản demo): ai đăng nhập cũng tự "mua" được; mua chồng nhiều gói để Premium dài tùy ý. Bị giới hạn bởi rate limit 60 request/phút/IP.
+- Bước kiểm tra dữ liệu đầu vào (`@Valid`) chạy trước cổng Premium: request sai định dạng từ user Free nhận 400 thay vì 403. Không lộ dữ liệu nào.
+- `GET /api/users/me/learning-profile` và `GET /api/users/me/weaknesses` không gắn `@RequirePremium` (đúng bảng API mục 11.3, dữ liệu của chính user, không gọi LLM).
+- Chưa có hủy gói hay hoàn tiền (kế hoạch không yêu cầu).
+- Phần 5.1 và 5.3 gửi các request theo đúng payload/header của collection `Lori - API v2 (Render)` (`2. Premium flow` và `A4`) qua script Python trong PowerShell theo yêu cầu người dùng thay vì bấm trực tiếp trên giao diện Postman.
 
