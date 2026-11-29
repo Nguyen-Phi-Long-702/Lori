@@ -8,6 +8,7 @@ import com.example.lori.repository.ExamPaperRepository;
 import com.example.lori.repository.ExamQuestionRepository;
 import com.example.lori.repository.ExamSectionRepository;
 import com.example.lori.security.AiServiceSigner;
+import com.example.lori.service.SubscriptionService;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sun.net.httpserver.HttpServer;
@@ -19,6 +20,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
@@ -137,6 +139,12 @@ class MainFlowIntegrationTest {
 
     @Autowired
     private AiGeneratedExerciseRepository aiGeneratedExerciseRepository;
+
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
+
+    @Autowired
+    private SubscriptionService subscriptionService;
 
     @Value("${app.security.api-key}")
     private String apiKey;
@@ -354,15 +362,70 @@ class MainFlowIntegrationTest {
         assertThat(signedRequest("/ai/identify-image").body()).isEqualTo(image);
     }
 
+    // ===== Premium het han: bi chan ngay theo thoi gian thuc, job het han moi ha co is_premium =====
+
+    @Test
+    void premiumDaHetHanNhungJobChuaChay_bichanNgayVaMeKhongConBaoPremium() throws Exception {
+        String token = registerAndBuy("MONTHLY");
+        jdbcTemplate.update("UPDATE users SET premium_expires_at = now() - interval '1 minute' WHERE id = ?",
+                userIdOf(token));
+
+        getWithToken("/api/exams", token)
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.message").value("PREMIUM_REQUIRED"));
+        getWithToken("/api/users/me", token)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.premium").value(false));
+    }
+
+    @Test
+    void jobHetHan_haQuyenDungNguoiHetHanVaGiuNguoiConHanVaVinhVien() throws Exception {
+        UUID expired = userIdOf(registerAndBuy("MONTHLY"));
+        UUID stillValid = userIdOf(registerAndBuy("MONTHLY"));
+        UUID lifetime = userIdOf(registerAndBuy("LIFETIME"));
+        jdbcTemplate.update("UPDATE subscriptions SET expires_at = now() - interval '1 minute' WHERE user_id = ?",
+                expired);
+        jdbcTemplate.update("UPDATE users SET premium_expires_at = now() - interval '1 minute' WHERE id = ?",
+                expired);
+
+        subscriptionService.expireDueSubscriptions();
+
+        assertThat(premiumFlag(expired)).isFalse();
+        assertThat(subscriptionStatus(expired)).isEqualTo("EXPIRED");
+        assertThat(premiumFlag(stillValid)).isTrue();
+        assertThat(subscriptionStatus(stillValid)).isEqualTo("ACTIVE");
+        assertThat(premiumFlag(lifetime)).isTrue();
+        assertThat(subscriptionStatus(lifetime)).isEqualTo("ACTIVE");
+    }
+
     // ===== Ham ho tro =====
 
-    private String registerPremiumUser() throws Exception {
+    // Dang ky user moi roi mua goi planType (MONTHLY / YEARLY / LIFETIME); tra ve access token
+    private String registerAndBuy(String planType) throws Exception {
         String token = readJson(postJson("/api/auth/register", null, registerJson(newEmail()))
                 .andExpect(status().isCreated()))
                 .get("accessToken").asText();
-        postJson("/api/payment/mock-purchase", token, "{\"planType\": \"MONTHLY\"}")
+        postJson("/api/payment/mock-purchase", token, "{\"planType\": \"" + planType + "\"}")
                 .andExpect(status().isCreated());
         return token;
+    }
+
+    private String registerPremiumUser() throws Exception {
+        return registerAndBuy("MONTHLY");
+    }
+
+    private UUID userIdOf(String token) throws Exception {
+        return UUID.fromString(readJson(getWithToken("/api/users/me", token).andExpect(status().isOk()))
+                .get("id").asText());
+    }
+
+    private Boolean premiumFlag(UUID userId) {
+        return jdbcTemplate.queryForObject("SELECT is_premium FROM users WHERE id = ?", Boolean.class, userId);
+    }
+
+    private String subscriptionStatus(UUID userId) {
+        return jdbcTemplate.queryForObject(
+                "SELECT status FROM subscriptions WHERE user_id = ?", String.class, userId);
     }
 
     private void sync(String token, String... items) throws Exception {
