@@ -2079,3 +2079,33 @@ Không áp dụng. `git grep` không thấy mã tích hợp: chỉ 4 dòng chú 
 - Chưa có hủy gói hay hoàn tiền (kế hoạch không yêu cầu).
 - Phần 5.1 và 5.3 gửi các request theo đúng payload/header của collection `Lori - API v2 (Render)` (`2. Premium flow` và `A4`) qua script Python trong PowerShell theo yêu cầu người dùng thay vì bấm trực tiếp trên giao diện Postman.
 
+## 48. Tối ưu APK và sửa lỗi AI Evaluation (Tuần 19 – Ngày 1-2)
+
+- Phạm vi: tối ưu APK theo kế hoạch v5 (AAB, ảnh WebP, xóa tài nguyên không dùng, R8 full) và sửa các lỗi của AI Evaluation Report (mục 41). Không đổi `versionCode/versionName`, không ký release thật, không thêm thư viện, biến môi trường, migration hay dịch vụ; không phát sinh chi phí.
+- Các câu "sẽ làm ở Tuần 19 – Ngày 1-2" ở mục 40, 41, 42 và 44 được hoàn thành tại mục này.
+
+### 48.1 Tối ưu APK (ngày 30/11/2026)
+
+- Thiết bị đo: AVD `Pixel_4`, Android 10 (API 29). Bản app: `versionCode = 7`, `versionName = "1.4-rc1"`; `app-release.apk` ký tạm bằng debug keystore (bỏ `ANDROID_USER_HOME` trong phiên lệnh Gradle như mục 44).
+- Đã làm: (1) chuyển 4 ảnh PNG sang WebP lossless (`img_logo.png` → `img_logo.webp`: `346.214 → 169.968` B, `ic_feature_chatbot.png` → `ic_feature_chatbot.webp`: `56.276 → 39.024` B, `ic_toeic.png` → `ic_toeic.webp`: `58.447 → 41.146` B, `ic_ielts.png` → `ic_ielts.webp`: `17.224 → 9.906` B; không file nào bị bỏ qua); (2) xóa 3 tài nguyên Lint báo không dùng (`color/black`, `string/stub_dictionary`, `string/profile_premium_coming_soon`); (3) bật `isShrinkResources = true` cho bản `release`; (4) R8 full: AGP 9.1.1 bật mặc định, `gradle.properties` không có cờ R8 (`Select-String` không có kết quả), `mapping.txt` có sinh ra; (5) build AAB `:app:bundleRelease`.
+- So sánh (cùng AVD, bản release):
+
+| Chỉ số | Debug (mục 40) | Release R8, trước hôm nay | Release R8 + WebP + shrinkResources |
+|---|---|---|---|
+| Kích thước APK (byte) | 53.411.115 | 43.065.398 | 41.686.649 |
+| Analyze APK: Raw / Download | 50,9 MB / 28,7 MB | 41,1 MB / 19,1 MB | 39,8 MB / 18,5 MB |
+| `assets` / `classes*.dex` / `res` / `resources.arsc` (Raw) | 35,4 MB / 4,7+3,8+2,9 MB / 1,2 MB / 2 MB | 35,4 MB / 2,2 MB / 1,1 MB / 2,0 MB | 35,4 MB / 2,1 MB / 744,6 KB / 1,1 MB |
+| Cold start `SplashMs` trung vị / trung bình / lớn nhất (ms) | 4178 / 5061 / 10697 | 3615 / 3951 / 6111 | 4290 / 4780 / 7620 |
+| Cold start `HomeMs` trung vị / trung bình / lớn nhất (ms) | 7035 / 8097 / 13852 | 5903 / 5947 / 7902 | 6581 / 7692 / 14952 |
+
+- AAB: `app-release.aab` `23.642.343` byte; `bundletool get-size total` (bộ APK cho AVD, `bundletool-all-1.18.3.jar`): MIN `19.244.099`, MAX `19.244.099`. APK sinh từ AAB ký bằng debug keystore, cài lên AVD, đăng nhập thành công (`w19d1-perf-20261130@test.com`), Home/Quiz/AI Chat không crash.
+- Kiểm tra bản release sau khi thu gọn tài nguyên: đã mở mọi màn hình (O1-O12), `logcat` không có `FATAL EXCEPTION` hay `Resources$NotFoundException` của app.
+- Ngưỡng cold start < 3 s của kế hoạch: Chưa đạt (HomeMs trung vị 6581 ms). Nguyên nhân chưa được xác định; không sửa hôm nay.
+
+### 48.1a Giới hạn đã biết (không sửa)
+
+- `dictionary.db` (37.130.240 byte) nằm trong `assets` ở dạng không nén (`noCompress`) và chiếm phần lớn APK; kế hoạch không có việc xử lý nó nên không đổi.
+- Số đo trên emulator (`Pixel_4`, API 29), mỗi mốc 10 lần, không đại diện cho mọi thiết bị.
+- Bản release vẫn ký tạm bằng debug keystore; ký release thật ở Tuần 20 – Ngày 7.
+- Thực thi bằng CLI theo cấp phép của người dùng: chuyển WebP lossless bằng Python Pillow (`lossless=True, method=6`), quét `UnusedResources` bằng `:app:lintDebug` (`lint-results-debug.txt`), đo `Raw` / `Download` APK bằng `ApkSizeCalculator.getDefault()` trong `D:\Android\plugins\android\lib\sdk-tools.jar`, và dùng `adb` tại `C:\Android\Sdk\platform-tools\adb.exe`. Để lại trong Neon tài khoản thử `w19d1-perf-20261130@test.com` (gói `MOCK`, 1 lượt nộp đề IELTS, 86 EXP trên bảng xếp hạng).
+
