@@ -13,6 +13,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
+import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
@@ -45,7 +46,7 @@ class UserServiceTest {
         user.setAvatarUrl("https://example.com/a.png");
         user.setPasswordHash(passwordHash);
         user.setPremium(true);
-        user.setPremiumExpiresAt(Instant.parse("2027-01-01T00:00:00Z"));
+        user.setPremiumExpiresAt(Instant.parse("2099-01-01T00:00:00Z"));
         user.setCreatedAt(Instant.parse("2026-11-01T00:00:00Z"));
         when(userRepository.findById(userId)).thenReturn(Optional.of(user));
         return user;
@@ -67,8 +68,24 @@ class UserServiceTest {
         UserResponse response = service.getMe(userId);
 
         assertThat(response).isEqualTo(new UserResponse(userId, "linh@example.com", "Linh",
-                "https://example.com/a.png", true, Instant.parse("2027-01-01T00:00:00Z"),
+                "https://example.com/a.png", true, Instant.parse("2099-01-01T00:00:00Z"),
                 Instant.parse("2026-11-01T00:00:00Z")));
+    }
+
+    @Test
+    void getMeReportsFreeOnceThePremiumExpiryHasPassed() {
+        User user = givenUser("HASH");
+        user.setPremiumExpiresAt(Instant.now().minus(Duration.ofMinutes(1)));
+
+        assertThat(service.getMe(userId).premium()).isFalse();
+    }
+
+    @Test
+    void getMeKeepsLifetimePremiumWithoutExpiry() {
+        User user = givenUser("HASH");
+        user.setPremiumExpiresAt(null);
+
+        assertThat(service.getMe(userId).premium()).isTrue();
     }
 
     @Test

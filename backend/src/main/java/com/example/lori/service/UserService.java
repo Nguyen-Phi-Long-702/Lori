@@ -17,6 +17,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
 import java.util.UUID;
 
 /** Nghiep vu ho so nguoi dung hien tai (/api/users/me). */
@@ -110,12 +111,13 @@ public class UserService {
     }
 
     private static UserResponse toResponse(User user) {
+        // premium = con hieu luc ngay luc nay, khop PremiumAspect (cot is_premium chi duoc ha khi job het han chay)
         return new UserResponse(
                 user.getId(),
                 user.getEmail(),
                 user.getDisplayName(),
                 user.getAvatarUrl(),
-                user.isPremium(),
+                user.isPremiumActive(Instant.now()),
                 user.getPremiumExpiresAt(),
                 user.getCreatedAt());
     }

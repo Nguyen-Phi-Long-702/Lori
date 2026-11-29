@@ -45,7 +45,7 @@ public class SubscriptionService {
 
         Instant now = Instant.now();
         Instant currentExpiry = user.getPremiumExpiresAt();
-        boolean premiumActive = user.isPremium() && (currentExpiry == null || currentExpiry.isAfter(now));
+        boolean premiumActive = user.isPremiumActive(now);
         if (premiumActive && currentExpiry == null) {
             throw new ApiException(HttpStatus.CONFLICT, "Already have lifetime Premium");
         }

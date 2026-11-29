@@ -39,9 +39,7 @@ public class PremiumAspect {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new ApiException(HttpStatus.UNAUTHORIZED, "User not found"));
 
-        boolean premiumActive = user.isPremium()
-                && (user.getPremiumExpiresAt() == null || user.getPremiumExpiresAt().isAfter(Instant.now()));
-        if (!premiumActive) {
+        if (!user.isPremiumActive(Instant.now())) {
             throw new ApiException(HttpStatus.FORBIDDEN, PREMIUM_REQUIRED);
         }
     }

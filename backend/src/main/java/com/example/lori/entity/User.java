@@ -56,4 +56,12 @@ public class User {
     void onCreate() {
         createdAt = Instant.now();
     }
+
+    /**
+     * Premium con hieu luc tai thoi diem now: is_premium = true VA (premium_expires_at rong = vinh vien, hoac sau now).
+     * Dinh nghia duy nhat cho PremiumAspect, SubscriptionService va GET /api/users/me.
+     */
+    public boolean isPremiumActive(Instant now) {
+        return premium && (premiumExpiresAt == null || premiumExpiresAt.isAfter(now));
+    }
 }
