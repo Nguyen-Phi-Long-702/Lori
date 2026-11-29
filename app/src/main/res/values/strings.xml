@@ -24,8 +24,6 @@
     <string name="home_streak_format">🔥 %1$d ngày</string>
     <string name="home_streak_placeholder">🔥 – ngày</string>
 
-    <string name="stub_dictionary">Tra cứu\n(hoàn thiện ở Ngày 6)</string>
-
 
     <string name="splash_tagline">Học tiếng Anh mỗi ngày</string>
 
@@ -79,7 +77,6 @@
     <string name="profile_stat_best_streak">Kỷ lục</string>
     <string name="profile_premium_title">Nâng cấp Premium</string>
     <string name="profile_premium_desc">Mở khóa đề thi, AI English Tutor, nhận diện ảnh</string>
-    <string name="profile_premium_coming_soon">Tính năng Premium sẽ được mở ở các tuần tới</string>
     <string name="profile_streak_section_title">30 ngày gần đây</string>
     <string name="profile_streak_legend_off">Chưa học</string>
     <string name="profile_streak_legend_on">Đã học</string>
