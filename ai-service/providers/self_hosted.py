@@ -49,6 +49,7 @@ class SelfHostedLlmProvider(AiProvider):
     def _call(self, prompt: str) -> dict:
         body = json.dumps(
             {
+                **self._model.extra_params,
                 "messages": [
                     {"role": "system", "content": SYSTEM_PROMPT},
                     {"role": "user", "content": prompt},

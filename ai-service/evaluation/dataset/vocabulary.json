@@ -13,7 +13,7 @@
   {"id": "VOC-12", "kind": "vocabulary", "text": "thorough", "words": ["thorough"], "in_dict": [true], "explain_any": [["complete", "careful", "detail", "every", "all"]]},
   {"id": "VOC-13", "kind": "vocabulary", "text": "inevitable", "words": ["inevitable"], "in_dict": [true], "explain_any": [["cannot be", "can't be", "unavoidable", "avoid", "prevent", "certain"]]},
   {"id": "VOC-14", "kind": "vocabulary", "text": "feasible", "words": ["feasible"], "in_dict": [true], "explain_any": [["possible", "can be done", "done", "achiev", "practical"]]},
-  {"id": "VOC-15", "kind": "vocabulary", "text": "scarce", "words": ["scarce"], "in_dict": [true], "explain_any": [["not enough", "rare", "little", "limited", "hard to find", "few"]]},
+  {"id": "VOC-15", "kind": "vocabulary", "text": "scarce", "words": ["scarce"], "in_dict": [true], "explain_any": [["not enough", "rare", "little", "limited", "hard to find", "few", "difficult to find", "not available"]]},
   {"id": "VOC-16", "kind": "vocabulary", "text": "abundant", "words": ["abundant"], "in_dict": [true], "explain_any": [["plenty", "large", "more than enough", "a lot", "lots", "many"]]},
   {"id": "VOC-17", "kind": "vocabulary", "text": "commence", "words": ["commence"], "in_dict": [true], "explain_any": [["begin", "start"]]},
   {"id": "VOC-18", "kind": "vocabulary", "text": "priceless", "words": ["priceless"], "in_dict": [true], "explain_any": [["valuable", "cannot", "worth", "value"]]},

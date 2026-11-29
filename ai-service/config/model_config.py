@@ -1,4 +1,4 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 
 @dataclass(frozen=True)
@@ -6,6 +6,8 @@ class ModelSettings:
     model_id: str
     context_window: int
     max_output_tokens: int
+    # Tham so rieng cua model gui kem moi request (vi du tat suy luan); de rong neu khong co
+    extra_params: dict = field(default_factory=dict)
 
 
 # context_window theo tai lieu Cloudflare (BENCHMARK.md muc 2)
@@ -13,6 +15,7 @@ PRIMARY_MODEL = ModelSettings(
     model_id="@cf/google/gemma-4-26b-a4b-it",
     context_window=256000,
     max_output_tokens=2048,
+    extra_params={"chat_template_kwargs": {"enable_thinking": False}},
 )
 
 FALLBACK_MODEL = ModelSettings(

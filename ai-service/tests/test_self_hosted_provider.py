@@ -5,7 +5,7 @@ import urllib.error
 
 import pytest
 
-from config.model_config import FALLBACK_MODEL, PRIMARY_MODEL, SYSTEM_PROMPT, TEMPERATURE
+from config.model_config import FALLBACK_MODEL, PRIMARY_MODEL, SYSTEM_PROMPT, TEMPERATURE, ModelSettings
 from providers.base import ProviderError
 from providers.self_hosted import (
     ACCOUNT_ID_ENV,
@@ -66,11 +66,26 @@ def test_sends_model_settings_and_returns_parsed_response(monkeypatch):
         ],
         "max_tokens": PRIMARY_MODEL.max_output_tokens,
         "temperature": TEMPERATURE,
+        **PRIMARY_MODEL.extra_params,
     }
     assert response.text == "Use 'did'."
     assert response.model_id == PRIMARY_MODEL.model_id
     assert (response.prompt_tokens, response.completion_tokens) == (40, 12)
     assert response.truncated is False
+
+
+def test_extra_params_are_sent_but_cannot_override_core_fields(monkeypatch):
+    captured = {}
+
+    def fake_urlopen(request, timeout):
+        captured["body"] = json.loads(request.data)
+        return success({"response": "ok", "usage": {}})
+
+    monkeypatch.setattr(URLOPEN, fake_urlopen)
+    model = ModelSettings("m", 1000, 100, extra_params={"reasoning_effort": "low", "temperature": 1})
+    SelfHostedLlmProvider(model).generate("q")
+    assert captured["body"]["reasoning_effort"] == "low"
+    assert captured["body"]["temperature"] == TEMPERATURE
 
 
 def test_reasoning_part_is_removed(monkeypatch):
