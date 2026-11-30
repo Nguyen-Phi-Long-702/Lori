@@ -58,21 +58,27 @@
             android:padding="24dp"
             android:visibility="gone">
 
+            <ImageView
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_marginBottom="12dp"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_state_error"
+                app:tint="?attr/colorError" />
+
             <TextView
                 android:id="@+id/tvExamResultError"
+                style="@style/Widget.Lori.StateMessage"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:gravity="center"
-                android:textColor="?attr/colorError"
-                android:textSize="14sp"
                 tools:text="Cần kết nối Internet để tiếp tục" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnExamResultRetry"
-                style="@style/Widget.Material3.Button.OutlinedButton"
+                style="@style/Widget.Lori.StateRetryButton"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
+                android:layout_marginTop="16dp"
                 android:text="@string/exam_retry_button" />
         </LinearLayout>
 

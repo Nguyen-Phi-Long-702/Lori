@@ -156,14 +156,12 @@
 
         <TextView
             android:id="@+id/tvLeaderboardEmpty"
+            style="@style/Widget.Lori.StateEmpty"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center"
-            android:gravity="center"
-            android:padding="24dp"
+            android:drawableTop="@drawable/ic_state_empty"
             android:text="@string/leaderboard_empty"
-            android:textColor="?attr/colorOnSurfaceVariant"
-            android:textSize="15sp"
             android:visibility="gone" />
 
         <LinearLayout
@@ -176,21 +174,27 @@
             android:padding="24dp"
             android:visibility="gone">
 
+            <ImageView
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_marginBottom="12dp"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_state_error"
+                app:tint="?attr/colorError" />
+
             <TextView
                 android:id="@+id/tvLeaderboardError"
+                style="@style/Widget.Lori.StateMessage"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:gravity="center"
-                android:textColor="?attr/colorError"
-                android:textSize="14sp"
                 tools:text="Cần kết nối Internet để tiếp tục" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnLeaderboardRetry"
-                style="@style/Widget.Material3.Button.OutlinedButton"
+                style="@style/Widget.Lori.StateRetryButton"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
+                android:layout_marginTop="16dp"
                 android:text="@string/leaderboard_retry_button" />
         </LinearLayout>
 

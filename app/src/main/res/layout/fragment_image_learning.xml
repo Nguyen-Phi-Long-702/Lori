@@ -201,13 +201,12 @@
 
                     <TextView
                         android:id="@+id/tvImageEmpty"
+                        style="@style/Widget.Lori.StateEmpty"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="16dp"
-                        android:gravity="center"
+                        android:drawableTop="@drawable/ic_state_search_off"
                         android:text="@string/image_result_empty"
-                        android:textColor="?attr/colorOnSurfaceVariant"
-                        android:textSize="13sp"
                         android:visibility="gone" />
 
                     <androidx.recyclerview.widget.RecyclerView

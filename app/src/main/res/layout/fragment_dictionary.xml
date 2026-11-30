@@ -84,12 +84,11 @@
 
     <TextView
         android:id="@+id/tvDictionaryEmpty"
+        style="@style/Widget.Lori.StateEmpty"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="32dp"
-        android:gravity="center"
-        android:textSize="14sp"
-        android:textColor="?attr/colorOnSurfaceVariant"
+        android:drawableTop="@drawable/ic_state_search_off"
         android:visibility="gone"
         tools:text="Không tìm thấy kết quả cho &quot;xyz&quot;"
         tools:visibility="visible" />
