@@ -54,6 +54,17 @@
         android:indeterminate="true"
         android:visibility="invisible" />
 
+    <!-- Đang tải lần đầu: dòng giải thích giữa màn, thanh tiến trình phía trên vẫn chạy (giống màn Bài tập AI) -->
+    <TextView
+        android:id="@+id/tvAiInsightLoading"
+        style="@style/Widget.Lori.StateMessage"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:padding="32dp"
+        android:text="@string/ai_analyzing_loading"
+        android:visibility="gone" />
+
     <LinearLayout
         android:id="@+id/layoutAiInsightError"
         android:layout_width="match_parent"

@@ -19,6 +19,7 @@ import androidx.navigation.Navigation;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.lori.R;
+import com.example.lori.utils.ViewAnimations;
 import com.example.lori.viewmodel.AiInsight;
 import com.example.lori.viewmodel.QuizExamAiInsightViewModel;
 import com.google.android.material.progressindicator.LinearProgressIndicator;
@@ -49,6 +50,7 @@ public class QuizExamAiInsightFragment extends Fragment {
         String resultId = args.getString(ARG_RESULT_ID);
 
         LinearProgressIndicator progress = view.findViewById(R.id.progressAiInsight);
+        View tvLoading = view.findViewById(R.id.tvAiInsightLoading);
         View layoutError = view.findViewById(R.id.layoutAiInsightError);
         TextView tvError = view.findViewById(R.id.tvAiInsightError);
         View scroll = view.findViewById(R.id.scrollAiInsight);
@@ -69,8 +71,11 @@ public class QuizExamAiInsightFragment extends Fragment {
         btnStart.setOnClickListener(v ->
                 navigate(R.id.action_quizExamAiInsightFragment_to_aiPersonalizedReviewFragment, null));
 
-        viewModel.getLoading().observe(getViewLifecycleOwner(), loading ->
-                progress.setVisibility(Boolean.TRUE.equals(loading) ? View.VISIBLE : View.INVISIBLE));
+        viewModel.getLoading().observe(getViewLifecycleOwner(), loading -> {
+            boolean busy = Boolean.TRUE.equals(loading);
+            progress.setVisibility(busy ? View.VISIBLE : View.INVISIBLE);
+            tvLoading.setVisibility(busy ? View.VISIBLE : View.GONE);
+        });
         viewModel.getErrorMessage().observe(getViewLifecycleOwner(), messageRes -> {
             if (messageRes == null) {
                 layoutError.setVisibility(View.GONE);
@@ -88,7 +93,7 @@ public class QuizExamAiInsightFragment extends Fragment {
             }
         });
         viewModel.getInsight().observe(getViewLifecycleOwner(), insight -> {
-            scroll.setVisibility(insight == null ? View.GONE : View.VISIBLE);
+            ViewAnimations.setVisibleWithFade(scroll, insight != null);
             if (insight == null) {
                 return;
             }

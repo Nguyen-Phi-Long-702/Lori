@@ -19,6 +19,7 @@ import androidx.navigation.fragment.NavHostFragment;
 import com.example.lori.R;
 import com.example.lori.data.remote.dto.LearningProfileResponse;
 import com.example.lori.data.remote.dto.LearningTopicResponse;
+import com.example.lori.utils.ViewAnimations;
 import com.example.lori.viewmodel.LearningInsightViewModel;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
@@ -42,6 +43,7 @@ public class LearningInsightFragment extends Fragment {
         LearningInsightViewModel viewModel = new ViewModelProvider(this).get(LearningInsightViewModel.class);
 
         LinearProgressIndicator progress = view.findViewById(R.id.progressLearningInsight);
+        View tvLoading = view.findViewById(R.id.tvLearningInsightLoading);
         View layoutError = view.findViewById(R.id.layoutLearningInsightError);
         TextView tvError = view.findViewById(R.id.tvLearningInsightError);
         View scroll = view.findViewById(R.id.scrollLearningInsight);
@@ -58,8 +60,11 @@ public class LearningInsightFragment extends Fragment {
         view.findViewById(R.id.btnLearningInsightRetry).setOnClickListener(v -> viewModel.load());
         btnReview.setOnClickListener(v -> openReview());
 
-        viewModel.getLoading().observe(getViewLifecycleOwner(), loading ->
-                progress.setVisibility(Boolean.TRUE.equals(loading) ? View.VISIBLE : View.INVISIBLE));
+        viewModel.getLoading().observe(getViewLifecycleOwner(), loading -> {
+            boolean busy = Boolean.TRUE.equals(loading);
+            progress.setVisibility(busy ? View.VISIBLE : View.INVISIBLE);
+            tvLoading.setVisibility(busy ? View.VISIBLE : View.GONE);
+        });
         viewModel.getErrorMessage().observe(getViewLifecycleOwner(), messageRes -> {
             if (messageRes == null) {
                 layoutError.setVisibility(View.GONE);
@@ -69,7 +74,7 @@ public class LearningInsightFragment extends Fragment {
             }
         });
         viewModel.getProfile().observe(getViewLifecycleOwner(), profile -> {
-            scroll.setVisibility(profile == null ? View.GONE : View.VISIBLE);
+            ViewAnimations.setVisibleWithFade(scroll, profile != null);
             if (profile == null) {
                 return;
             }

@@ -448,6 +448,7 @@
     <string name="ai_retry_button">Thử lại</string>
     <string name="nav_label_ai_exercise">Bài tập AI</string>
     <string name="ai_exercise_loading">AI đang soạn bài tập cho bạn… Việc này có thể mất vài chục giây</string>
+    <string name="ai_analyzing_loading">AI đang phân tích dữ liệu học tập của bạn… Việc này có thể mất vài chục giây</string>
     <string name="ai_exercise_type_choice">TRẮC NGHIỆM</string>
     <string name="ai_exercise_type_fill">ĐIỀN VÀO CHỖ TRỐNG</string>
     <string name="ai_exercise_answer_hint">Nhập đáp án của bạn…</string>

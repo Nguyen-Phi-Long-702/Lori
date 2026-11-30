@@ -21,6 +21,7 @@ import androidx.navigation.Navigation;
 
 import com.example.lori.R;
 import com.example.lori.data.remote.dto.AiGrammarResponse;
+import com.example.lori.utils.ViewAnimations;
 import com.example.lori.viewmodel.SentenceCheckViewModel;
 import com.google.android.material.progressindicator.LinearProgressIndicator;
 
@@ -116,7 +117,7 @@ public class SentenceCheckFragment extends Fragment {
         viewModel.getOriginalSentence().observe(getViewLifecycleOwner(), text -> tvOriginal.setText(text));
 
         viewModel.getResult().observe(getViewLifecycleOwner(), result -> {
-            layoutResult.setVisibility(result == null ? View.GONE : View.VISIBLE);
+            ViewAnimations.setVisibleWithFade(layoutResult, result != null);
             if (result == null) {
                 return;
             }

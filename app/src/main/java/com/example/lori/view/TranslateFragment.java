@@ -18,6 +18,7 @@ import androidx.fragment.app.Fragment;
 import androidx.navigation.Navigation;
 import androidx.lifecycle.ViewModelProvider;
 
+import com.example.lori.utils.ViewAnimations;
 import com.example.lori.viewmodel.TranslateViewModel;
 import com.example.lori.R;
 import com.google.android.material.chip.Chip;
@@ -104,7 +105,7 @@ public class TranslateFragment extends Fragment {
         });
 
         viewModel.getTranslation().observe(getViewLifecycleOwner(), text -> {
-            cardResult.setVisibility(text == null ? View.GONE : View.VISIBLE);
+            ViewAnimations.setVisibleWithFade(cardResult, text != null);
             tvResult.setText(text);
         });
 

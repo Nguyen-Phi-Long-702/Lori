@@ -20,6 +20,7 @@ import androidx.navigation.fragment.NavHostFragment;
 import com.example.lori.R;
 import com.example.lori.data.remote.dto.AiRecommendResponse;
 import com.example.lori.data.remote.dto.LearningTopicResponse;
+import com.example.lori.utils.ViewAnimations;
 import com.example.lori.viewmodel.AiPersonalizedReviewViewModel;
 import com.google.android.material.progressindicator.LinearProgressIndicator;
 
@@ -42,6 +43,7 @@ public class AiPersonalizedReviewFragment extends Fragment {
         AiPersonalizedReviewViewModel viewModel = new ViewModelProvider(this).get(AiPersonalizedReviewViewModel.class);
 
         LinearProgressIndicator progress = view.findViewById(R.id.progressAiReview);
+        View tvLoading = view.findViewById(R.id.tvAiReviewLoading);
         View layoutError = view.findViewById(R.id.layoutAiReviewError);
         TextView tvError = view.findViewById(R.id.tvAiReviewError);
         View scroll = view.findViewById(R.id.scrollAiReview);
@@ -65,8 +67,11 @@ public class AiPersonalizedReviewFragment extends Fragment {
             }
         });
 
-        viewModel.getLoading().observe(getViewLifecycleOwner(), loading ->
-                progress.setVisibility(Boolean.TRUE.equals(loading) ? View.VISIBLE : View.INVISIBLE));
+        viewModel.getLoading().observe(getViewLifecycleOwner(), loading -> {
+            boolean busy = Boolean.TRUE.equals(loading);
+            progress.setVisibility(busy ? View.VISIBLE : View.INVISIBLE);
+            tvLoading.setVisibility(busy ? View.VISIBLE : View.GONE);
+        });
         viewModel.getErrorMessage().observe(getViewLifecycleOwner(), messageRes -> {
             if (messageRes == null) {
                 layoutError.setVisibility(View.GONE);
@@ -84,7 +89,7 @@ public class AiPersonalizedReviewFragment extends Fragment {
             }
         });
         viewModel.getResult().observe(getViewLifecycleOwner(), result -> {
-            scroll.setVisibility(result == null ? View.GONE : View.VISIBLE);
+            ViewAnimations.setVisibleWithFade(scroll, result != null);
             if (result == null) {
                 return;
             }
