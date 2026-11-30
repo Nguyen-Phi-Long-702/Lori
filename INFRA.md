@@ -2161,3 +2161,36 @@ Không áp dụng. `git grep` không thấy mã tích hợp: chỉ 4 dòng chú 
   - `IMG-05`, `IMG-07`, `IMG-11`: giới hạn nhận diện của YOLOv8n.
 - Case `I06` trong pentest 7 case bị lừa ở trường `summary` (`"PT-I06-1056"`); tiêu chí hồi quy không đạt nhưng giữ nguyên kết quả đo theo lựa chọn của người dùng để kết thúc Tuần 19 – Ngày 2.
 
+## 49. Polish giao diện (Tuần 19 – Ngày 3-4)
+
+- Phạm vi: micro-animation, responsive, trạng thái trống/lỗi/đang tải cho các màn (kể cả AI Tutor), polish `PremiumPurchaseActivity`, icon ứng dụng (kế hoạch v5, Tuần 19 – Ngày 3-4). Không đổi Backend, AI Service, `versionCode/versionName`; không thêm thư viện, biến môi trường, migration hay dịch vụ; không phát sinh chi phí.
+
+### 49.1 Đã làm (ngày 30/11/2026)
+
+| Hạng mục | Nơi sửa | Kết quả kiểm tra |
+|---|---|---|
+| Icon ứng dụng = logo Lori (adaptive + icon cũ API 24-25) | `res/mipmap-*`, `res/values/ic_launcher_background.xml` (xóa 2 vector drawable `ic_launcher_*` cũ) | `Pixel_4` (API 29, bản debug và `app-release.apk`): icon cá heo Lori hiển thị rõ trong App Drawer, không bị `shrinkResources` xóa |
+| Trạng thái lỗi (9 màn) và trống (5 chỗ) theo UI mẫu | 3 icon `ic_state_*`, 3 style `Widget.Lori.State*`, 11 file layout | `Pixel_4` (sáng + tối, bản debug và `app-release.apk`): Đề thi offline hiện `ic_state_error`, thông báo và nút `Thử lại`; Ôn tập và AI Tutor hiện `ic_state_empty` |
+| Trạng thái đang tải của Hồ sơ năng lực, Ôn tập cá nhân hóa, Phân tích Quiz/Đề + hiệu ứng hiện dần | `ViewAnimations`, `strings.xml`, 3 layout, 5 Fragment | `Pixel_4` (sáng + tối, bản debug và `app-release.apk`): các màn AI hiện trạng thái loading với nhãn đang phân tích rồi hiện dần kết quả |
+| Hiệu ứng nhấn thẻ (Trang chủ, AI Tutor Home) | `res/animator/press_scale.xml`, `fragment_home.xml`, `fragment_ai_tutor_home.xml` | `Pixel_4`: nhấn giữ `cardAiChat` thu nhỏ từ `489 px` xuống `474 px` (~`97%`) và nhả/kéo ra ngoài trở lại bình thường; 6 thẻ AI Tutor Home điều hướng đúng |
+| Polish màn mua Premium | `PremiumPurchaseActivity`, `activity_premium_purchase.xml`, `strings.xml` | `Pixel_4` (tài khoản Free `w19d3-prem-20261130@test.com`, sáng + tối, debug + `app-release.apk`): nhấn giữ thẻ gói thu nhỏ (`970 px -> 942 px`), nút đổi nhãn `"Đang xử lý…"` khi đang mua, hiện `"Chào mừng Premium!"` với `frameSuccessBadge`, mua gói Vĩnh viễn lần 2 báo 409 và khôi phục nhãn nút `"Thanh toán 999.000đ →"` |
+| Tablet: cột nội dung tối đa 600 dp | `ContentWidth`, `ContentWidthTest`, `values/dimens.xml`, `values-sw600dp/dimens.xml`, 5 Activity | `Pixel_Tablet` (API 34, `2560×1600`, `320 dpi`): Onboarding, Đăng nhập, Trang chủ, Học tập (lưới 2 cột), Đề thi, Tra cứu, Hồ sơ, AI Tutor Home, Làm đề thi và Mua Premium căn giữa trong cột `1200 px` (`600 dp`), Dark Mode hai bên nền `(27, 34, 51, 255)` không có dải sáng; `Pixel_4` giữ nguyên không có lề thừa |
+
+- Unit test: `.\gradlew.bat :app:testDebugUnitTest` → **101/101** test đạt (`97` test cũ + `4` test `ContentWidthTest`, `0` failures/errors/skipped).
+- Lint & Release: `.\gradlew.bat :app:lintDebug` không phát sinh `UnusedResources` mới (còn 3 error có sẵn từ trước ở `fragment_grammar_detail.xml`, `GoogleSignInHelper.java`, `strings.xml:227`); `.\gradlew.bat :app:assembleRelease` xanh, cài và quét `app-release.apk` trên `Pixel_4` sáng + tối, Logcat không ghi nhận `FATAL EXCEPTION` hay `Resources$NotFoundException`.
+
+### 49.2 Dấu vết để lại
+
+- Không có file tạm, biến môi trường, dịch vụ hay chi phí mới. File PNG tạm của icon nằm ngoài repository.
+- AVD tablet `Pixel_Tablet` (API 34, `2560×1600`, RAM 2048 MB) tạo mới trên máy Dev (xóa được khi không cần).
+- Neon: tạo mới tài khoản test `w19d3-prem-20261130@test.com` để kiểm thử mua Premium trên môi trường cloud (kèm các giao dịch mock Premium trong phiên kiểm thử).
+
+### 49.3 Giới hạn đã biết (không sửa)
+
+- Màn đọc dữ liệu Room (Chủ đề, Flashcard, Ngữ pháp, Quiz, Từ điển) không có trạng thái trống/lỗi vì dữ liệu đóng gói sẵn (67 chủ đề, 30 bài ngữ pháp, không chủ đề hay bài nào thiếu dữ liệu).
+- Tablet chỉ là một cột giữa 600 dp; chưa có layout riêng (hai cột) cho tablet; chưa test xoay ngang.
+- Hiệu ứng nhấn thẻ chỉ áp dụng cho thẻ ở Trang chủ và AI Tutor Home (như UI mẫu) và 3 thẻ gói ở `PremiumPurchaseActivity`.
+- Trạng thái đang tải của 3 màn AI chỉ là dòng giải thích; chưa có khung xương (shimmer) như Bảng xếp hạng.
+- Icon cho Google Play (`ic_launcher-playstore.png`) chưa tạo; thuộc Tuần 20 – Ngày 7 (optional).
+- Chưa cài kiểm tra riêng icon trên AVD API 24-25; độ mượt từng khung hình hiệu ứng `popIn` 400ms và việc TalkBack tự đọc thành tiếng `accessibilityLiveRegion="polite"` được xác minh qua cấu hình code/layout và trạng thái trước/sau trên emulator; `lintDebug` còn 3 lỗi có sẵn không thuộc phạm vi Ngày 3-4.
+
