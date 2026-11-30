@@ -64,9 +64,8 @@ UptimeRobot --kiểm tra mỗi 5 phút--> AI Service (Vercel)
 | `NEON_URL` | Chuỗi JDBC tới PostgreSQL (Neon), dạng direct, không chứa user/mật khẩu |
 | `NEON_USER` | User ứng dụng của Neon (`lori_app`) |
 | `NEON_PASSWORD` | Mật khẩu của user ứng dụng |
-| `UPSTASH_URL` | Kết nối Redis (Upstash) |
 | `JWT_SECRET` | Khóa ký JWT, chuỗi ngẫu nhiên ≥ 32 byte (256-bit) |
-| `SPRING_DATA_REDIS_URL` |              |
+| `SPRING_DATA_REDIS_URL` | Chuỗi kết nối Redis (Upstash) qua TLS, dạng `rediss://default:<mật khẩu>@<host>:<cổng>`; Spring Data Redis và Bucket4j (`RateLimitConfig`) cùng đọc biến này |
 | `API_KEY` | Giá trị Backend yêu cầu ở header `X-API-Key` (lớp anti-abuse, không phải ranh giới bảo mật thật — kế hoạch mục 8.0) |
 | `APP_SIGNATURE` | Giá trị Backend yêu cầu ở header `X-App-Signature` (SHA-256 chữ ký app) |
 | `GOOGLE_CLIENT_ID` | Web client ID của Google OAuth; Backend dùng để kiểm tra `aud` của Google ID Token |
