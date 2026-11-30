@@ -230,6 +230,7 @@
     <string name="premium_plan_lifetime_unit">đ / một lần</string>
     <string name="premium_plan_lifetime_save">Mua một lần, dùng mãi mãi</string>
     <string name="premium_pay_button_format">Thanh toán %1$sđ →</string>
+    <string name="premium_pay_processing">Đang xử lý…</string>
     <string name="premium_demo_note">Bản demo: không phát sinh giao dịch tiền thật.</string>
     <string name="premium_offline_note">Cần kết nối Internet để mua gói</string>
     <string name="premium_success_title">Chào mừng Premium!</string>

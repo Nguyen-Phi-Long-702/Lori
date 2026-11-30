@@ -2,6 +2,7 @@ package com.example.lori;
 
 import android.os.Bundle;
 import android.view.View;
+import android.view.animation.OvershootInterpolator;
 import android.widget.TextView;
 
 import androidx.activity.EdgeToEdge;
@@ -21,6 +22,8 @@ import com.google.android.material.progressindicator.LinearProgressIndicator;
 
 //Màn mua Premium: 3 gói + nút Thanh toán (mua giả lập, $0). Mua xong hiện khối "Chào mừng Premium!"
 public class PremiumPurchaseActivity extends AppCompatActivity {
+
+    private static final long SUCCESS_POP_DURATION_MS = 400;
 
     private PremiumPurchaseViewModel viewModel;
 
@@ -67,8 +70,16 @@ public class PremiumPurchaseActivity extends AppCompatActivity {
         btnPay.setOnClickListener(v -> viewModel.purchase());
 
         viewModel.getSelectedPlan().observe(this, this::renderSelectedPlan);
-        viewModel.getLoading().observe(this, loading ->
-                progress.setVisibility(Boolean.TRUE.equals(loading) ? View.VISIBLE : View.INVISIBLE));
+        viewModel.getLoading().observe(this, loading -> {
+            boolean busy = Boolean.TRUE.equals(loading);
+            progress.setVisibility(busy ? View.VISIBLE : View.INVISIBLE);
+            //Đang xử lý thì đổi nhãn nút; xong thì trả lại nhãn có giá của gói đang chọn
+            if (busy) {
+                btnPay.setText(R.string.premium_pay_processing);
+            } else {
+                renderSelectedPlan(viewModel.getSelectedPlan().getValue());
+            }
+        });
         viewModel.getPurchaseEnabled().observe(this, enabled -> {
             boolean canPurchase = Boolean.TRUE.equals(enabled);
             btnPay.setEnabled(canPurchase);
@@ -89,7 +100,24 @@ public class PremiumPurchaseActivity extends AppCompatActivity {
             boolean done = Boolean.TRUE.equals(purchased);
             layoutPurchase.setVisibility(done ? View.GONE : View.VISIBLE);
             layoutSuccess.setVisibility(done ? View.VISIBLE : View.GONE);
+            if (done) {
+                playSuccessPop(findViewById(R.id.frameSuccessBadge));
+            }
         });
+    }
+
+    //Huy hiệu vương miện phóng to có nảy khi mua xong (popIn của UI mẫu)
+    private void playSuccessPop(View badge) {
+        badge.setScaleX(0.5f);
+        badge.setScaleY(0.5f);
+        badge.setAlpha(0f);
+        badge.animate()
+                .scaleX(1f)
+                .scaleY(1f)
+                .alpha(1f)
+                .setDuration(SUCCESS_POP_DURATION_MS)
+                .setInterpolator(new OvershootInterpolator())
+                .start();
     }
 
     //Tô viền vàng cho gói đang chọn, các gói còn lại viền xám; đổi giá trên nút Thanh toán theo gói

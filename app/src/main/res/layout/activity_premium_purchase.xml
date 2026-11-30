@@ -272,6 +272,7 @@
                     android:layout_marginBottom="12dp"
                     android:clickable="true"
                     android:focusable="true"
+                    android:stateListAnimator="@animator/press_scale"
                     app:cardCornerRadius="20dp"
                     app:cardElevation="0dp"
                     app:strokeColor="?attr/colorOutlineVariant"
@@ -325,6 +326,7 @@
                     android:layout_marginBottom="12dp"
                     android:clickable="true"
                     android:focusable="true"
+                    android:stateListAnimator="@animator/press_scale"
                     app:cardCornerRadius="20dp"
                     app:cardElevation="0dp"
                     app:strokeColor="?attr/colorOutlineVariant"
@@ -398,6 +400,7 @@
                     android:layout_height="wrap_content"
                     android:clickable="true"
                     android:focusable="true"
+                    android:stateListAnimator="@animator/press_scale"
                     app:cardCornerRadius="20dp"
                     app:cardElevation="0dp"
                     app:strokeColor="?attr/colorOutlineVariant"
@@ -474,6 +477,7 @@
                     android:textColor="?attr/colorError"
                     android:textSize="12.5sp"
                     android:visibility="gone"
+                    android:accessibilityLiveRegion="polite"
                     tools:text="Bạn đã có Premium vĩnh viễn" />
 
                 <TextView
@@ -510,6 +514,7 @@
         android:visibility="gone">
 
         <FrameLayout
+            android:id="@+id/frameSuccessBadge"
             android:layout_width="100dp"
             android:layout_height="100dp"
             android:background="@drawable/bg_premium_badge">
