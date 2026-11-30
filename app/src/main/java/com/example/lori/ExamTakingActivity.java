@@ -26,6 +26,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.viewpager2.widget.ViewPager2;
 
+import com.example.lori.utils.ContentWidth;
 import com.example.lori.utils.ExamAudioPlayer;
 import com.example.lori.utils.ThemeHelper;
 import com.example.lori.view.ExamQuestionNavAdapter;
@@ -112,7 +113,8 @@ public class ExamTakingActivity extends AppCompatActivity {
         ViewCompat.setOnApplyWindowInsetsListener(root, (v, insets) -> {
             Insets bars = insets.getInsets(
                     WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.ime());
-            v.setPadding(bars.left, bars.top, bars.right, bars.bottom);
+            int side = ContentWidth.sidePadding(this);
+            v.setPadding(bars.left + side, bars.top, bars.right + side, bars.bottom);
             return insets;
         });
 

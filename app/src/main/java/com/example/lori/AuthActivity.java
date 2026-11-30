@@ -10,6 +10,7 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import com.example.lori.utils.ContentWidth;
 import com.example.lori.utils.ThemeHelper;
 
 //Màn hình chứa hai Fragment Đăng nhập / Đăng ký (điều hướng bằng nav_auth_graph)
@@ -28,7 +29,8 @@ public class AuthActivity extends AppCompatActivity {
         ViewCompat.setOnApplyWindowInsetsListener(root, (v, insets) -> {
             Insets bars = insets.getInsets(
                     WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.ime());
-            v.setPadding(bars.left, bars.top, bars.right, bars.bottom);
+            int side = ContentWidth.sidePadding(this);
+            v.setPadding(bars.left + side, bars.top, bars.right + side, bars.bottom);
             return insets;
         });
     }

@@ -13,6 +13,7 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.lifecycle.ViewModelProvider;
 
+import com.example.lori.utils.ContentWidth;
 import com.example.lori.utils.ThemeHelper;
 import com.example.lori.viewmodel.PremiumPurchaseViewModel;
 import com.google.android.material.button.MaterialButton;
@@ -44,7 +45,8 @@ public class PremiumPurchaseActivity extends AppCompatActivity {
         View root = findViewById(R.id.premiumRoot);
         ViewCompat.setOnApplyWindowInsetsListener(root, (v, insets) -> {
             Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            v.setPadding(bars.left, bars.top, bars.right, bars.bottom);
+            int side = ContentWidth.sidePadding(this);
+            v.setPadding(bars.left + side, bars.top, bars.right + side, bars.bottom);
             return insets;
         });
 

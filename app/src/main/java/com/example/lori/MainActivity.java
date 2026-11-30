@@ -14,6 +14,7 @@ import androidx.navigation.NavController;
 import androidx.navigation.fragment.NavHostFragment;
 import androidx.navigation.ui.NavigationUI;
 
+import com.example.lori.utils.ContentWidth;
 import com.example.lori.utils.ThemeHelper;
 import com.example.lori.data.sync.SyncManager;
 import com.example.lori.viewmodel.NetworkViewModel;
@@ -30,7 +31,8 @@ public class MainActivity extends AppCompatActivity {
         //Đảm bảo nội dung không bị che bởi thanh trạng thái và thanh điều hướng hệ thống
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
+            int side = ContentWidth.sidePadding(this);
+            v.setPadding(systemBars.left + side, systemBars.top, systemBars.right + side, systemBars.bottom);
             return insets;
         });
 

@@ -16,6 +16,7 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.viewpager2.widget.ViewPager2;
 
 import com.example.lori.model.OnboardingSlide;
+import com.example.lori.utils.ContentWidth;
 import com.example.lori.view.OnboardingPagerAdapter;
 import com.google.android.material.button.MaterialButton;
 
@@ -40,7 +41,8 @@ public class OnboardingActivity extends AppCompatActivity {
         //Đảm bảo nội dung onboarding không bị che bởi các thanh hệ thống
         ViewCompat.setOnApplyWindowInsetsListener(root, (v, insets) -> {
             Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            v.setPadding(bars.left, bars.top, bars.right, bars.bottom);
+            int side = ContentWidth.sidePadding(this);
+            v.setPadding(bars.left + side, bars.top, bars.right + side, bars.bottom);
             return insets;
         });
 
