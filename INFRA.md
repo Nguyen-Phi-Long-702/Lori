@@ -1737,7 +1737,7 @@ Mức theo tiêu chí ở mục 42.
 
 | Mã | Mức | Mô tả | Xử lý |
 |---|---|---|---|
-| L17-09 | High | `RateLimitFilter` lấy IP từ phần tử đầu `X-Forwarded-For` do client gửi, né được 60 request/phút/IP (`K01` FAIL trước khi sửa: `401=80, 429=0`) | Đã sửa: IP khách là phần tử thứ `TRUSTED_PROXY_COUNT` tính từ cuối; `RateLimitFilterTest` (6 test). Giá trị đo trên Render: `1` (Upstash `rate_limit:*` tạo key `rate_limit:14.187.44.160`, khớp IP thấy tại `lori-25ej.onrender.com/cdn-cgi/trace`; ghi chú máy đo có định tuyến qua 2 IP khác nhau: `api.ipify.org` ra `171.236.242.130`). `K01` PASS sau khi sửa (`401=67, 429=13`) |
+| L17-09 | High | `RateLimitFilter` lấy IP từ phần tử đầu `X-Forwarded-For` do client gửi, né được 60 request/phút/IP (`K01` FAIL trước khi sửa: `401=80, 429=0`) | Đã sửa: IP khách là phần tử thứ `TRUSTED_PROXY_COUNT` tính từ cuối; `RateLimitFilterTest` (6 test). Giá trị đo trên Render: `1` (Upstash `rate_limit:*` tạo key `rate_limit:<IP máy đo>`, khớp IP thấy tại `lori-25ej.onrender.com/cdn-cgi/trace`; ghi chú máy đo có định tuyến qua 2 IP khác nhau: `api.ipify.org` ra `<IP thứ hai của máy đo>`). `K01` PASS sau khi sửa (`401=67, 429=13`) |
 | L18-01 | Medium | Swagger UI và `/v3/api-docs` mở công khai không cần key (`B01–B03` FAIL) | Đã sửa: `springdoc.*.enabled=${SWAGGER_ENABLED:false}`, test `swagger_macDinhTat_tra404`. Bật lại chỉ trên máy Dev khi export tài liệu API |
 | L18-02 | Low | Thiếu `Referrer-Policy` và cấu hình HSTS ở Backend (`C04` FAIL trước khi sửa; `C03` HSTS đã PASS sẵn do lớp ngoài của Render tự thêm) | Đã sửa trong `SecurityConfig` (HSTS áp dụng mọi request vì Render kết thúc TLS, và `Referrer-Policy: no-referrer`), test `securityHeaders_coDayDuBonHeaderTheoKeHoach` |
 | L18-03 | Low | Header `X-Forwarded-For` chỉ gồm dấu phẩy làm `getClientIp` ném `ArrayIndexOutOfBounds` (lỗi có sẵn, phát hiện khi đọc mã, chưa thử trên Render) | Đã sửa cùng L17-09, có test `khongCoHoacHongHeader_dungIpKetNoi` |
@@ -2192,4 +2192,61 @@ Không áp dụng. `git grep` không thấy mã tích hợp: chỉ 4 dòng chú 
 - Trạng thái đang tải của 3 màn AI chỉ là dòng giải thích; chưa có khung xương (shimmer) như Bảng xếp hạng.
 - Icon cho Google Play (`ic_launcher-playstore.png`) chưa tạo; thuộc Tuần 20 – Ngày 7 (optional).
 - Chưa cài kiểm tra riêng icon trên AVD API 24-25; độ mượt từng khung hình hiệu ứng `popIn` 400ms và việc TalkBack tự đọc thành tiếng `accessibilityLiveRegion="polite"` được xác minh qua cấu hình code/layout và trạng thái trước/sau trên emulator; `lintDebug` còn 3 lỗi có sẵn không thuộc phạm vi Ngày 3-4.
+
+## 50. Rà soát biến môi trường, secrets và cấu hình release (Tuần 19 – Ngày 5)
+
+- Phạm vi: rà soát lần cuối theo kế hoạch v5 (Tuần 19 – Ngày 5): (1) biến môi trường trên Render (Backend) và Vercel (AI Service); (2) secret hard-code trong mã nguồn và lịch sử Git (repo Public); (3) secret lộ trong log Render, Vercel và Logcat; (4) `BuildConfig.BASE_URL` và cấu hình demo/localhost trong bản release Android. Kế hoạch ghi Cloud Run và VM Oracle; thực tế dự án dùng Render và Vercel (cùng Cloudflare Workers AI) nên rà soát trên các nền tảng đó. Không đổi code Backend, AI Service, Android; không thêm biến môi trường, thư viện, migration hay dịch vụ; không phát sinh chi phí.
+- Công cụ: `git grep`; Gitleaks (`ghcr.io/gitleaks/gitleaks:latest`, chạy bằng Docker với cấu hình `safe.directory=/repo`, quét toàn bộ lịch sử Git); script Python trong PowerShell gửi đúng payload/header của collection Postman (`Lori - API v2 (Render)`, thư mục `3. AI Tutor flow`) và Neon SQL Editor (theo lựa chọn của người dùng); `adb logcat`. Lệnh Gitleaks (PowerShell, thư mục gốc repo): `docker run --rm -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0=/repo -v "${PWD}:/repo" ghcr.io/gitleaks/gitleaks:latest git /repo --redact --no-banner -v`.
+
+### 50.1 Biến môi trường (ngày 30/11/2026)
+
+| Nơi | Kết quả |
+|---|---|
+| Render (Backend) | `12` biến (ban đầu `13`, còn `12` sau khi xóa `UPSTASH_URL`; không có Secret Files và Environment Groups); nhóm bắt buộc đủ và đúng dạng (`NEON_URL` 96 ký tự dạng direct, không `-pooler`, kết thúc `/lori_db?sslmode=require`, không `user:password@`; `NEON_USER` = `lori_app`; `SPRING_DATA_REDIS_URL` bắt đầu `rediss://`; `JWT_SECRET` 96 byte; `AI_SERVICE_BASE_URL` = `https://lori-ai-service.vercel.app`, không phải localhost). Biến tùy chọn (`TRUSTED_PROXY_COUNT`, `SWAGGER_ENABLED`, `PAYMENT_MOCK_ENABLED`, các biến cron, `LIBRETRANSLATE_URL`): không đặt trên Render |
+| Vercel (AI Service) | `AI_SERVICE_SHARED_SECRET`, `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN` có ở Production (dạng `Secret` write-only trên UI, không xem được độ dài/giá trị trên UI); `AI_PROVIDER` không đặt (mặc định `self_hosted`); không có biến `NEON_*`, `UPSTASH_*`, `SPRING_*`, `JWT_SECRET`, `API_KEY`, `APP_SIGNATURE` (Lớp 1 cô lập) |
+| Cloudflare | Token `Workers AI` (`Active`) chỉ có quyền `Workers AI: Edit` và `Workers AI: Read` trên tài khoản: đạt |
+| GitHub Secrets | Repo `Lori`: `RENDER_DEPLOY_HOOK_URL` (tab Variables trống); repo private `lori-db-backup`: `NEON_DIRECT_URL` (tab Variables trống) |
+
+- Đã xóa: `UPSTASH_URL` trên Render (không đoạn mã nào đọc; `git grep` trước khi đồng bộ chỉ thấy ở `INFRA.md` và `backend/.env.example`). Render deploy lại bằng `Save and deploy` (deploy `dep-dc6kvmec6qcc73cj5e50`, trạng thái `Live`), `GET /actuator/health` trả `UP` (`db: UP`, `redis: UP`).
+- `backend/.env.example` đồng bộ với mã: bỏ `UPSTASH_URL`, thêm `AI_SERVICE_BASE_URL` và `AI_SERVICE_SHARED_SECRET`. Mục 4 đã sửa dòng `SPRING_DATA_REDIS_URL` và xóa dòng `UPSTASH_URL`.
+
+### 50.2 JWT secret và shared secret Server-to-Server
+
+- Đoạn đầu của access token (`T2 Login`) là `eyJhbGciOiJIUzUxMiJ9` (`HS512`), nghĩa là `JWT_SECRET` dài ≥ 64 byte (96 byte trên Render).
+- Gửi `POST /api/ai/chat` qua Render với câu hỏi lạc đề `Thời tiết hôm nay thế nào?` (tài khoản thử Premium mock `postman.1796035472037@example.com` tạo bằng payload/header của `3. AI Tutor flow` T1, T2, T4): `200` trong `2.492` giây, `type = "chat"`, `truncated = false`, `answer` đúng câu cố định của Lớp 4. Câu này chỉ AI Service tạo ra nên xác nhận `AI_SERVICE_SHARED_SECRET` trên Render và Vercel vẫn khớp (và ≥ 32 ký tự). Vercel Logs thấy `POST /ai/chat` `200` (`289ms`).
+
+### 50.3 Secret trong mã nguồn và lịch sử Git
+
+- `git grep` trên cây thư mục hiện tại: chỉ thấy dữ liệu giả ở `ai-service/tests/test_pii_redactor.py:5`, `ai-service/tests/test_pii_redactor.py:35` và chú thích mẫu ở `ai-service/guardrails/pii_redactor.py:15`; các dòng gán biến nhạy cảm đều thuộc hằng số tên biến/header, fixture test hoặc mật khẩu tài khoản thử trong `tools/*`. Không có `local.properties`, keystore, `google-services.json`, `.env` nằm trong Git; `local.properties` bị `.gitignore` (dòng 45) chặn.
+- Gitleaks quét toàn bộ lịch sử Git (`418` commit, ~5.02 MB): mã thoát `1` với `4` phát hiện, kiểm tra từng dòng bằng `git show` đều là dương tính giả trong file test (`backend/src/test/java/com/example/lori/controller/MainFlowIntegrationTest.java:56`, `LearningEngineIntegrationTest.java:34`, `AuthControllerIntegrationTest.java:37` với chuỗi `test-jwt-secret-for-integration-test-0123456789`, và `ai-service/tests/test_pii_redactor.py:5` với JWT giả `sub=1234567890`); không có secret thật.
+
+### 50.4 Log
+
+- Rà soát câu lệnh ghi log trong Backend, AI Service, Android: không dòng nào ghi API key, secret, mật khẩu, token hay chữ ký; Android không dùng `HttpLoggingInterceptor`.
+- Render Logs (`Last 7 days`, `Application logs`): tìm `eyJ`, `Bearer`, `secret`, `rediss://`, `postgres://`, `xkeysib`, `X-API-Key`: đều `0` hit; `jdbc:postgresql`: `7` hit (`FlywayExecutor` chỉ ghi host và `/lori_db`, không có user/mật khẩu); `password`: `24` dòng gồm `5` lỗi `IllegalArgumentException: password cannot be more than 72 bytes` (ngày 24 và 26/11 trước bản vá L17-02, không lộ mật khẩu) và `7` lần log `Using generated security password` mặc định khi khởi động của Spring Boot `UserDetailsServiceAutoConfiguration` (không phải `NEON_PASSWORD` hay mật khẩu người dùng).
+- Vercel Logs (`Past hour`, sau khi chạy mục 50.2): thấy `POST /ai/chat` `200` lúc `Nov 30 17:44:46.70 GMT+7` (`289ms`) và 1 dòng `ai_call` (`id=46c0a723edc3`, `task=chat`, `status=ok`, `latency_ms=0`); tìm `eyJ`, `Bearer`, `secret`, `token`, `X-Lori-Signature`: đều `0` hit, không có giá trị nhạy cảm.
+- Logcat bản release (`app-release.apk`, AVD `Pixel_4` API 29, mở app với phiên đăng nhập sẵn có của `TestPrem`, kiểm tra Cài đặt `Gói Premium: Đang hoạt động`, mở tab Tôi → Bảng xếp hạng, về Trang chủ): quét `50` dòng Logcat của PID `9251` không thấy `API_KEY` và `0` hit cho `eyJ`, `Bearer `, `X-API-Key`, `X-App-Signature`, `Authorization`.
+
+### 50.5 Bản release Android
+
+- `git grep` `localhost`, `10.0.2.2`, `127.0.0.1`, `192.168.`, `0.0.0.0` trong `app/`: không có kết quả; `http://` trong `app/src/main/java`, `res/xml`, `build.gradle.kts`: không có kết quả; `usesCleartextTraffic` trong `app/`: không có kết quả; `network_security_config.xml` `cleartextTrafficPermitted="false"`.
+- `BuildConfig` bản release: `DEBUG = false`, `BUILD_TYPE = "release"`, `BASE_URL = "https://lori-25ej.onrender.com/"`, độ dài `API_KEY` = `64` (> 0). `run-as` bị từ chối (`package not debuggable: com.example.lori`).
+
+### 50.6 Dấu vết để lại sau hôm nay
+
+- Neon: đã xóa user thử `postman.1796035472037@example.com` (`DELETE` thành công trên SQL Editor, `count(*) = 0`).
+- Cloudflare: `0` lần gọi LLM (câu hỏi lạc đề không gọi LLM).
+- Render: `1` lần deploy (`dep-dc6kvmec6qcc73cj5e50` `Live`, do xóa biến `UPSTASH_URL`). Commit 1 (`5e6d1f7`) chưa push lên `origin/main` tại thời điểm ghi mục này nên chưa kích hoạt lần chạy GitHub Actions mới.
+- Máy Dev: bản `app-release.apk` cài đè lên AVD `Pixel_4`; image Docker `ghcr.io/gitleaks/gitleaks:latest` còn trên máy (xóa được bằng `docker image rm ghcr.io/gitleaks/gitleaks:latest`).
+
+### 50.7 Giới hạn đã biết (không sửa)
+
+- Gitleaks và `git grep` tìm theo mẫu/từ khóa nên không bắt được mọi secret (ví dụ chuỗi ngẫu nhiên không có tiền tố hay tên biến gợi ý).
+- Log Render chỉ kiểm trong khoảng thời gian còn lưu (`Last 7 days`); log Vercel Hobby chỉ giữ khoảng 1 giờ nên chỉ kiểm đúng lượt gọi vừa chạy; Logcat chỉ kiểm một phiên thao tác ngắn.
+- Chuỗi giả trong test (`lori-test-shared-secret-…`, `Test@12345`…) và mật khẩu tài khoản thử trong `tools/*` được commit công khai; chỉ dùng cho test và tài khoản thử xóa sau mỗi lần chạy; đã đối chiếu giá trị thật trên Render/Vercel không trùng.
+- `LIBRETRANSLATE_URL` chưa đặt trên Render nên Backend dùng mặc định `http://localhost:5000` và `POST /api/translate` trả 503 (mục 12); không đổi.
+- Bản release vẫn ký bằng debug keystore (ký thật ở Tuần 20 – Ngày 7).
+- `X-API-Key` và `X-App-Signature` nằm trong APK; đây là lớp anti-abuse, không phải secret tuyệt đối (kế hoạch mục 8.0).
+- Hai địa chỉ IP máy đo ở mục 43 đã được ẩn ở bản hiện tại nhưng vẫn còn trong lịch sử các commit cũ.
+- Các request mục 50.2 gửi qua script Python trong PowerShell theo đúng payload/header collection Postman (`3. AI Tutor flow`) và kiểm tra biến/log/Neon qua trình duyệt theo lựa chọn của người dùng thay vì thao tác thủ công trên ứng dụng Postman; 3 biến trên Vercel lưu ở dạng `Secret` write-only nên giá trị `AI_SERVICE_SHARED_SECRET` được kiểm chứng gián tiếp qua mục 50.2; kiểm tra Logcat bản release trên `Pixel_4` dùng phiên đăng nhập sẵn có của `TestPrem` (`w19d3-prem-20261130@test.com`) thay vì nhập lại form đăng nhập.
 
