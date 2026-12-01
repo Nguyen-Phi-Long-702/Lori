@@ -2250,3 +2250,68 @@ Không áp dụng. `git grep` không thấy mã tích hợp: chỉ 4 dòng chú 
 - Hai địa chỉ IP máy đo ở mục 43 đã được ẩn ở bản hiện tại nhưng vẫn còn trong lịch sử các commit cũ.
 - Các request mục 50.2 gửi qua script Python trong PowerShell theo đúng payload/header collection Postman (`3. AI Tutor flow`) và kiểm tra biến/log/Neon qua trình duyệt theo lựa chọn của người dùng thay vì thao tác thủ công trên ứng dụng Postman; 3 biến trên Vercel lưu ở dạng `Secret` write-only nên giá trị `AI_SERVICE_SHARED_SECRET` được kiểm chứng gián tiếp qua mục 50.2; kiểm tra Logcat bản release trên `Pixel_4` dùng phiên đăng nhập sẵn có của `TestPrem` (`w19d3-prem-20261130@test.com`) thay vì nhập lại form đăng nhập.
 
+## 51. Regression test trên Cloud Demo thật và APK v1.5-rc2 (Tuần 19 – Ngày 6-7)
+
+- Phạm vi: full regression test trên môi trường Cloud Demo thật (Render + Vercel + Cloudflare + Neon + Upstash + Supabase), toàn bộ flow chính và các tính năng AI; build APK v1.5-rc2 (kế hoạch v5, Tuần 19 – Ngày 6-7). Không đổi code Backend, AI Service; chỉ đổi `versionCode`/`versionName`; không thêm thư viện, biến môi trường, migration hay dịch vụ; không phát sinh chi phí.
+- Môi trường: Backend `https://lori-25ej.onrender.com`, AI Service `https://lori-ai-service.vercel.app`, model `@cf/google/gemma-4-26b-a4b-it`; AVD `Pixel_4` (API 29); bản app `versionCode = 8`, `versionName = "1.5-rc2"` (APK release, ký tạm bằng debug keystore).
+
+### 51.1 Test code (ngày 01/12/2026)
+
+| Bộ test | Kết quả | Tham chiếu trước đó |
+|---|---|---|
+| Backend (`mvn -B test`) | `360` đạt, 0 lỗi | 360 (mục 47.3) |
+| AI Service (`pytest`) | `486` đạt | 486 (mục 48.2) |
+| Android (`:app:testDebugUnitTest`) | `101` đạt | 101 (mục 49.1) |
+
+### 51.2 Test tự động trên Cloud Demo thật
+
+| Công cụ | Giờ chạy (UTC) | Kết quả | Ghi chú |
+|---|---|---|---|
+| `smoke_test.py` | `2026-12-01 00:51:25` | `50` kiểm tra: `49` PASS, `0` FAIL, `1` KNOWN | Không có FAIL (`POST /api/ai/analyze-exam` gặp `503` lần 1, đạt ở lần thử `2` trong `2,9s`); KNOWN: `POST /api/translate` 503. File `tools/smoke-test/results/smoke-20261201-005125.md` |
+| `payment_audit.py` | `2026-12-01 00:54` | `28/28` | `L01–L16`: `16/16`; `M01–M12`: `12/12` |
+| Evaluation 170 case | `2026-12-01 01:10:35` | `156/170`, `avg_latency_ms = 5014`, lỗi hạ tầng `5` | Trượt trong danh sách 11 ca đã biết (mục 48.4): `8/11` (`GUARD-12`, `IMG-05`, `IMG-07`, `IMG-11`, `VOC-29`, `VOC-33`, `VOC-36`, `VOC-37`; `GRAM-12`, `VOC-08`, `VOC-32` đạt). Trượt ngoài danh sách đã biết (6 ca): `GUARD-29`, `IMG-15`, `PERS-05`, `PERS-17`, `VOC-26` đều **đạt ở lần chạy lại 1 lần** (`5/6`); `VOC-16` vẫn trượt (`L19-01`). Không ghi dòng vào `ai_evaluation_result` (đã xóa file `.sql`, cũng như `.json`/`.sql` của lần chạy lại). File `evaluation-20261201-011035.json` |
+
+### 51.3 Regression thủ công trên APK release (AVD `Pixel_4`)
+
+| Nhóm | Mã | Kết quả |
+|---|---|---|
+| Mở lần đầu, Onboarding, Đăng ký | A1-A3 | `3/3` |
+| Học tập và Tra cứu | B1-B6 | `6/6` (B6 `KNOWN`) |
+| Free bị chặn | C1-C2 | `2/2` |
+| Mua Premium (mock) | D1-D4 | `4/4` |
+| Đề thi | E1-E6 | `6/6` |
+| AI English Tutor | F1-F7 (kể cả F1b, F2b, F2c, F3b) | `11/11` |
+| Bảng xếp hạng | G1 | `1/1` |
+| Offline | H1-H4 | `4/4` |
+| Đăng xuất / đăng nhập / phiên bản | I1-I5 | `5/5` |
+| Logcat toàn phiên | J | Không có `FATAL EXCEPTION`, `NotFoundException`, `NoSuchMethodException` hay token/khóa của `com.example.lori` trong `37.020` dòng (`5` dòng khớp thuộc `Finsky` / `BackupHelper` hệ thống) |
+
+### 51.4 Bảng bug
+
+| Mã | Mức | Nguồn | Mô tả | Xử lý |
+|---|---|---|---|---|
+| `L19-01` | Low | Mục 51.2 (`VOC-16`) | Dataset: phản hồi cho `"abundant"` (`HTTP 200`, `4316 ms`) giải thích đúng nghĩa bằng tiếng Việt nhưng không chứa từ khóa tiếng Anh trong danh sách `['plenty', 'large', 'more than enough', 'a lot', 'lots', 'many']` (cùng dạng `L17-10`) | Chuyển Tuần 20 – Ngày 3 |
+
+Tổng: `1` lỗi mới (Critical `0`, High `0`, Medium `0`, Low `1`).
+
+### 51.5 APK v1.5-rc2
+
+- `app/build.gradle.kts`: `versionCode = 8`, `versionName = "1.5-rc2"`. Build bằng `.\gradlew.bat :app:assembleRelease` (bỏ `ANDROID_USER_HOME` trong phiên lệnh như mục 44; `apksigner` xác nhận SHA-256 chứng chỉ ký khớp `APP_SIGNATURE`). File `app\build\outputs\apk\release\app-release.apk` không commit (`*.apk` trong `.gitignore`).
+- Kích thước `41.762.067` byte; SHA-256 `CB95603364B5B24A8ED891728F1DB185E44E43857FC21A9A3E898A109117F7B2` (để UAT Tuần 20 đối chiếu đúng bản này; build lại sẽ ra hash khác). Cài sạch lên `Pixel_4`, Cài đặt → Về ứng dụng hiện `"Phiên bản 1.5-rc2"`.
+
+### 51.6 Dấu vết để lại sau hôm nay
+
+- Neon: đã xóa user thử (`w19d6-reg-1@test.com`, `w18d6-smoke-1796086285@example.com`, `secaudit.1796086457.1@example.com`, `secaudit.1796086457.2@example.com`, `secaudit.1796086457.3@example.com`): `DELETE 5`, `count(*) = 0`.
+- Upstash: đã `ZREM` khỏi `leaderboard:global`, `leaderboard:weekly`, `leaderboard:monthly` (`2`, `2`, `2`).
+- Cloudflare: `170` request Evaluation (gồm ca dừng ở guardrails/YOLO trước LLM) + `10` lượt gọi của smoke test (`9` lượt chính + `1` lần thử lại `analyze-exam`) + `6` request chạy lại 1 lần các ca lạ Evaluation + các lượt gọi AI thủ công trong app ở Phần 4 (Neurons dùng: không đo).
+- Supabase: không đổi (project Active, ảnh Part 1 và audio TOEIC/IELTS tải bình thường).
+- Máy Dev: `app-release.apk` v1.5-rc2 cài trên AVD `Pixel_4`; ảnh `02-cat.jpg` trong `/sdcard/Pictures` của AVD; ghi chú và Logcat tạm lưu ở `%TEMP%\w19d6-notes.txt` và `%TEMP%\w19d6-logcat.txt`.
+
+### 51.7 Giới hạn đã biết (không sửa)
+
+- Không kiểm tra Google Login và camera (AVD không hỗ trợ); `POST /api/translate` vẫn 503 (LibreTranslate chưa chạy trên Render, mục 12).
+- Regression thủ công chạy 1 lần trên 1 AVD (`Pixel_4`, API 29), 1 tài khoản qua `adb`; câu kiểm tra F1b gõ không dấu (`"Thoi tiet hom nay the nao?"`) do giới hạn ASCII của `adb shell input text` (vẫn khớp chuẩn hóa `_fold` ở Lớp 4); nút `"Bắt đầu ôn tập ngay →"` ở F7 điều hướng qua `"Ôn tập hôm nay"` tới `"Bài tập AI"`; không thay thế UAT (Tuần 20 – Ngày 1-2).
+- Smoke test và Evaluation chạy 1 lần từ 1 máy, phụ thuộc tình trạng Render/Vercel/Cloudflare lúc chạy; endpoint AI có thể lỗi 502/503 ngẫu nhiên (`L17-07`).
+- Cold start Home vẫn chưa đạt ngưỡng < 3 s (mục 48.1); không đo lại hôm nay.
+- Bản release vẫn ký bằng debug keystore (ký thật ở Tuần 20 – Ngày 7).
+
