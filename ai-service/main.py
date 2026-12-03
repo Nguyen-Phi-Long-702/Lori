@@ -17,6 +17,7 @@ from routers.exercise import router as exercise_router
 from routers.grammar import router as grammar_router
 from routers.health import router as health_router
 from routers.image import router as image_router
+from routers.translate import router as translate_router
 from routers.vocabulary import router as vocabulary_router
 
 app = FastAPI()
@@ -43,6 +44,7 @@ app.include_router(analysis_router)
 app.include_router(exercise_router)
 app.include_router(image_router)
 app.include_router(conversation_router)
+app.include_router(translate_router)
 
 
 @app.get("/")

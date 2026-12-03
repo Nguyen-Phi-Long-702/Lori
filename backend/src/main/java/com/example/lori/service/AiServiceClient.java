@@ -11,6 +11,7 @@ import com.example.lori.dto.AiImageResponse;
 import com.example.lori.dto.AiVocabularyResponse;
 import com.example.lori.dto.LearningContext;
 import com.example.lori.dto.LearningTopicResponse;
+import com.example.lori.dto.TranslateResponse;
 import com.example.lori.exception.ApiException;
 import com.example.lori.security.AiServiceSigner;
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -50,6 +51,7 @@ public class AiServiceClient {
     private static final String RECOMMEND_PATH = "/ai/recommend";
     private static final String IDENTIFY_IMAGE_PATH = "/ai/identify-image";
     private static final String CONVERSATION_PATH = "/ai/conversation";
+    private static final String TRANSLATE_PATH = "/ai/translate";
     private static final int MIN_SECRET_LENGTH = 32;
 
     private final RestClient restClient;
@@ -105,6 +107,10 @@ public class AiServiceClient {
 
     public AiConversationResponse conversation(ConversationPayload payload) {
         return post(CONVERSATION_PATH, toJson(payload), AiConversationResponse.class);
+    }
+
+    public TranslateResponse translate(TranslatePayload payload) {
+        return post(TRANSLATE_PATH, toJson(payload), TranslateResponse.class);
     }
 
     /** Gui nguyen byte anh (khong phai JSON); chu ky HMAC ky tren dung cac byte nay. */
@@ -226,6 +232,10 @@ public class AiServiceClient {
     */
     public record ConversationPayload(
         String mode, List<AiConversationRequest.Turn> messages, boolean finish, LearningContext learningContext) {
+    }
+
+    /** Body gui /ai/translate: ten truong khop TranslateRequest ben AI Service. */
+    public record TranslatePayload(String text, String sourceLang, String targetLang) {
     }
 
     /** Phan hoi cua AI Service: {"status": "ok"}. */

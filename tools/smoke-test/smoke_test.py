@@ -223,13 +223,13 @@ def group_leaderboard(token):
 
 
 def group_translate(token):
-    print("== Dich (LibreTranslate) ==")
+    print("== Dich (Cloudflare m2m100) ==")
     status, body, seconds = call("POST", "/api/translate", token=token,
                                  payload={"text": "Good morning", "sourceLang": "en", "targetLang": "vi"})
     if status == 200 and body.get("translatedText"):
         record("PASS", "POST /api/translate", "HTTP 200", seconds)
     elif status == 503:
-        record("KNOWN", "POST /api/translate", "HTTP 503: LibreTranslate chua chay tren Render (INFRA.md muc 12)", seconds)
+        record("KNOWN", "POST /api/translate", "HTTP 503: AI Service hoac Cloudflare khong toi duoc", seconds)
     else:
         record("FAIL", "POST /api/translate", f"HTTP {status}, can 200 hoac 503", seconds)
 

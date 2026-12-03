@@ -12,6 +12,7 @@ import com.example.lori.dto.AiVocabularyResponse;
 import com.example.lori.dto.LearningContext;
 import com.example.lori.dto.LearningContext.WeakItem;
 import com.example.lori.dto.LearningTopicResponse;
+import com.example.lori.dto.TranslateResponse;
 import com.example.lori.exception.ApiException;
 import com.example.lori.security.AiServiceSigner;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -106,6 +107,23 @@ class AiServiceClientTest {
         assertThat(sent.get("learningContext").get("weakGrammar").get(0).get("name").asText())
                 .isEqualTo("Present Perfect");
         assertThat(sent.get("learningContext").has("recentExams")).isFalse();
+    }
+
+    @Test
+    void translateSendsSignedPayloadAndParsesTranslation() throws IOException {
+        startServer("/ai/translate", 200, "{\"translatedText\":\"Xin chao\"}");
+        AiServiceClient client = new AiServiceClient(baseUrl(), SECRET, OBJECT_MAPPER);
+
+        TranslateResponse response = client.translate(new AiServiceClient.TranslatePayload("Hello", "en", "vi"));
+
+        assertThat(response.translatedText()).isEqualTo("Xin chao");
+        String timestamp = receivedHeaders.get().getFirst(AiServiceSigner.TIMESTAMP_HEADER);
+        String expectedSignature = AiServiceSigner.sign(SECRET, timestamp, "POST", "/ai/translate", receivedBody.get());
+        assertThat(receivedHeaders.get().getFirst(AiServiceSigner.SIGNATURE_HEADER)).isEqualTo(expectedSignature);
+        JsonNode sent = OBJECT_MAPPER.readTree(receivedBody.get());
+        assertThat(sent.get("text").asText()).isEqualTo("Hello");
+        assertThat(sent.get("sourceLang").asText()).isEqualTo("en");
+        assertThat(sent.get("targetLang").asText()).isEqualTo("vi");
     }
 
     @Test

@@ -9,7 +9,7 @@ import com.example.lori.data.remote.dto.TranslateRequest;
 import com.example.lori.data.remote.dto.TranslateResponse;
 
 //Dịch câu/đoạn EN <-> VI qua Backend (tính năng Free, chỉ cần đăng nhập)
-//Lỗi 503 nghĩa là dịch vụ dịch phía Backend chưa chạy hoặc không tới được (xem INFRA.md mục 12)
+//Lỗi 503 nghĩa là AI Service hoặc Cloudflare (m2m100) không tới được; Backend đã đổi sang Cloudflare ở Tuần 20
 public class TranslateRepository extends BaseRepository {
 
     private final TranslateApi translateApi;
