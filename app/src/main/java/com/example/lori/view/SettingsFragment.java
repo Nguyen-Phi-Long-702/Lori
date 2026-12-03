@@ -92,10 +92,14 @@ public class SettingsFragment extends Fragment {
         switchDarkMode.setChecked(viewModel.isDarkModeEnabled());
 
         //Cập nhật trạng thái gói mỗi khi quay lại màn này (vd vừa mua xong ở PremiumPurchaseActivity)
+        //Đã Premium thì dòng chỉ để xem trạng thái: không mở lại màn chọn gói
+        boolean premium = viewModel.isPremium();
         TextView tvPremiumStatus = requireView().findViewById(R.id.tvPremiumStatus);
-        tvPremiumStatus.setText(viewModel.isPremium()
+        tvPremiumStatus.setText(premium
                 ? R.string.settings_premium_row_status_active
                 : R.string.settings_premium_row_status);
+        requireView().findViewById(R.id.rowPremium).setClickable(!premium);
+        requireView().findViewById(R.id.tvPremiumChevron).setVisibility(premium ? View.INVISIBLE : View.VISIBLE);
     }
 
     //Hiển thị dung lượng bộ nhớ đệm hiện tại và cho phép xóa

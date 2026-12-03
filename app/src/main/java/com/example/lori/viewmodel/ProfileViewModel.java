@@ -9,6 +9,7 @@ import androidx.lifecycle.Transformations;
 
 import com.example.lori.data.local.AppDatabase;
 import com.example.lori.data.local.entity.UserProgressLocal;
+import com.example.lori.utils.PremiumManager;
 
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
@@ -46,6 +47,11 @@ public class ProfileViewModel extends AndroidViewModel {
         streakGrid = Transformations.map(studyRecords, this::buildStreakGrid);
         currentStreak = Transformations.map(studyRecords, this::calculateCurrentStreak);
         bestStreak = Transformations.map(studyRecords, this::calculateBestStreak);
+    }
+
+    //Trạng thái Premium đã biết trên máy (cập nhật khi mua và mỗi lần SyncWorker chạy)
+    public boolean isPremium() {
+        return PremiumManager.isPremium(getApplication());
     }
 
     //Gom các bản ghi tiến độ về tập hợp những ngày (định dạng yyyy-mm-dd) có hoạt động học

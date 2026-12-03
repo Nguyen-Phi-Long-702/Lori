@@ -74,4 +74,12 @@ public class ProfileFragment extends Fragment {
         btnOpenSettings.setOnClickListener(v ->
                 Navigation.findNavController(v).navigate(R.id.action_profileFragment_to_settingsFragment));
     }
+
+    //Quay lại từ màn mua gói thì ẩn banner mời mua nếu đã Premium
+    @Override
+    public void onResume() {
+        super.onResume();
+        requireView().findViewById(R.id.cardPremiumBanner)
+                .setVisibility(viewModel.isPremium() ? View.GONE : View.VISIBLE);
+    }
 }
