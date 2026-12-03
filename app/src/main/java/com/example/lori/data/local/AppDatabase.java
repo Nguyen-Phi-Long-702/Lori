@@ -94,6 +94,7 @@ public abstract class AppDatabase extends RoomDatabase {
                                     super.onOpen(db);
                                     // Phân biệt chữ hoa/thường khi tìm kiếm bằng like
                                     db.execSQL("PRAGMA case_sensitive_like = ON");
+                                    DictionaryPatch.apply(db);
                                 }
                             })
                             .build();

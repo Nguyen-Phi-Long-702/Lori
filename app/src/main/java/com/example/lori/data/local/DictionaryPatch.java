@@ -1,0 +1,97 @@
+package com.example.lori.data.local;
+
+import android.content.ContentValues;
+import android.database.Cursor;
+import android.database.SQLException;
+import android.database.sqlite.SQLiteDatabase;
+import android.util.Log;
+
+import androidx.annotation.NonNull;
+import androidx.sqlite.db.SupportSQLiteDatabase;
+
+//Sửa dữ liệu của dictionary.db đóng sẵn trong APK. Chạy ở mỗi lần mở DB nên mỗi bước tự kiểm tra, chạy lại không tạo dòng trùng
+final class DictionaryPatch {
+
+    private static final String TAG = "DictionaryPatch";
+
+    //{từ, từ loại, nghĩa}: các từ cơ bản đóng gói thiếu nghĩa (L20-09)
+    private static final String[][] MISSING_DEFINITIONS = {
+            {"baby", "N", "Em bé, trẻ sơ sinh."},
+            {"baby", "N", "Con vật mới sinh, con non."},
+            {"eat", "V", "Ăn."},
+            {"eat", "V", "Ăn mòn, làm mòn dần."},
+            {"friendship", "N", "Tình bạn, tình hữu nghị."},
+            {"machine", "N", "Máy, máy móc."},
+            {"machine", "N", "Bộ máy, cỗ máy (của một tổ chức)."},
+            {"music", "N", "Âm nhạc, nhạc."},
+            {"music", "N", "Bản nhạc, bản ký âm."},
+            {"new", "A", "Mới."},
+            {"new", "A", "Mới lạ, chưa quen thuộc."},
+            {"table", "N", "Cái bàn."},
+            {"table", "N", "Bảng, bảng biểu."},
+            {"white", "A", "Trắng."},
+            {"white", "N", "Màu trắng."},
+            {"white", "N", "Lòng trắng (trứng)."}
+    };
+
+    //Mục gõ sai chính tả, đã có mục đúng đứng cạnh (L20-03)
+    private static final String MISSPELLED_WORD = "apple-cheecked";
+
+    private DictionaryPatch() {
+    }
+
+    static void apply(@NonNull SupportSQLiteDatabase db) {
+        db.beginTransaction();
+        try {
+            for (String[] row : MISSING_DEFINITIONS) {
+                addDefinition(db, row[0], row[1], row[2]);
+            }
+            removeWord(db, MISSPELLED_WORD);
+            db.setTransactionSuccessful();
+        } catch (SQLException e) {
+            //Dữ liệu từ điển chỉ là phần bổ sung: lỗi ở đây không được làm app không mở được
+            Log.w(TAG, "Không áp dụng được bản vá từ điển", e);
+        } finally {
+            db.endTransaction();
+        }
+    }
+
+    private static void addDefinition(SupportSQLiteDatabase db, String word, String pos, String meaning) {
+        long wordId = firstLong(db, "SELECT id FROM words WHERE lang_code = 'en' AND word = ?", word);
+        if (wordId < 0) {
+            return;
+        }
+        long existing = firstLong(db, "SELECT 1 FROM word_definitions wd "
+                + "JOIN definitions d ON d.id = wd.definition_id "
+                + "WHERE wd.word_id = ? AND d.definition = ?", wordId, meaning);
+        if (existing >= 0) {
+            return;
+        }
+        ContentValues definition = new ContentValues();
+        definition.put("definition", meaning);
+        definition.put("pos", pos);
+        long definitionId = db.insert("definitions", SQLiteDatabase.CONFLICT_NONE, definition);
+
+        ContentValues link = new ContentValues();
+        link.put("word_id", wordId);
+        link.put("definition_id", definitionId);
+        db.insert("word_definitions", SQLiteDatabase.CONFLICT_NONE, link);
+    }
+
+    //Chỉ xóa mục từ và liên kết nghĩa của nó; dòng trong definitions giữ lại vì mục đúng còn dùng chung
+    private static void removeWord(SupportSQLiteDatabase db, String word) {
+        long wordId = firstLong(db, "SELECT id FROM words WHERE lang_code = 'en' AND word = ?", word);
+        if (wordId < 0) {
+            return;
+        }
+        db.execSQL("DELETE FROM word_definitions WHERE word_id = ?", new Object[]{wordId});
+        db.execSQL("DELETE FROM words WHERE id = ?", new Object[]{wordId});
+    }
+
+    //Giá trị cột đầu của dòng đầu tiên; -1 nếu không có dòng nào
+    private static long firstLong(SupportSQLiteDatabase db, String sql, Object... args) {
+        try (Cursor cursor = db.query(sql, args)) {
+            return cursor.moveToFirst() ? cursor.getLong(0) : -1;
+        }
+    }
+}
