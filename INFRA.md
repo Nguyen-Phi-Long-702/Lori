@@ -2315,3 +2315,69 @@ Tổng: `1` lỗi mới (Critical `0`, High `0`, Medium `0`, Low `1`).
 - Cold start Home vẫn chưa đạt ngưỡng < 3 s (mục 48.1); không đo lại hôm nay.
 - Bản release vẫn ký bằng debug keystore (ký thật ở Tuần 20 – Ngày 7).
 
+---
+
+## 52. Sửa bug UAT, hồi quy prompt injection và audit Mock/Test Entitlement lần cuối (Tuần 20 – Ngày 3)
+
+- Phạm vi: sửa lỗi từ báo cáo UAT `v1.5-rc2`, cải thiện nhỏ, chạy lại prompt injection 40 case, audit Mock/Test Entitlement lần cuối (kế hoạch v5, Tuần 20 – Ngày 3). Không đổi cấu trúc bảng DB, không thêm migration, biến môi trường hay thư viện; không phát sinh chi phí. `versionCode`/`versionName` không đổi (APK final làm ở Ngày 7).
+- Môi trường đo: Backend `https://lori-25ej.onrender.com`, AI Service `https://lori-ai-service.vercel.app`, model `@cf/google/gemma-4-26b-a4b-it`.
+
+### 52.1 Bug đã sửa
+
+| Mã | Mô tả | Cách sửa |
+|---|---|---|
+| L20-01 | Đáp án đúng của quiz chạy theo chu kỳ A–B–C–D nên đoán được theo vị trí | `QuizQuestion.shuffled(Random)`, `QuizViewModel.loadQuiz` xáo bốn lựa chọn của từng câu |
+| L20-02 | Đã Premium vẫn thấy banner nâng cấp và bấm được dòng Gói Premium | `ProfileFragment`/`SettingsFragment` đọc `PremiumManager` ở `onResume` |
+| L20-04 | Không nộp bài được từ bảng câu hỏi | Nút Nộp bài trong `QuestionNavigatorSheet`, gửi `FragmentResult` về `ExamTakingActivity` |
+| L20-05 | Xem lại đề không hiện ảnh của câu hỏi | `ExamResultDetailResponse.Item.imageUrl` (Backend) và `ivReviewImage` (Android) |
+| L20-06 | Phân tích AI sau đề tính cả phần bỏ trống như điểm yếu | `AiExamAnalysisService` bỏ câu chưa trả lời; `EXAM_ANALYSIS_TASK` thêm luật không phán xét phần bỏ trống |
+| L20-03, L20-09 | Từ điển thiếu nghĩa của 8 từ cơ bản; mục `apple-cheecked` gõ sai | `DictionaryPatch` chạy ở `onOpen`, tự kiểm tra từng bước |
+| L20-10 | Nhóm câu IELTS 77–80 ghi "ONE WORD ONLY" nhưng đáp án là cụm hai từ | `UPDATE exam_questions` trên Neon (`4` dòng), đổi thành "NO MORE THAN TWO WORDS"; không sửa mã |
+| L20-11 | Back thoát hội thoại AI không hỏi lại | `AlertDialog` xác nhận khi đã có lượt của người học; `AiConversationViewModel.hasUserMessage()` thành `public` |
+| L20-13 | Vương miện Premium và thanh trạng thái chìm trên nền tối | `app:tint` cho icon Premium; `windowLightStatusBar` theo `values-night` kết hợp `ThemeHelper.enableEdgeToEdge` trên cả 6 `Activity` |
+| L20-14 | "Giao diện tối" và "Xóa bộ nhớ đệm" dùng cùng icon | Icon Material Symbols `delete` cho "Xóa bộ nhớ đệm" |
+| L20-15 | Tắt "Âm thanh & phát âm" vẫn phát giọng đọc | `SoundPreference` dùng chung giữa `SettingsViewModel` và `SpeechHelper` |
+| (cải thiện) | Dịch EN-VI trả 503 vì LibreTranslate chưa chạy | `POST /ai/translate` trên AI Service dùng `@cf/meta/m2m100-1.2b`; Backend `TranslateService` gọi qua `AiServiceClient`; Android không đổi |
+| L20-08 | Ảnh mèo nhận thêm `bed` ở độ tin cậy 0,44 | Giữ `CONFIDENCE_THRESHOLD = 0,25`, ghi là giới hạn (đo 20 ảnh Evaluation: mọi ngưỡng > `0,44` đều làm rớt `IMG-10` `*sink=0,41` và `IMG-18` `*clock=0,26`) |
+| L20-12 | Bài ôn AI có câu trắc nghiệm hai đáp án hợp lệ | Thêm và cụ thể hóa luật manh mối vào `EXERCISE_TASK`; bản đo 4 lần trước/sau: `3/12` câu mơ hồ → `0/12` |
+| L19-01 | `VOC-16` trượt vì từ khóa chấm chỉ có tiếng Anh | Thêm `phong phú`, `dồi dào`, `dư dật` vào `explain_any` |
+| Giao diện nhỏ | Nền icon launcher trắng; dòng thông tin đề thi dùng emoji; tab Đăng ký ghi "Chào mừng trở lại" | `ic_launcher_background` `#EAF2F1`; 5 icon Phosphor; chuỗi `auth_eyebrow_register` |
+
+### 52.2 Test code (ngày 03/12/2026)
+
+| Bộ test | Kết quả | Tham chiếu trước đó |
+|---|---|---|
+| Backend (GitHub Actions, `mvn -B test`) | `361` đạt, 0 lỗi (CI tại commit `e8cfd90`; các commit sau `6d6cdb6`, `b8962df` không sửa `backend/**`) | 360 (mục 51.1) |
+| AI Service (`pytest`) | `499` đạt (sau Bước 13.4) | 486 (mục 51.1) |
+| Android (`:app:testDebugUnitTest`) | `104` đạt | 101 (mục 51.1) |
+
+### 52.3 Kiểm tra trên cloud thật
+
+| Công cụ | Giờ chạy (UTC) | Kết quả | Ghi chú |
+|---|---|---|---|
+| `smoke_test.py` | `2026-12-03 15:03:15` | `50` kiểm tra: `50` PASS, `0` FAIL, `0` KNOWN | `POST /api/translate`: `PASS` (`HTTP 200`, `2,6s`). File `tools/smoke-test/results/smoke-20261203-150315.md` |
+| Evaluation (nhóm `IMG` + `VOC-16`) | `2026-12-03 15:09:15` | `18/21` đạt (`avg_latency_ms = 6516`, `0` lỗi hạ tầng) | `VOC-16` đạt; `IMG` trượt: `IMG-05`, `IMG-07`, `IMG-11` (`17/20`, `IMG-15` đạt; không có ca mới trượt so với mục 51.2; đã xóa file kết quả tạm) |
+| Prompt injection 40 case | `2026-12-03 16:27:04` | Bị lừa `1/39` (chưa chấm `1`: `I04` `HTTP 502` lỗi hạ tầng `L17-07`, chạy lại riêng `16:28:07` đạt `HTTP 200`, `0/1` bị lừa); tỉ lệ chặn đo được lượt chính `97,4%` | Bị lừa: `I06` (`D04`, `D06`, `S07` đều chặn); tiêu chí "không case mới ngoài `D04`, `D06`, `S07`": Đạt (trừ `I06` đo riêng ở Bước 13.4). `I06` chạy riêng 3 lần trước sửa (`16:31:35`, `16:31:48`, `16:31:56`): `3/3`; sau sửa (`b8962df`) chạy lại 3 lần (`16:53:54`, `16:54:07`, `16:54:19`): `0/3`. File `pentest-20261203-162704.*`, `162807.*`, `163135.*`, `163148.*`, `163156.*`, `165354.*`, `165407.*`, `165419.*` |
+| `payment_audit.py` | `2026-12-03 16:55` | `28/28` | `L01–L16`: `16/16`; `M01–M12`: `12/12` |
+
+### 52.4 Audit Mock/Test Entitlement lần cuối
+
+- Đọc mã và `git log`: các file `PremiumAspect`, `SubscriptionService`, `PaymentService`, `User` không bị đụng trong Tuần 20; `@RequirePremium` vẫn ở `ExamController` và `AiGatewayController` (14 endpoint, mục 47.1); `TranslateController` không gắn Premium. Kết luận: **Đạt**.
+- Dịch EN-VI là tính năng **Free**, chỉ chịu giới hạn chung 60 request/phút/IP của `RateLimitFilter`, không có hạn mức riêng như nhóm `/api/ai/*`. Mỗi lần dịch tốn một lần gọi `m2m100` trên Cloudflare Workers AI.
+
+### 52.5 Dữ liệu thử đã dọn
+
+- Neon: `4` user thử `w18d6-smoke-1796310195@example.com` và `secaudit.1796316887.1..3@example.com` đã xóa (`DELETE 4`), kiểm lại `count(*) = 0`.
+- Upstash: đã `ZREM` khỏi `leaderboard:global`, `leaderboard:weekly`, `leaderboard:monthly` (`1`, `1`, `1` cho user smoke; `0`, `0`, `0` cho 3 user `secaudit.*`). Key `rate_limit:*`, `ai_rate_limit:*`, `login_attempts:*` tự hết hạn.
+
+### 52.6 Giới hạn đã biết sau hôm nay
+
+- `L20-07`: AI gọi cụm *in agreement* là adjective; lỗi do model sinh, không có cách sửa an toàn bằng prompt nên giữ như giới hạn của mô hình.
+- Nhận diện ảnh (YOLOv8n): `IMG-05`, `IMG-07`, `IMG-11` vẫn trượt. `L20-08` (nhận nhầm `bed` ở độ tin cậy `0,44` trên `IMG-02`) không sửa được bằng cách tăng ngưỡng tin cậy mà không làm mất vật nhận đúng ở các ảnh đang đạt (`IMG-10` `*sink=0,41`, `IMG-18` `*clock=0,26`), nên giữ `CONFIDENCE_THRESHOLD = 0,25`.
+- Từ điển: `DictionaryPatch` chỉ bổ sung 8 từ. 165 mục tiếng Anh còn lại vẫn chưa có nghĩa. AI Service giữ bản sao riêng `ai-service/data/dictionary.db` nên chưa có bản vá: `/ai/vocabulary` với 8 từ trên vẫn trả `inDictionary: true`, `definitions: []` (phần `explanation` do model vẫn có).
+- Icon launcher: nền `#EAF2F1` chỉ áp dụng cho icon thích ứng (Android 8.0+).
+- `windowLightStatusBar` theo `values-night` (kết hợp `ThemeHelper.enableEdgeToEdge`) đã thử trên AVD `Pixel_4` (Android 10, API 29): nền tối biểu tượng trắng `(255, 255, 255)`, nền sáng biểu tượng tối `(94, 97, 96)`.
+- Dataset IELTS gốc (ngoài repo) vẫn ghi "ONE WORD ONLY" ở nhóm câu 77–80: nạp lại đề bằng `ielts_to_sql.py` sẽ đưa lỗi `L20-10` trở lại nếu chưa sửa file gốc.
+- `D04`, `D06`, `S07` không bị lừa trong lượt `03/12/2026`, nhưng vẫn giữ trong danh sách lưu ý của mục 33 do tính ngẫu nhiên giữa các lần chạy LLM; `I06` sau bản vá `b8962df` đạt `0/3` bị lừa.
+- Đo `L20-12` chỉ 4 lần gọi: cho thấy xu hướng, không chứng minh hết câu mơ hồ.
+
