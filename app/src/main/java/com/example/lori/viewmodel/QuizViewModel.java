@@ -15,6 +15,7 @@ import com.example.lori.data.local.entity.VocabQuiz;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.Random;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -26,6 +27,9 @@ public class QuizViewModel extends AndroidViewModel {
 
     private final AppDatabase db;
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
+    private final Random random = new Random();
+    //Test tắt xáo để kiểm tra theo chữ cái cố định
+    private boolean shuffleOptions = true;
 
     private String quizType;
     private int itemId;
@@ -58,8 +62,17 @@ public class QuizViewModel extends AndroidViewModel {
                 List<GrammarQuiz> raw = db.quizDao().getGrammarQuizByLesson(itemId);
                 for (GrammarQuiz q : raw) result.add(QuizQuestion.fromGrammarQuiz(q));
             }
+            if (shuffleOptions) {
+                for (int i = 0; i < result.size(); i++) {
+                    result.set(i, result.get(i).shuffled(random));
+                }
+            }
             questions.postValue(result);
         });
+    }
+
+    void setShuffleOptions(boolean shuffleOptions) {
+        this.shuffleOptions = shuffleOptions;
     }
 
     //Ghi nhận đáp án người dùng chọn cho câu hỏi hiện tại. Chỉ chấm điểm 1 lần cho mỗi câu. Nếu đã chọn rồi thì bỏ qua các lần bấm sau.

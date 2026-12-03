@@ -3,6 +3,13 @@ package com.example.lori.viewmodel;
 import com.example.lori.data.local.entity.GrammarQuiz;
 import com.example.lori.data.local.entity.VocabQuiz;
 
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
+import java.util.Locale;
+import java.util.Random;
+
 public class QuizQuestion {
     public final String question;
     public final String optionA;
@@ -21,6 +28,20 @@ public class QuizQuestion {
         this.optionD = optionD;
         this.correctAnswer = correctAnswer;
         this.explanation = explanation;
+    }
+
+    //Xáo 4 lựa chọn; đáp án đúng đi theo nội dung nên chữ cái đúng đổi theo vị trí mới (dữ liệu quiz gốc xếp đáp án theo chu kỳ A-B-C-D)
+    public QuizQuestion shuffled(Random random) {
+        int correctIndex = correctAnswer == null ? -1 : "ABCD".indexOf(correctAnswer.trim().toUpperCase(Locale.ROOT));
+        if (correctIndex < 0) {
+            return this;
+        }
+        List<String> options = new ArrayList<>(Arrays.asList(optionA, optionB, optionC, optionD));
+        String correctText = options.get(correctIndex);
+        Collections.shuffle(options, random);
+        String newLetter = String.valueOf("ABCD".charAt(options.indexOf(correctText)));
+        return new QuizQuestion(question, options.get(0), options.get(1), options.get(2), options.get(3),
+                newLetter, explanation);
     }
 
     public static QuizQuestion fromVocabQuiz(VocabQuiz quiz) {

@@ -36,6 +36,8 @@ import org.mockito.Mockito;
 
 import java.util.Arrays;
 import java.util.Date;
+import java.util.HashSet;
+import java.util.List;
 
 public class QuizViewModelTest {
 
@@ -62,6 +64,7 @@ public class QuizViewModelTest {
         appDatabaseStatic = Mockito.mockStatic(AppDatabase.class);
         appDatabaseStatic.when(() -> AppDatabase.getInstance(application)).thenReturn(db);
         viewModel = new QuizViewModel(application);
+        viewModel.setShuffleOptions(false);
     }
 
     @After
@@ -88,6 +91,18 @@ public class QuizViewModelTest {
         assertEquals(1, viewModel.getTotalQuestions());
         assertEquals("G1", viewModel.getCurrentQuestion().question);
         verify(quizDao, never()).getVocabQuizByTopic(anyInt());
+    }
+
+    @Test
+    public void loadQuiz_shuffleOn_keepsAllOptionsAndTheCorrectAnswerFollowsItsText() throws InterruptedException {
+        viewModel.setShuffleOptions(true);
+        loadVocab(vocabQuiz("Q1", "B"));
+
+        QuizQuestion question = viewModel.getCurrentQuestion();
+        List<String> options = Arrays.asList(question.optionA, question.optionB, question.optionC, question.optionD);
+        assertEquals(new HashSet<>(Arrays.asList("Đáp án A", "Đáp án B", "Đáp án C", "Đáp án D")),
+                new HashSet<>(options));
+        assertEquals("Đáp án B", options.get("ABCD".indexOf(question.correctAnswer)));
     }
 
     @Test
