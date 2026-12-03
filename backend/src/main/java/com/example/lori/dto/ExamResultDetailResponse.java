@@ -16,6 +16,7 @@ public record ExamResultDetailResponse(
             String yourAnswer,
             String correctAnswer,
             boolean correct,
-            String explanation) {
+            String explanation,
+            String imageUrl) {
     }
 }

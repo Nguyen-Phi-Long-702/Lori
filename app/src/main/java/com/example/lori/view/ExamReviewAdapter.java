@@ -5,6 +5,7 @@ import android.content.res.ColorStateList;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -15,6 +16,7 @@ import androidx.annotation.StringRes;
 import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.bumptech.glide.Glide;
 import com.example.lori.R;
 import com.example.lori.data.remote.dto.ExamResultDetailResponse;
 import com.example.lori.viewmodel.ExamTakingViewModel;
@@ -65,6 +67,13 @@ public class ExamReviewAdapter extends RecyclerView.Adapter<ExamReviewAdapter.Re
         holder.tvQuestion.setText(isBlank(item.questionText)
                 ? context.getString(R.string.exam_review_question_no_text_format, position + 1)
                 : context.getString(R.string.exam_review_question_format, position + 1, item.questionText));
+        boolean hasImage = !isBlank(item.imageUrl);
+        holder.ivImage.setVisibility(hasImage ? View.VISIBLE : View.GONE);
+        if (hasImage) {
+            Glide.with(holder.itemView).load(item.imageUrl).into(holder.ivImage);
+        } else {
+            Glide.with(holder.itemView).clear(holder.ivImage);
+        }
         bindStatus(holder.tvStatus, context, item.correct, skipped);
         bindAnswers(holder.layoutOptions, context, item, skipped);
 
@@ -202,6 +211,7 @@ public class ExamReviewAdapter extends RecyclerView.Adapter<ExamReviewAdapter.Re
     static class ReviewViewHolder extends RecyclerView.ViewHolder {
         final TextView tvStatus;
         final TextView tvQuestion;
+        final ImageView ivImage;
         final LinearLayout layoutOptions;
         final MaterialCardView cardExplanation;
         final TextView tvExplanation;
@@ -210,6 +220,7 @@ public class ExamReviewAdapter extends RecyclerView.Adapter<ExamReviewAdapter.Re
             super(itemView);
             tvStatus = itemView.findViewById(R.id.tvReviewStatus);
             tvQuestion = itemView.findViewById(R.id.tvReviewQuestion);
+            ivImage = itemView.findViewById(R.id.ivReviewImage);
             layoutOptions = itemView.findViewById(R.id.layoutReviewOptions);
             cardExplanation = itemView.findViewById(R.id.cardReviewExplanation);
             tvExplanation = itemView.findViewById(R.id.tvReviewExplanation);

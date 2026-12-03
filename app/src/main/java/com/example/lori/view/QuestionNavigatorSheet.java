@@ -27,6 +27,8 @@ import java.util.Set;
 public class QuestionNavigatorSheet extends BottomSheetDialogFragment {
 
     private static final int GRID_SPAN_COUNT = 6;
+    //Khoá kết quả gửi cho ExamTakingActivity khi người dùng bấm Nộp bài trong bảng
+    public static final String RESULT_SUBMIT = "question_navigator_submit";
 
     private ExamTakingViewModel viewModel;
     private ExamQuestionNavAdapter adapter;
@@ -55,6 +57,10 @@ public class QuestionNavigatorSheet extends BottomSheetDialogFragment {
         adapter.setQuestions(viewModel.getQuestions().getValue());
         rvGrid.setLayoutManager(new GridLayoutManager(requireContext(), GRID_SPAN_COUNT));
         rvGrid.setAdapter(adapter);
+        view.findViewById(R.id.btnNavigatorSubmit).setOnClickListener(v -> {
+            getParentFragmentManager().setFragmentResult(RESULT_SUBMIT, new Bundle());
+            dismiss();
+        });
 
         //Mở bảng là cuộn sẵn tới câu đang xem
         Integer current = viewModel.getCurrentPosition().getValue();

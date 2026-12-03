@@ -33,6 +33,17 @@
         android:textStyle="bold"
         tools:text="Câu 24. What does the woman ask the man to do?" />
 
+    <ImageView
+        android:id="@+id/ivReviewImage"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:adjustViewBounds="true"
+        android:contentDescription="@string/exam_review_image_description"
+        android:maxHeight="240dp"
+        android:scaleType="fitCenter"
+        android:visibility="gone" />
+
     <LinearLayout
         android:id="@+id/layoutReviewOptions"
         android:layout_width="match_parent"

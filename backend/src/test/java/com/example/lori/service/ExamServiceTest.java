@@ -333,6 +333,25 @@ class ExamServiceTest {
         assertThat(detail.items().get(0).explanation()).isEqualTo("Because A");
     }
 
+    @Test
+    void resultDetailCarriesTheImageOfTheSectionOfEachQuestion() {
+        givenPaper("TOEIC", 60);
+        ExamSection listening = section("LISTENING", 1);
+        listening.setImageUrl("https://example.com/p1.jpg");
+        ExamSection reading = section("READING", 2);
+        List<ExamQuestion> questions = new ArrayList<>(List.of(
+                question(listening, 1, "A"), question(reading, 1, "C")));
+        givenContent(List.of(listening, reading), questions);
+        ExamResult result = result(examId);
+        result.setAnswers(Map.of());
+        when(examResultRepository.findByIdAndUserId(result.getId(), userId)).thenReturn(Optional.of(result));
+
+        ExamResultDetailResponse detail = service.getResultDetail(userId, result.getId());
+
+        assertThat(detail.items()).extracting(ExamResultDetailResponse.Item::imageUrl)
+                .containsExactly("https://example.com/p1.jpg", null);
+    }
+
     // ===== ham dung chung =====
 
     private ExamPaper paper(UUID id, String examType, String title, String difficulty, int durationMinutes) {

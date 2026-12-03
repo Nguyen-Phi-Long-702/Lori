@@ -16,5 +16,6 @@ public class ExamResultDetailResponse {
         public String correctAnswer;
         public boolean correct;
         public String explanation;
+        public String imageUrl;
     }
 }

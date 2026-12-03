@@ -210,6 +210,8 @@ public class ExamTakingActivity extends AppCompatActivity {
         findViewById(R.id.btnExamTakingRetry).setOnClickListener(v -> viewModel.retry());
         btnGrid.setOnClickListener(v ->
                 new QuestionNavigatorSheet().show(getSupportFragmentManager(), "question_navigator"));
+        getSupportFragmentManager().setFragmentResultListener(
+                QuestionNavigatorSheet.RESULT_SUBMIT, this, (requestKey, result) -> confirmSubmit());
 
         btnFlag.setOnClickListener(v -> viewModel.toggleCurrentFlag());
         btnNext.setOnClickListener(v -> {

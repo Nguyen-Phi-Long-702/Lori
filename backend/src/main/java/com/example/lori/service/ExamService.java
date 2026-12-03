@@ -246,7 +246,8 @@ public class ExamService {
                         yourAnswer,
                         question.getCorrectAnswer(),
                         isCorrect(question, yourAnswer),
-                        question.getExplanation()));
+                        question.getExplanation(),
+                        section.getImageUrl()));
             }
         }
         return new ExamResultDetailResponse(toResultResponse(result, paper), items);
