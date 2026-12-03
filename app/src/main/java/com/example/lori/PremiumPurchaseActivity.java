@@ -5,7 +5,6 @@ import android.view.View;
 import android.view.animation.OvershootInterpolator;
 import android.widget.TextView;
 
-import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
@@ -38,7 +37,7 @@ public class PremiumPurchaseActivity extends AppCompatActivity {
         //Áp dụng giao diện tối đã lưu, giống các activity khác
         ThemeHelper.applySavedNightMode(this);
         super.onCreate(savedInstanceState);
-        EdgeToEdge.enable(this);
+        ThemeHelper.enableEdgeToEdge(this);
         setContentView(R.layout.activity_premium_purchase);
 
         //Chừa chỗ cho thanh trạng thái và thanh điều hướng hệ thống

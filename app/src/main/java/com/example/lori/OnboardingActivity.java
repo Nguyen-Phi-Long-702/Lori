@@ -8,7 +8,6 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
-import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
@@ -17,6 +16,7 @@ import androidx.viewpager2.widget.ViewPager2;
 
 import com.example.lori.model.OnboardingSlide;
 import com.example.lori.utils.ContentWidth;
+import com.example.lori.utils.ThemeHelper;
 import com.example.lori.view.OnboardingPagerAdapter;
 import com.google.android.material.button.MaterialButton;
 
@@ -34,7 +34,7 @@ public class OnboardingActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        EdgeToEdge.enable(this);
+        ThemeHelper.enableEdgeToEdge(this);
         setContentView(R.layout.activity_onboarding);
 
         View root = findViewById(R.id.onboardingRoot);

@@ -42,6 +42,7 @@
 
         <item name="android:fontFamily">@font/manrope</item>
         <item name="fontFamily">@font/manrope</item>
+        <item name="android:windowLightStatusBar">@bool/lori_light_status_bar</item>
         <item name="textAppearanceLabelLarge">@style/TextAppearance.Lori.LabelLarge</item>
         <item name="textAppearanceLabelMedium">@style/TextAppearance.Lori.LabelMedium</item>
 

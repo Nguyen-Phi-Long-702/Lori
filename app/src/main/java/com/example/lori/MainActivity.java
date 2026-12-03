@@ -5,7 +5,6 @@ import android.view.View;
 import android.widget.TextView;
 
 import androidx.lifecycle.ViewModelProvider;
-import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
@@ -26,7 +25,7 @@ public class MainActivity extends AppCompatActivity {
         //Áp dụng lại giao diện tối đã lưu, phòng trường hợp hệ điều hành khôi phục thẳng mainactivity mà không chạy lại splashactivity
         ThemeHelper.applySavedNightMode(this);
         super.onCreate(savedInstanceState);
-        EdgeToEdge.enable(this);
+        ThemeHelper.enableEdgeToEdge(this);
         setContentView(R.layout.activity_main);
         //Đảm bảo nội dung không bị che bởi thanh trạng thái và thanh điều hướng hệ thống
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {

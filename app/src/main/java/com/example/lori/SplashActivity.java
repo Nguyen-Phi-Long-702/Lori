@@ -9,7 +9,6 @@ import android.view.View;
 import android.view.animation.OvershootInterpolator;
 import android.widget.ImageView;
 
-import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
@@ -30,7 +29,7 @@ public class SplashActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         ThemeHelper.applySavedNightMode(this);
         super.onCreate(savedInstanceState);
-        EdgeToEdge.enable(this);
+        ThemeHelper.enableEdgeToEdge(this);
         setContentView(R.layout.activity_splash);
 
         View root = findViewById(R.id.splashRoot);

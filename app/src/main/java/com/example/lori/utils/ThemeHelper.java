@@ -3,7 +3,12 @@ package com.example.lori.utils;
 import android.content.Context;
 import android.content.SharedPreferences;
 
+import androidx.activity.EdgeToEdge;
+import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.app.AppCompatDelegate;
+import androidx.core.view.WindowInsetsControllerCompat;
+
+import com.example.lori.R;
 
 //Đọc và lưu tuỳ chọn giao diện tối, dùng ở các activity khởi động để không mất lựa chọn sau khi thoát hẳn app
 public final class ThemeHelper {
@@ -26,5 +31,14 @@ public final class ThemeHelper {
     public static void saveDarkModePreference(Context context, boolean enabled) {
         SharedPreferences prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
         prefs.edit().putBoolean(KEY_DARK_MODE_ENABLED, enabled).apply();
+    }
+
+    //Bật EdgeToEdge và đồng bộ màu biểu tượng thanh trạng thái theo giao diện sáng/tối của ứng dụng
+    //(EdgeToEdge.enable mặc định đọc uiMode của hệ thống nên giữ biểu tượng tối dù app đang bật giao diện tối)
+    public static void enableEdgeToEdge(AppCompatActivity activity) {
+        EdgeToEdge.enable(activity);
+        boolean lightStatusBar = activity.getResources().getBoolean(R.bool.lori_light_status_bar);
+        new WindowInsetsControllerCompat(activity.getWindow(), activity.getWindow().getDecorView())
+                .setAppearanceLightStatusBars(lightStatusBar);
     }
 }

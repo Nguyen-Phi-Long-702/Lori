@@ -4,7 +4,6 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 
-import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
@@ -21,7 +20,7 @@ public class AuthActivity extends AppCompatActivity {
         //Áp dụng giao diện tối đã lưu, giống các activity khác
         ThemeHelper.applySavedNightMode(this);
         super.onCreate(savedInstanceState);
-        EdgeToEdge.enable(this);
+        ThemeHelper.enableEdgeToEdge(this);
         setContentView(R.layout.activity_auth);
 
         View root = findViewById(R.id.authRoot);

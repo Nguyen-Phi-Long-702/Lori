@@ -15,6 +15,7 @@ import androidx.lifecycle.MutableLiveData;
 import java.io.File;
 import java.util.Locale;
 import com.example.lori.utils.PremiumManager;
+import com.example.lori.utils.SoundPreference;
 import com.example.lori.utils.ThemeHelper;
 
 //Quản lý dữ liệu và thao tác của màn hình cài đặt: tuỳ chọn lưu local, bộ nhớ đệm, thông tin ứng dụng
@@ -22,7 +23,6 @@ public class SettingsViewModel extends AndroidViewModel {
 
     private static final String PREFS_NAME = "lori_prefs";
     private static final String KEY_NOTIFICATION_ENABLED = "notification_enabled";
-    private static final String KEY_SOUND_ENABLED = "sound_enabled";
 
     private final SharedPreferences prefs;
     private final MutableLiveData<String> cacheSizeLabel = new MutableLiveData<>();
@@ -43,12 +43,12 @@ public class SettingsViewModel extends AndroidViewModel {
     }
 
     public boolean isSoundEnabled() {
-        return prefs.getBoolean(KEY_SOUND_ENABLED, true);
+        return SoundPreference.isEnabled(getApplication());
     }
 
     //Lưu tuỳ chọn âm thanh phát âm
     public void setSoundEnabled(boolean enabled) {
-        prefs.edit().putBoolean(KEY_SOUND_ENABLED, enabled).apply();
+        SoundPreference.setEnabled(getApplication(), enabled);
     }
 
     public boolean isDarkModeEnabled() {

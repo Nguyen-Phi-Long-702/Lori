@@ -10,11 +10,13 @@ public class SpeechHelper implements TextToSpeech.OnInitListener {
 
     private static volatile SpeechHelper INSTANCE;
 
+    private final Context appContext;
     private final TextToSpeech tts;
     private boolean ready = false;
 
     private SpeechHelper(Context context) {
-        tts = new TextToSpeech(context.getApplicationContext(), this);
+        appContext = context.getApplicationContext();
+        tts = new TextToSpeech(appContext, this);
     }
 
     //Lấy thực thể dùng chung duy nhất, tạo mới nếu đây là lần gọi đầu tiên
@@ -39,8 +41,12 @@ public class SpeechHelper implements TextToSpeech.OnInitListener {
         }
     }
 
-    //Phát âm đoạn văn bản nếu texttospeech đã sẵn sàng
+    //Phát âm đoạn văn bản nếu texttospeech đã sẵn sàng. Người dùng tắt âm thanh trong Cài đặt thì không phát
+    //và trả true để màn hình không báo "thiết bị chưa hỗ trợ phát âm"
     public boolean speak(String text, String utteranceId) {
+        if (!SoundPreference.isEnabled(appContext)) {
+            return true;
+        }
         if (ready && text != null) {
             tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, utteranceId);
             return true;

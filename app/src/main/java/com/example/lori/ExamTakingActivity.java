@@ -12,7 +12,6 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import androidx.activity.EdgeToEdge;
 import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.ColorRes;
 import androidx.appcompat.app.AlertDialog;
@@ -105,7 +104,7 @@ public class ExamTakingActivity extends AppCompatActivity {
         //Áp dụng giao diện tối đã lưu, giống các activity khác
         ThemeHelper.applySavedNightMode(this);
         super.onCreate(savedInstanceState);
-        EdgeToEdge.enable(this);
+        ThemeHelper.enableEdgeToEdge(this);
         setContentView(R.layout.activity_exam_taking);
 
         //Chừa chỗ cho thanh hệ thống và cả bàn phím để ô điền từ không bị che
