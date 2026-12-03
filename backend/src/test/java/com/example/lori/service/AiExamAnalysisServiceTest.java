@@ -48,7 +48,7 @@ class AiExamAnalysisServiceTest {
     @Test
     void toeicSectionsAreGroupedByPartAndSentWeakestFirst() {
         givenExam("TOEIC",
-                new Sec("LISTENING", "Part 1 - Photographs (Q1)", List.of(q(null, null, "B", false))),
+                new Sec("LISTENING", "Part 1 - Photographs (Q1)", List.of(q(null, "A", "B", false))),
                 new Sec("LISTENING", "Part 3 - Conversation 1 (Q32-Q33)", List.of(q("Q?", "A", "A", true))),
                 new Sec("LISTENING", "Part 3 - Conversation 2 (Q35-Q36)", List.of(q("Q?", "C", "A", false))),
                 new Sec("READING", "Part 5 - Incomplete Sentences (Q101-Q130)",
@@ -88,19 +88,34 @@ class AiExamAnalysisServiceTest {
         givenExam("TOEIC",
                 new Sec("READING", "Part 5 - Incomplete Sentences (Q101-Q130)", part5),
                 new Sec("LISTENING", "Part 2 - Question-Response (Q7)", List.of(q(null, "A", "B", false))),
-                new Sec("LISTENING", "Part 3 - Conversation 1 (Q32-Q33)", List.of(q("Why?", null, "B", false))));
+                new Sec("LISTENING", "Part 3 - Conversation 1 (Q32-Q33)", List.of(q("Why?", "C", "B", false))));
 
         service.analyze(userId, new AiExamAnalysisRequest(resultId));
 
         List<AiServiceClient.WrongQuestion> wrong = sentPayload().wrongQuestions();
         assertThat(wrong).hasSize(AiExamAnalysisService.MAX_WRONG_QUESTIONS);
         assertThat(wrong.get(0).part()).isEqualTo("Part 3 - Conversation");
-        assertThat(wrong.get(0).yourAnswer()).isNull();
+        assertThat(wrong.get(0).yourAnswer()).isEqualTo("C: written");
         assertThat(wrong.get(0).correctAnswer()).isEqualTo("B: wrote");
         assertThat(wrong.get(1).part()).isEqualTo("Part 5 - Incomplete Sentences");
         assertThat(wrong.get(1).question()).hasSize(AiExamAnalysisService.MAX_QUESTION_LENGTH);
         assertThat(wrong.get(1).yourAnswer()).isEqualTo("A: write");
         assertThat(wrong).noneMatch(w -> w.part().startsWith("Part 2"));
+    }
+
+    @Test
+    void unansweredQuestionsAreLeftOutOfPartsTypesAndWrongList() {
+        givenExam("TOEIC",
+                new Sec("LISTENING", "Part 3 - Conversation 1 (Q32-Q33)", List.of(q("Q?", "A", "A", true))),
+                new Sec("READING", "Part 5 - Incomplete Sentences (Q101-Q130)",
+                        List.of(q("He ___.", null, "B", false), q("She ___.", "  ", "B", false))));
+
+        service.analyze(userId, new AiExamAnalysisRequest(resultId));
+
+        ExamPayload sent = sentPayload();
+        assertThat(sent.parts()).extracting(PartStat::name).containsExactly("Part 3 - Conversation");
+        assertThat(sent.questionTypes()).containsExactly(new TypeStat("MULTIPLE_CHOICE", 1, 1, 100));
+        assertThat(sent.wrongQuestions()).isEmpty();
     }
 
     @Test

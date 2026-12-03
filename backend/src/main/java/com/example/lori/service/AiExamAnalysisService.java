@@ -64,6 +64,10 @@ public class AiExamAnalysisService {
             partSkills.putIfAbsent(part, section.skill());
             for (ExamDetailResponse.Question question : section.questions()) {
                 ExamResultDetailResponse.Item item = items.get(question.id());
+                //Câu bỏ trống không nói lên năng lực: không tính vào Part, loại câu và danh sách câu sai
+                if (item.yourAnswer() == null || item.yourAnswer().isBlank()) {
+                    continue;
+                }
                 count(partCounts, part, item.correct());
                 count(typeCounts, item.questionType(), item.correct());
                 // Cau chi co audio (TOEIC Part 1-2) khong co noi dung de AI phan tich

@@ -181,3 +181,8 @@ def test_exam_analysis_prompt_without_wrong_answers_has_no_wrong_section():
 def test_result_text_cannot_close_the_learner_message_early():
     prompt = build_exam_analysis_prompt(EXAM_RESULT)
     assert prompt.count("</learner_message>") == 1
+
+
+def test_exam_analysis_prompt_tells_the_model_not_to_judge_parts_left_blank():
+    prompt = build_exam_analysis_prompt(EXAM_RESULT)
+    assert "left blank: do not judge it" in prompt
