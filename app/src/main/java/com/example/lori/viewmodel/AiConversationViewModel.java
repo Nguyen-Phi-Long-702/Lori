@@ -207,7 +207,7 @@ public class AiConversationViewModel extends AndroidViewModel {
         return messages.size() >= MAX_MESSAGES - 1;
     }
 
-    private boolean hasUserMessage() {
+    public boolean hasUserMessage() {
         for (ChatItem item : messages) {
             if (item.type == ChatItem.TYPE_USER) {
                 return true;

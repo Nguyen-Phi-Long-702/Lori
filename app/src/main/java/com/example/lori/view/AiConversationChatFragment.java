@@ -10,8 +10,10 @@ import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.TextView;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.fragment.app.Fragment;
@@ -66,7 +68,27 @@ public class AiConversationChatFragment extends Fragment {
 
         etInput.setFilters(new InputFilter[]{new InputFilter.LengthFilter(MAX_CHARS)});
 
-        view.findViewById(R.id.btnBackAiConversationChat).setOnClickListener(v -> navController.navigateUp());
+        //Nút mũi tên và nút Back của hệ thống cùng hỏi lại khi buổi hội thoại đã có lượt của người học
+        Runnable leave = () -> {
+            if (viewModel.hasUserMessage()) {
+                new AlertDialog.Builder(requireContext())
+                        .setTitle(R.string.ai_conversation_leave_title)
+                        .setMessage(R.string.ai_conversation_leave_message)
+                        .setNegativeButton(R.string.ai_conversation_leave_stay, null)
+                        .setPositiveButton(R.string.ai_conversation_leave_confirm, (dialog, which) -> navController.navigateUp())
+                        .show();
+            } else {
+                navController.navigateUp();
+            }
+        };
+        view.findViewById(R.id.btnBackAiConversationChat).setOnClickListener(v -> leave.run());
+        requireActivity().getOnBackPressedDispatcher().addCallback(getViewLifecycleOwner(),
+                new OnBackPressedCallback(true) {
+                    @Override
+                    public void handleOnBackPressed() {
+                        leave.run();
+                    }
+                });
 
         btnSend.setOnClickListener(v -> {
             if (viewModel.send(etInput.getText().toString())) {

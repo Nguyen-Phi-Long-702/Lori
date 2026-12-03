@@ -178,6 +178,7 @@
 
     <!-- Màn Đăng nhập / Đăng ký -->
     <string name="auth_eyebrow">Chào mừng trở lại</string>
+    <string name="auth_eyebrow_register">Chào mừng đến với Lori</string>
     <string name="auth_headline">Học tiếng Anh mỗi ngày</string>
     <string name="auth_tab_login">Đăng nhập</string>
     <string name="auth_tab_register">Đăng ký</string>
@@ -541,6 +542,10 @@
 
     <!-- Hội thoại luyện tập (Tuần 14): nút kết thúc và màn nhận xét -->
     <string name="ai_conversation_finish_button">Kết thúc buổi &amp; xem nhận xét</string>
+    <string name="ai_conversation_leave_title">Rời buổi hội thoại?</string>
+    <string name="ai_conversation_leave_message">Cuộc trò chuyện hiện tại sẽ không được lưu. Muốn xem nhận xét, hãy chọn Kết thúc buổi trước khi thoát.</string>
+    <string name="ai_conversation_leave_stay">Ở lại</string>
+    <string name="ai_conversation_leave_confirm">Thoát</string>
     <string name="nav_label_ai_conversation_feedback">Nhận xét buổi hội thoại</string>
     <string name="ai_conversation_feedback_grammar">Lỗi ngữ pháp</string>
     <string name="ai_conversation_feedback_vocabulary">Từ vựng</string>
