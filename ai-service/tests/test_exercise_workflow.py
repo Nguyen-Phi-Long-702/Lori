@@ -120,6 +120,10 @@ def test_prompt_has_task_topic_level_and_message_in_order():
     )
 
 
+def test_prompt_asks_for_a_clue_that_leaves_only_one_option_possible():
+    assert "makes exactly one option fit" in EXERCISE_TASK
+
+
 def test_prompt_lists_earlier_questions_without_angle_brackets_and_before_the_message():
     payload = {
         "category": "vocabulary",
