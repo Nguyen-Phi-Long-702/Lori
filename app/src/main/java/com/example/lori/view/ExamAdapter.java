@@ -7,6 +7,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
 
+import androidx.annotation.DrawableRes;
 import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.RecyclerView;
@@ -63,8 +64,11 @@ public class ExamAdapter extends RecyclerView.Adapter<ExamAdapter.ExamViewHolder
         holder.tvExamType.setBackgroundTintList(ColorStateList.valueOf(ContextCompat.getColor(context, badgeColor)));
 
         holder.tvExamTitle.setText(exam.title);
-        holder.tvExamMeta.setText(context.getString(R.string.exam_meta_format,
-                exam.totalQuestions, exam.durationMinutes, difficultyLabel(context, exam.difficulty)));
+        holder.tvExamQuestions.setText(context.getString(R.string.exam_meta_questions_format, exam.totalQuestions));
+        holder.tvExamDuration.setText(context.getString(R.string.exam_meta_duration_format, exam.durationMinutes));
+        holder.tvExamDifficulty.setText(difficultyLabel(context, exam.difficulty));
+        holder.tvExamDifficulty.setCompoundDrawablesRelativeWithIntrinsicBounds(
+                difficultyIcon(exam.difficulty), 0, 0, 0);
 
         //Trả sự kiện bấm nút về fragment thông qua callback
         holder.btnExamStart.setOnClickListener(v -> {
@@ -79,7 +83,7 @@ public class ExamAdapter extends RecyclerView.Adapter<ExamAdapter.ExamViewHolder
         return exams.size();
     }
 
-    //Đổi EASY/MEDIUM/HARD thành nhãn tiếng Việt kèm chấm màu (theo prototype)
+    //Đổi EASY/MEDIUM/HARD thành nhãn tiếng Việt
     private static String difficultyLabel(Context context, String difficulty) {
         if (DIFFICULTY_EASY.equals(difficulty)) {
             return context.getString(R.string.exam_difficulty_easy);
@@ -93,18 +97,37 @@ public class ExamAdapter extends RecyclerView.Adapter<ExamAdapter.ExamViewHolder
         return difficulty != null ? difficulty : "";
     }
 
+    //Icon vạch sóng: càng khó càng nhiều vạch
+    @DrawableRes
+    private static int difficultyIcon(String difficulty) {
+        if (DIFFICULTY_EASY.equals(difficulty)) {
+            return R.drawable.ic_exam_difficulty_easy;
+        }
+        if (DIFFICULTY_MEDIUM.equals(difficulty)) {
+            return R.drawable.ic_exam_difficulty_medium;
+        }
+        if (DIFFICULTY_HARD.equals(difficulty)) {
+            return R.drawable.ic_exam_difficulty_hard;
+        }
+        return 0;
+    }
+
     //viewholder giữ các thành phần giao diện của một thẻ đề thi
     static class ExamViewHolder extends RecyclerView.ViewHolder {
         final TextView tvExamType;
         final TextView tvExamTitle;
-        final TextView tvExamMeta;
+        final TextView tvExamQuestions;
+        final TextView tvExamDuration;
+        final TextView tvExamDifficulty;
         final View btnExamStart;
 
         ExamViewHolder(@NonNull View itemView) {
             super(itemView);
             tvExamType = itemView.findViewById(R.id.tvExamType);
             tvExamTitle = itemView.findViewById(R.id.tvExamTitle);
-            tvExamMeta = itemView.findViewById(R.id.tvExamMeta);
+            tvExamQuestions = itemView.findViewById(R.id.tvExamQuestions);
+            tvExamDuration = itemView.findViewById(R.id.tvExamDuration);
+            tvExamDifficulty = itemView.findViewById(R.id.tvExamDifficulty);
             btnExamStart = itemView.findViewById(R.id.btnExamStart);
         }
     }

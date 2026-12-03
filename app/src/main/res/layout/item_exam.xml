@@ -44,14 +44,51 @@
             android:textStyle="bold"
             tools:text="TOEIC Practice Test 1" />
 
-        <TextView
-            android:id="@+id/tvExamMeta"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:textColor="?attr/colorOnSurfaceVariant"
-            android:textSize="12sp"
-            tools:text="📝 200 câu · ⏱ 120 phút · 🟡 Trung bình" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/tvExamQuestions"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="14dp"
+                android:drawablePadding="4dp"
+                android:drawableTint="?attr/colorOnSurfaceVariant"
+                android:drawableStart="@drawable/ic_exam_questions"
+                android:gravity="center_vertical"
+                android:textColor="?attr/colorOnSurfaceVariant"
+                android:textSize="12sp"
+                tools:text="200 câu" />
+
+            <TextView
+                android:id="@+id/tvExamDuration"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="14dp"
+                android:drawablePadding="4dp"
+                android:drawableTint="?attr/colorOnSurfaceVariant"
+                android:drawableStart="@drawable/ic_exam_duration"
+                android:gravity="center_vertical"
+                android:textColor="?attr/colorOnSurfaceVariant"
+                android:textSize="12sp"
+                tools:text="120 phút" />
+
+            <TextView
+                android:id="@+id/tvExamDifficulty"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:drawablePadding="4dp"
+                android:drawableTint="?attr/colorOnSurfaceVariant"
+                android:gravity="center_vertical"
+                android:textColor="?attr/colorOnSurfaceVariant"
+                android:textSize="12sp"
+                tools:drawableStart="@drawable/ic_exam_difficulty_medium"
+                tools:text="Trung bình" />
+        </LinearLayout>
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnExamStart"
