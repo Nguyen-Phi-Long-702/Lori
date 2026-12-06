@@ -71,6 +71,9 @@ public class LoginFragment extends Fragment {
         tabRegister.setOnClickListener(v -> Navigation.findNavController(v)
                 .navigate(R.id.action_loginFragment_to_registerFragment));
 
+        view.findViewById(R.id.tvForgotPassword).setOnClickListener(v -> Navigation.findNavController(v)
+                .navigate(R.id.action_loginFragment_to_forgotPasswordFragment));
+
         viewModel.getEmailError().observe(getViewLifecycleOwner(),
                 res -> layoutEmail.setError(res == null ? null : getString(res)));
         viewModel.getPasswordError().observe(getViewLifecycleOwner(),

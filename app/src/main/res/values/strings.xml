@@ -214,6 +214,21 @@
     <string name="change_password_error_wrong_current">Mật khẩu hiện tại không đúng</string>
     <string name="change_password_error_no_password">Tài khoản này đăng nhập bằng Google nên chưa có mật khẩu. Hãy dùng \"Quên mật khẩu\" ở màn Đăng nhập để tạo mật khẩu</string>
 
+    <!-- Quên mật khẩu -->
+    <string name="forgot_password_link">Quên mật khẩu?</string>
+    <string name="forgot_password_title">Quên mật khẩu</string>
+    <string name="forgot_password_intro">Nhập email đã đăng ký, mình sẽ gửi mã 6 chữ số để bạn đặt mật khẩu mới</string>
+    <string name="forgot_password_send_button">Gửi mã</string>
+    <string name="forgot_password_resend_button">Gửi lại mã</string>
+    <string name="forgot_password_code_sent">Nếu email đã đăng ký, mã 6 chữ số đã được gửi và có hiệu lực 10 phút. Hãy kiểm tra cả thư rác</string>
+    <string name="forgot_password_code_label">Mã xác nhận</string>
+    <string name="forgot_password_code_hint">6 chữ số</string>
+    <string name="forgot_password_reset_button">Đặt lại mật khẩu</string>
+    <string name="forgot_password_done">Đã đặt lại mật khẩu. Hãy đăng nhập bằng mật khẩu mới</string>
+    <string name="forgot_password_error_wait">Vui lòng đợi khoảng 1 phút rồi gửi lại mã</string>
+    <string name="forgot_password_error_code_format">Mã gồm đúng 6 chữ số</string>
+    <string name="forgot_password_error_code_wrong">Mã không đúng hoặc đã hết hạn. Hãy kiểm tra lại hoặc gửi mã mới</string>
+
     <!-- Giao diện offline -->
     <string name="offline_banner_message">Bạn đang offline · Từ điển và việc học vẫn dùng bình thường</string>
 
