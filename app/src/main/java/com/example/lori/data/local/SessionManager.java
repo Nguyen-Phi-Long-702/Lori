@@ -6,6 +6,8 @@ import android.content.SharedPreferences;
 import androidx.security.crypto.EncryptedSharedPreferences;
 import androidx.security.crypto.MasterKey;
 
+import com.example.lori.utils.JwtSubject;
+
 import java.io.IOException;
 import java.security.GeneralSecurityException;
 
@@ -91,6 +93,11 @@ public final class SessionManager implements TokenStore {
     @Override
     public void clear() {
         prefs.edit().clear().commit();
+    }
+
+    //Id người dùng đang đăng nhập (sub của access token); null nếu chưa đăng nhập
+    public String getUserId() {
+        return JwtSubject.of(getAccessToken());
     }
 
     //Phiên đăng nhập sống bằng refresh token (7 ngày); access token chỉ 15 phút và sẽ được TokenAuthenticator tự làm mới

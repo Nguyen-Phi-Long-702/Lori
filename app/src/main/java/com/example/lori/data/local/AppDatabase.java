@@ -42,7 +42,7 @@ import com.example.lori.data.local.entity.WordRelation;
                 VocabQuiz.class, GrammarQuiz.class,
                 UserProgressLocal.class, ChatMessage.class, MyWord.class
         },
-        version = 2,
+        version = 3,
         exportSchema = false
 )
 @TypeConverters({Converters.class})
@@ -73,6 +73,16 @@ public abstract class AppDatabase extends RoomDatabase {
         }
     };
 
+    //Version 2 → 3: thêm owner_id (từ cũ nhận "" ), đổi chỉ mục duy nhất từ (word) sang (owner_id, word). Chỉ mục phải đúng tên Room mong đợi
+    private static final Migration MIGRATION_2_3 = new Migration(2, 3) {
+        @Override
+        public void migrate(@NonNull SupportSQLiteDatabase db) {
+            db.execSQL("ALTER TABLE `my_words` ADD COLUMN `owner_id` TEXT NOT NULL DEFAULT ''");
+            db.execSQL("DROP INDEX IF EXISTS `index_my_words_word`");
+            db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_my_words_owner_id_word` ON `my_words` (`owner_id`, `word`)");
+        }
+    };
+
     //Singleton instance để toàn bộ ứng dụng sử dụng chung một db
     private static volatile AppDatabase INSTANCE;
 
@@ -87,7 +97,7 @@ public abstract class AppDatabase extends RoomDatabase {
                             )
                             //Khởi tạo db từ file có sẵn trong assets
                             .createFromAsset("databases/dictionary.db")
-                            .addMigrations(MIGRATION_1_2)
+                            .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
                             .addCallback(new Callback() {
                                 @Override
                                 public void onOpen(@NonNull SupportSQLiteDatabase db) {

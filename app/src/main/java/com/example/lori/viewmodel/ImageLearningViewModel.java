@@ -16,6 +16,7 @@ import androidx.lifecycle.Observer;
 
 import com.example.lori.R;
 import com.example.lori.data.local.AppDatabase;
+import com.example.lori.data.local.SessionManager;
 import com.example.lori.data.local.entity.MyWord;
 import com.example.lori.data.remote.dto.AiImageResponse;
 import com.example.lori.repository.AiRepository;
@@ -163,7 +164,9 @@ public class ImageLearningViewModel extends AndroidViewModel {
     //Bấm "Lưu cả N từ": lưu toàn bộ từ của ảnh vào Room, từ đã có thì bỏ qua
     public void saveAll() {
         List<AiImageResponse.ImageObject> items = objects.getValue();
-        if (items == null || items.isEmpty() || Boolean.TRUE.equals(saved.getValue())) {
+        //Không có tài khoản thì không lưu (tránh lưu vào kho chung); màn này yêu cầu Premium nên luôn có đăng nhập
+        String ownerId = SessionManager.getInstance(getApplication()).getUserId();
+        if (items == null || items.isEmpty() || ownerId == null || Boolean.TRUE.equals(saved.getValue())) {
             return;
         }
         //Đặt ngay để chặn bấm đúp
@@ -171,9 +174,11 @@ public class ImageLearningViewModel extends AndroidViewModel {
 
         Date now = new Date();
         executor.execute(() -> {
+            db.myWordDao().adoptLegacy(ownerId);
             List<MyWord> words = new ArrayList<>();
             for (AiImageResponse.ImageObject item : items) {
                 MyWord word = new MyWord();
+                word.ownerId = ownerId;
                 word.word = item.word;
                 word.ipa = item.ipa;
                 word.meaning = item.meaning;

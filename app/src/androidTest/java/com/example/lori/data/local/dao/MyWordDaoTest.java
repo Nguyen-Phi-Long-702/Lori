@@ -42,6 +42,12 @@ public class MyWordDaoTest {
         db.close();
     }
 
+    private static MyWord word(String text, String ownerId) {
+        MyWord word = word(text);
+        word.ownerId = ownerId;
+        return word;
+    }
+
     private static MyWord word(String text) {
         MyWord word = new MyWord();
         word.word = text;
@@ -69,5 +75,30 @@ public class MyWordDaoTest {
         assertEquals(-1L, ids[0]);
         assertNotEquals(-1L, ids[1]);
         assertEquals(2, myWordDao.count());
+    }
+
+    @Test
+    public void insertAll_sameWordForDifferentOwners_isKeptForEach() {
+        myWordDao.insertAll(Arrays.asList(word("bus", "user-a")));
+
+        long[] ids = myWordDao.insertAll(Arrays.asList(word("bus", "user-b"), word("bus", "user-a")));
+
+        assertNotEquals(-1L, ids[0]);
+        assertEquals(-1L, ids[1]);
+        assertEquals(1, myWordDao.countByOwner("user-a"));
+        assertEquals(1, myWordDao.countByOwner("user-b"));
+    }
+
+    @Test
+    public void adoptLegacy_movesOnlyOwnerlessWords_andSkipsDuplicates() {
+        myWordDao.insertAll(Arrays.asList(word("bus"), word("chair"), word("lamp", "user-b")));
+        myWordDao.insertAll(Arrays.asList(word("chair", "user-a")));
+
+        myWordDao.adoptLegacy("user-a");
+
+        //"bus" được nhận; "chair" trùng với từ user-a đã có nên giữ nguyên là từ cũ; từ của user-b không bị đụng
+        assertEquals(2, myWordDao.countByOwner("user-a"));
+        assertEquals(1, myWordDao.countByOwner("user-b"));
+        assertEquals(1, myWordDao.countByOwner(""));
     }
 }

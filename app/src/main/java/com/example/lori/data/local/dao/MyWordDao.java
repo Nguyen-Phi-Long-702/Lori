@@ -15,7 +15,14 @@ public interface MyWordDao {
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     long[] insertAll(List<MyWord> words);
 
+    //Gán các từ cũ chưa có chủ ("") cho tài khoản này. OR IGNORE: từ trùng với từ tài khoản đã có thì để nguyên, không báo lỗi
+    @Query("UPDATE OR IGNORE my_words SET owner_id = :ownerId WHERE owner_id = ''")
+    int adoptLegacy(String ownerId);
+
     //Dùng để kiểm tra trong test
     @Query("SELECT COUNT(*) FROM my_words")
     int count();
+
+    @Query("SELECT COUNT(*) FROM my_words WHERE owner_id = :ownerId")
+    int countByOwner(String ownerId);
 }
