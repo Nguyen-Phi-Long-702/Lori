@@ -46,6 +46,9 @@ final class DictionaryPatch {
             for (String[] row : MISSING_DEFINITIONS) {
                 addDefinition(db, row[0], row[1], row[2]);
             }
+            for (String[] row : DictionaryPatchData.MORE_DEFINITIONS) {
+                addDefinition(db, row[0], row[1], row[2]);
+            }
             removeWord(db, MISSPELLED_WORD);
             db.setTransactionSuccessful();
         } catch (SQLException e) {
