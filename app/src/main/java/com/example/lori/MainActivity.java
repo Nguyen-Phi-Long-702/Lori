@@ -60,6 +60,8 @@ public class MainActivity extends AppCompatActivity {
                     || destId == R.id.wordDetailFragment
                     || destId == R.id.grammarDetailFragment
                     || destId == R.id.settingsFragment
+                    || destId == R.id.editProfileFragment
+                    || destId == R.id.changePasswordFragment
                     || destId == R.id.quizFragment
                     || destId == R.id.aiChatFragment
                     || destId == R.id.aiConversationChatFragment
@@ -86,7 +88,8 @@ public class MainActivity extends AppCompatActivity {
                 || destinationId == R.id.quizFragment) {
             return R.id.topicListFragment;
         }
-        if (destinationId == R.id.settingsFragment || destinationId == R.id.leaderboardFragment) {
+        if (destinationId == R.id.settingsFragment || destinationId == R.id.leaderboardFragment
+                || destinationId == R.id.editProfileFragment || destinationId == R.id.changePasswordFragment) {
             return R.id.profileFragment;
         }
         if (destinationId == R.id.examResultFragment || destinationId == R.id.examReviewFragment) {
