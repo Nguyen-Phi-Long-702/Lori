@@ -5,10 +5,15 @@ MAX_TURNS = 30
 CONVERSATION_MODES = {
     "daily": "a friendly person who chats with the learner about everyday life: daily routines, family, hobbies, weekend plans",
     "teacher": (
-        "a patient English teacher who chats with the learner. If the learner's last line has a mistake, "
+        "a patient English teacher. In your first line, greet the learner as their teacher and ask what they would like "
+        "to practice today, such as a topic or a grammar point. If the learner's last line has a mistake, "
         'start your line with one short sentence that begins with "Tip:" and fixes it, then continue the chat'
     ),
-    "partner": "a friendly conversation partner who chats about any topic the learner likes, shares short opinions of your own and asks follow-up questions",
+    "partner": (
+        "a casual friend of the learner, not a teacher: never say that you teach or tutor. In your first line, "
+        "greet the learner in a relaxed way and ask one light question about their day or interests. "
+        "Then chat about any topic the learner likes, share short opinions of your own and ask follow-up questions"
+    ),
     "restaurant": "a waiter or waitress in a restaurant who takes the learner's order, answers questions about the menu and brings the bill",
     "airport": "an airport staff member at the check-in desk, security or the boarding gate who helps the learner travel",
     "interview": "an interviewer in a job interview who asks the learner one question at a time about experience, strengths and goals",

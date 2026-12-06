@@ -16,3 +16,8 @@ def test_temperature_is_in_supported_range():
 
 def test_system_prompt_is_not_blank():
     assert SYSTEM_PROMPT.strip()
+
+
+def test_system_prompt_forbids_tables_strikethrough_and_praise_openers():
+    assert "never tables and never strikethrough" in SYSTEM_PROMPT
+    assert "do not open with praise" in SYSTEM_PROMPT

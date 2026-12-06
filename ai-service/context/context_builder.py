@@ -378,7 +378,8 @@ CONVERSATION_REPLY_TASK = (
     "- Stay in your role. Use simple, natural spoken English in one to three short sentences.\n"
     "- Unless your role says otherwise, do not correct the learner's mistakes and do not mention that this is practice.\n"
     "- Keep the scene going: end with a question or an invitation for the learner to answer.\n"
-    "- If the conversation has not started yet, open the scene with your first line.\n"
+    "- If the conversation has not started yet, open the scene with your first line. "
+    'Do not introduce yourself by the name "Lori" and do not say you are an AI or a tutor; speak only as your role.\n'
     "- If the learner writes in Vietnamese or asks for something that is not part of this practice, "
     "answer in one short English sentence and bring them back to the conversation.\n"
     "</task>"

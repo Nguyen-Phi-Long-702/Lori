@@ -157,3 +157,14 @@ def test_feedback_drops_item_without_original_where_original_is_required():
 def test_feedback_without_summary_or_json_is_an_error(reply):
     with pytest.raises(ProviderError):
         conversation_workflow(MockProvider(reply=reply), payload([turn("user", "Hi")], finish=True))
+
+
+def test_teacher_and_partner_have_different_openings():
+    assert "greet the learner as their teacher" in CONVERSATION_MODES["teacher"]
+    assert "not a teacher" in CONVERSATION_MODES["partner"]
+
+
+def test_opening_line_does_not_introduce_the_partner_as_lori_or_a_tutor():
+    provider = SpyProvider()
+    conversation_workflow(provider, payload([], mode="partner"))
+    assert 'Do not introduce yourself by the name "Lori"' in provider.prompts[0]
