@@ -236,6 +236,37 @@ class ExamServiceTest {
     }
 
     @Test
+    void anyOfTheAlternativeAnswersSeparatedByPipeIsCorrect() {
+        givenPaper("IELTS", 60);
+        ExamSection reading = section("READING", 1);
+        List<ExamQuestion> questions = List.of(
+                question(reading, 1, "colour|color"), question(reading, 2, "colour|color"),
+                question(reading, 3, "colour|color"), question(reading, 4, "colour|color"));
+        givenContent(List.of(reading), questions);
+        givenSession("token", validSession(Instant.now().getEpochSecond()));
+
+        ExamResultResponse response = service.submit(userId, examId, request("token",
+                answer(questions.get(0), "Colour"), answer(questions.get(1), "  COLOR "),
+                answer(questions.get(2), "colours"), answer(questions.get(3), "colour|color")));
+
+        assertThat(response.readingCorrect()).isEqualTo(2);
+    }
+
+    @Test
+    void emptyAlternativeInTheKeyNeverMakesABlankAnswerCorrect() {
+        givenPaper("IELTS", 60);
+        ExamSection reading = section("READING", 1);
+        ExamQuestion question = question(reading, 1, "|color");
+        givenContent(List.of(reading), List.of(question));
+        givenSession("token", validSession(Instant.now().getEpochSecond()));
+
+        ExamResultResponse response = service.submit(userId, examId,
+                request("token", answer(question, "   ")));
+
+        assertThat(response.readingCorrect()).isZero();
+    }
+
+    @Test
     void blankNullAndMissingAnswersCountAsWrongAndAreNotStored() {
         givenPaper("TOEIC", 120);
         ExamSection reading = section("READING", 1);
@@ -350,6 +381,22 @@ class ExamServiceTest {
 
         assertThat(detail.items()).extracting(ExamResultDetailResponse.Item::imageUrl)
                 .containsExactly("https://example.com/p1.jpg", null);
+    }
+
+    @Test
+    void resultDetailShowsAlternativeAnswersSeparatedBySlash() {
+        givenPaper("IELTS", 60);
+        ExamSection reading = section("READING", 1);
+        ExamQuestion question = question(reading, 1, "colour|color");
+        givenContent(List.of(reading), List.of(question));
+        ExamResult result = result(examId);
+        result.setAnswers(Map.of(question.getId().toString(), "color"));
+        when(examResultRepository.findByIdAndUserId(result.getId(), userId)).thenReturn(Optional.of(result));
+
+        ExamResultDetailResponse detail = service.getResultDetail(userId, result.getId());
+
+        assertThat(detail.items().get(0).correctAnswer()).isEqualTo("colour / color");
+        assertThat(detail.items().get(0).correct()).isTrue();
     }
 
     // ===== ham dung chung =====

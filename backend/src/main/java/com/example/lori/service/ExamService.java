@@ -244,7 +244,7 @@ public class ExamService {
                         question.getQuestionText(),
                         question.getOptions(),
                         yourAnswer,
-                        question.getCorrectAnswer(),
+                        displayAnswer(question.getCorrectAnswer()),
                         isCorrect(question, yourAnswer),
                         question.getExplanation(),
                         section.getImageUrl()));
@@ -298,9 +298,27 @@ public class ExamService {
         throw new ApiException(HttpStatus.BAD_REQUEST, "Invalid or expired exam session");
     }
 
-    // So sanh khong phan biet hoa/thuong va khoang trang thua (cho FILL_BLANK, T/F/NG: "not given" = "NOT GIVEN")
+    // So sanh khong phan biet hoa/thuong va khoang trang thua (cho FILL_BLANK, T/F/NG: "not given" = "NOT GIVEN").
+    // Cau co nhieu dap an chap nhan duoc thi correct_answer ghi cach nhau bang "|" (vd "colour|color"): trung mot dap an la dung
     private static boolean isCorrect(ExamQuestion question, String answer) {
-        return answer != null && normalize(answer).equals(normalize(question.getCorrectAnswer()));
+        if (answer == null) {
+            return false;
+        }
+        String given = normalize(answer);
+        if (given.isEmpty()) {
+            return false;
+        }
+        for (String accepted : question.getCorrectAnswer().split("\\|")) {
+            if (given.equals(normalize(accepted))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // Dap an hien cho nguoi hoc khi xem lai: cac dap an chap nhan duoc cach nhau bang " / " thay vi "|"
+    private static String displayAnswer(String correctAnswer) {
+        return correctAnswer.replaceAll("\\s*\\|\\s*", " / ");
     }
 
     private static String normalize(String text) {
