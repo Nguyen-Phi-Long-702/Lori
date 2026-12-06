@@ -15,15 +15,21 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.example.lori.R;
 import com.example.lori.data.remote.dto.AiImageResponse;
 import com.google.android.material.card.MaterialCardView;
+import com.google.android.material.checkbox.MaterialCheckBox;
 import com.google.android.material.color.MaterialColors;
 
+import java.util.Collections;
 import java.util.Objects;
+import java.util.Set;
 
-//Adapter danh sách từ nhận diện được trong ảnh. Dòng đang chọn có viền màu chính; bấm dòng để chọn, bấm loa để nghe
+//Adapter danh sách từ nhận diện được trong ảnh. Dòng đang chọn có viền màu chính; bấm dòng để chọn, bấm loa để nghe,
+//ô tick ở đầu dòng quyết định từ nào được lưu
 public class ImageWordAdapter extends ListAdapter<AiImageResponse.ImageObject, ImageWordAdapter.WordViewHolder> {
 
     public interface Listener {
         void onSelect(int position);
+
+        void onToggle(int position);
 
         void onSpeak(String word);
     }
@@ -47,10 +53,18 @@ public class ImageWordAdapter extends ListAdapter<AiImageResponse.ImageObject, I
 
     private final Listener listener;
     private int selectedIndex;
+    //Chỉ số các dòng đang được tick (do ViewModel giữ, adapter chỉ hiển thị)
+    private Set<Integer> checked = Collections.emptySet();
 
     public ImageWordAdapter(Listener listener) {
         super(DIFF_CALLBACK);
         this.listener = listener;
+    }
+
+    //Cập nhật các ô tick; danh sách chỉ có vài dòng nên vẽ lại tất cả
+    public void setChecked(Set<Integer> checked) {
+        this.checked = checked;
+        notifyItemRangeChanged(0, getItemCount());
     }
 
     //Đổi dòng được chọn và vẽ lại đúng hai dòng bị ảnh hưởng
@@ -99,6 +113,15 @@ public class ImageWordAdapter extends ListAdapter<AiImageResponse.ImageObject, I
             }
         });
         holder.btnSpeak.setOnClickListener(v -> listener.onSpeak(item.word));
+
+        holder.cbSave.setChecked(checked.contains(position));
+        holder.cbSave.setContentDescription(context.getString(R.string.image_check_word_format, item.word));
+        holder.cbSave.setOnClickListener(v -> {
+            int adapterPosition = holder.getBindingAdapterPosition();
+            if (adapterPosition != RecyclerView.NO_POSITION) {
+                listener.onToggle(adapterPosition);
+            }
+        });
     }
 
     //viewholder giữ các thành phần giao diện của một dòng
@@ -109,9 +132,11 @@ public class ImageWordAdapter extends ListAdapter<AiImageResponse.ImageObject, I
         final TextView tvMeaning;
         final TextView tvConfidence;
         final ImageButton btnSpeak;
+        final MaterialCheckBox cbSave;
 
         WordViewHolder(@NonNull View itemView) {
             super(itemView);
+            cbSave = itemView.findViewById(R.id.cbImageWord);
             card = itemView.findViewById(R.id.cardImageWord);
             tvWord = itemView.findViewById(R.id.tvImageWord);
             tvIpa = itemView.findViewById(R.id.tvImageIpa);

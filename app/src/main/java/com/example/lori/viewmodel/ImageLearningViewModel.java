@@ -27,7 +27,9 @@ import com.example.lori.utils.NetworkStateManager;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.Date;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -58,6 +60,8 @@ public class ImageLearningViewModel extends AndroidViewModel {
     private final MutableLiveData<Boolean> premiumRequired = new MutableLiveData<>();
     //true sau khi đã bấm lưu các từ của ảnh hiện tại
     private final MutableLiveData<Boolean> saved = new MutableLiveData<>(false);
+    //Chỉ số các từ đang được tick để lưu. Luôn thay bằng một Set mới (không sửa tại chỗ) để luồng nền đọc an toàn
+    private final MutableLiveData<Set<Integer>> checkedIndexes = new MutableLiveData<>(new HashSet<>());
     //Số từ MỚI vừa lưu (0 = tất cả đã có từ trước): giao diện hiện thông báo rồi gọi consumeSavedCount()
     private final MutableLiveData<Integer> savedCount = new MutableLiveData<>();
     //Chụp/chọn ảnh chỉ bấm được khi có mạng và đang ở trạng thái chờ ảnh
@@ -118,6 +122,11 @@ public class ImageLearningViewModel extends AndroidViewModel {
             photo.setValue(bitmap);
             selectedIndex.setValue(0);
             saved.setValue(false);
+            Set<Integer> all = new HashSet<>();
+            for (int i = 0; i < body.objects.size(); i++) {
+                all.add(i);
+            }
+            checkedIndexes.setValue(all);
             objects.setValue(body.objects);
             state.setValue(STATE_RESULT);
         } else if (apiResult.isPremiumRequired()) {
@@ -146,6 +155,7 @@ public class ImageLearningViewModel extends AndroidViewModel {
     public void retake() {
         photo.setValue(null);
         objects.setValue(null);
+        checkedIndexes.setValue(new HashSet<>());
         saved.setValue(false);
         errorMessage.setValue(null);
         state.setValue(STATE_CAPTURE);
@@ -156,17 +166,33 @@ public class ImageLearningViewModel extends AndroidViewModel {
         selectedIndex.setValue(index);
     }
 
+    //Bấm ô tick của một dòng. Đã lưu rồi mà đổi lựa chọn thì mở khóa nút lưu để lưu thêm từ khác
+    public void toggleChecked(int index) {
+        Set<Integer> next = new HashSet<>();
+        Set<Integer> current = checkedIndexes.getValue();
+        if (current != null) {
+            next.addAll(current);
+        }
+        if (!next.remove(index)) {
+            next.add(index);
+        }
+        checkedIndexes.setValue(next);
+        saved.setValue(false);
+    }
+
     //Giao diện báo lỗi của riêng phần chụp (vd CameraX không chụp được)
     public void showError(@StringRes int messageRes) {
         errorMessage.setValue(messageRes);
     }
 
-    //Bấm "Lưu cả N từ": lưu toàn bộ từ của ảnh vào Room, từ đã có thì bỏ qua
+    //Bấm "Lưu N từ đã chọn": lưu các từ đang tick vào Room (của tài khoản hiện tại), từ đã có thì bỏ qua
     public void saveAll() {
         List<AiImageResponse.ImageObject> items = objects.getValue();
         //Không có tài khoản thì không lưu (tránh lưu vào kho chung); màn này yêu cầu Premium nên luôn có đăng nhập
         String ownerId = SessionManager.getInstance(getApplication()).getUserId();
-        if (items == null || items.isEmpty() || ownerId == null || Boolean.TRUE.equals(saved.getValue())) {
+        Set<Integer> picked = checkedIndexes.getValue();
+        if (items == null || items.isEmpty() || picked == null || picked.isEmpty() || ownerId == null
+                || Boolean.TRUE.equals(saved.getValue())) {
             return;
         }
         //Đặt ngay để chặn bấm đúp
@@ -176,7 +202,11 @@ public class ImageLearningViewModel extends AndroidViewModel {
         executor.execute(() -> {
             db.myWordDao().adoptLegacy(ownerId);
             List<MyWord> words = new ArrayList<>();
-            for (AiImageResponse.ImageObject item : items) {
+            for (int i = 0; i < items.size(); i++) {
+                if (!picked.contains(i)) {
+                    continue;
+                }
+                AiImageResponse.ImageObject item = items.get(i);
                 MyWord word = new MyWord();
                 word.ownerId = ownerId;
                 word.word = item.word;
@@ -229,6 +259,7 @@ public class ImageLearningViewModel extends AndroidViewModel {
     public LiveData<Integer> getErrorMessage() { return errorMessage; }
     public LiveData<Boolean> getPremiumRequired() { return premiumRequired; }
     public LiveData<Boolean> getSaved() { return saved; }
+    public LiveData<Set<Integer>> getCheckedIndexes() { return checkedIndexes; }
     public LiveData<Integer> getSavedCount() { return savedCount; }
     public LiveData<Boolean> getCaptureEnabled() { return captureEnabled; }
     public LiveData<Boolean> getOnline() { return online; }

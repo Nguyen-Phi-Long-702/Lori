@@ -42,6 +42,7 @@ import com.google.common.util.concurrent.ListenableFuture;
 import java.io.File;
 import java.util.Collections;
 import java.util.List;
+import java.util.Set;
 
 //Màn Nhận diện ảnh (Premium): chụp bằng CameraX hoặc chọn từ thư viện → AI nhận diện vật → hiện khung + từ vựng + ví dụ → lưu vào Từ vựng của tôi
 public class ImageLearningFragment extends Fragment {
@@ -128,6 +129,11 @@ public class ImageLearningFragment extends Fragment {
             }
 
             @Override
+            public void onToggle(int position) {
+                viewModel.toggleChecked(position);
+            }
+
+            @Override
             public void onSpeak(String word) {
                 speak(word);
             }
@@ -173,6 +179,10 @@ public class ImageLearningFragment extends Fragment {
         viewModel.getObjects().observe(getViewLifecycleOwner(), this::renderObjects);
         viewModel.getSelectedIndex().observe(getViewLifecycleOwner(), index -> renderSelection());
         viewModel.getSaved().observe(getViewLifecycleOwner(), saved -> renderSaveButton());
+        viewModel.getCheckedIndexes().observe(getViewLifecycleOwner(), checked -> {
+            adapter.setChecked(checked);
+            renderSaveButton();
+        });
 
         viewModel.getSavedCount().observe(getViewLifecycleOwner(), count -> {
             if (count == null) {
@@ -230,14 +240,15 @@ public class ImageLearningFragment extends Fragment {
         }
     }
 
-    //Nút lưu: hiện số từ; sau khi lưu thì khóa và đổi chữ thành "Đã lưu"
+    //Nút lưu: hiện số từ đang tick, khóa khi chưa tick từ nào; sau khi lưu thì khóa và đổi chữ thành "Đã lưu" (đổi tick thì mở lại)
     private void renderSaveButton() {
-        List<AiImageResponse.ImageObject> items = viewModel.getObjects().getValue();
+        Set<Integer> checked = viewModel.getCheckedIndexes().getValue();
+        int count = checked == null ? 0 : checked.size();
         boolean saved = Boolean.TRUE.equals(viewModel.getSaved().getValue());
-        btnSaveAll.setEnabled(!saved);
+        btnSaveAll.setEnabled(!saved && count > 0);
         btnSaveAll.setText(saved
                 ? getString(R.string.image_save_done)
-                : getString(R.string.image_save_all_format, items == null ? 0 : items.size()));
+                : getString(R.string.image_save_selected_format, count));
     }
 
     private void speak(String word) {
