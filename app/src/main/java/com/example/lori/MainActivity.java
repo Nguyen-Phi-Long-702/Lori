@@ -64,6 +64,7 @@ public class MainActivity extends AppCompatActivity {
                     || destId == R.id.aiChatFragment
                     || destId == R.id.aiConversationChatFragment
                     || destId == R.id.imageLearningFragment
+                    || destId == R.id.myWordsFragment
                     || destId == R.id.aiExerciseFragment;
             bottomNav.setVisibility(hideBottomNav ? View.GONE : View.VISIBLE);
 
@@ -103,6 +104,7 @@ public class MainActivity extends AppCompatActivity {
                 || destinationId == R.id.aiPersonalizedReviewFragment
                 || destinationId == R.id.learningInsightFragment
                 || destinationId == R.id.imageLearningFragment
+                || destinationId == R.id.myWordsFragment
                 || destinationId == R.id.aiExerciseFragment) {
             return R.id.homeFragment;
         }

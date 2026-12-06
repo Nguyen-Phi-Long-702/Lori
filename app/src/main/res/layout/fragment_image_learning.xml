@@ -33,6 +33,15 @@
             android:textSize="18sp"
             android:textStyle="bold" />
 
+        <ImageButton
+            android:id="@+id/btnOpenMyWords"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/cd_open_my_words"
+            android:src="@drawable/ic_action_bookmark_add"
+            app:tint="?attr/colorOnSurface" />
+
         <com.example.lori.view.PremiumBadgeView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"

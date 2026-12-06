@@ -121,6 +121,8 @@ public class ImageLearningFragment extends Fragment {
 
         view.findViewById(R.id.btnBackImageLearning)
                 .setOnClickListener(v -> Navigation.findNavController(v).navigateUp());
+        view.findViewById(R.id.btnOpenMyWords).setOnClickListener(v ->
+                Navigation.findNavController(v).navigate(R.id.action_imageLearningFragment_to_myWordsFragment));
 
         adapter = new ImageWordAdapter(new ImageWordAdapter.Listener() {
             @Override

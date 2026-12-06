@@ -518,6 +518,9 @@
     <string name="image_saved_format">Đã lưu %1$d từ mới vào Từ vựng của tôi</string>
     <string name="image_saved_already">Các từ này đã có trong Từ vựng của tôi</string>
     <string name="image_retake_button">Chụp ảnh mới</string>
+    <string name="nav_label_my_words">Từ vựng của tôi</string>
+    <string name="cd_open_my_words">Mở Từ vựng của tôi</string>
+    <string name="my_words_empty">Bạn chưa lưu từ nào. Hãy chụp ảnh ở mục Nhận diện ảnh rồi lưu các từ vào đây</string>
 
     <!-- Hội thoại luyện tập (Tuần 14): tên tình huống và vai của AI -->
     <string name="ai_conversation_mode_restaurant">Nhà hàng</string>

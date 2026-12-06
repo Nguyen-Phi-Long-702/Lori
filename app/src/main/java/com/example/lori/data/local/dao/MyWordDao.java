@@ -1,5 +1,6 @@
 package com.example.lori.data.local.dao;
 
+import androidx.lifecycle.LiveData;
 import androidx.room.Dao;
 import androidx.room.Insert;
 import androidx.room.OnConflictStrategy;
@@ -14,6 +15,10 @@ public interface MyWordDao {
     //Từ đã có (trùng word) thì bị bỏ qua. Trả về id dòng cho từng từ theo đúng thứ tự; từ bị bỏ qua có id = -1
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     long[] insertAll(List<MyWord> words);
+
+    //Từ của một tài khoản, từ mới lưu nằm trên cùng. LiveData: danh sách tự cập nhật khi bảng đổi
+    @Query("SELECT * FROM my_words WHERE owner_id = :ownerId ORDER BY saved_at DESC, id DESC")
+    LiveData<List<MyWord>> observeByOwner(String ownerId);
 
     //Gán các từ cũ chưa có chủ ("") cho tài khoản này. OR IGNORE: từ trùng với từ tài khoản đã có thì để nguyên, không báo lỗi
     @Query("UPDATE OR IGNORE my_words SET owner_id = :ownerId WHERE owner_id = ''")

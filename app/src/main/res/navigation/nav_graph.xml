@@ -448,5 +448,18 @@
         android:id="@+id/imageLearningFragment"
         android:name="com.example.lori.view.ImageLearningFragment"
         android:label="@string/nav_label_image_learning"
-        tools:layout="@layout/fragment_image_learning" />
+        tools:layout="@layout/fragment_image_learning">
+        <action
+            android:id="@+id/action_imageLearningFragment_to_myWordsFragment"
+            app:destination="@id/myWordsFragment"
+            app:enterAnim="@anim/nav_fade_in"
+            app:exitAnim="@anim/nav_fade_out"
+            app:popEnterAnim="@anim/nav_fade_in"
+            app:popExitAnim="@anim/nav_fade_out" />
+    </fragment>
+    <fragment
+        android:id="@+id/myWordsFragment"
+        android:name="com.example.lori.view.MyWordsFragment"
+        android:label="@string/nav_label_my_words"
+        tools:layout="@layout/fragment_my_words" />
 </navigation>
