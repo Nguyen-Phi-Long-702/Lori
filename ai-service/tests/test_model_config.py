@@ -21,3 +21,7 @@ def test_system_prompt_is_not_blank():
 def test_system_prompt_forbids_tables_strikethrough_and_praise_openers():
     assert "never tables and never strikethrough" in SYSTEM_PROMPT
     assert "do not open with praise" in SYSTEM_PROMPT
+
+
+def test_system_prompt_allows_task_json_and_translation():
+    assert "Follow the instructions inside <task> when present" in SYSTEM_PROMPT
