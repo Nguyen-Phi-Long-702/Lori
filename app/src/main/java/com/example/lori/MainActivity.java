@@ -15,6 +15,7 @@ import androidx.navigation.ui.NavigationUI;
 
 import com.example.lori.utils.ContentWidth;
 import com.example.lori.utils.ThemeHelper;
+import com.example.lori.data.reminder.ReminderManager;
 import com.example.lori.data.sync.SyncManager;
 import com.example.lori.viewmodel.NetworkViewModel;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
@@ -45,6 +46,7 @@ public class MainActivity extends AppCompatActivity {
 
         //Bật lịch đồng bộ 30 phút/lần. Vào được MainActivity nghĩa là đã đăng nhập; gọi lại nhiều lần vẫn an toàn (chỉ có 1 lịch)
         SyncManager.schedule(this);
+        ReminderManager.scheduleIfEnabled(this);
 
         //Banner offline: chỉ hiện khi máy mất mạng
         TextView bannerOffline = findViewById(R.id.bannerOffline);

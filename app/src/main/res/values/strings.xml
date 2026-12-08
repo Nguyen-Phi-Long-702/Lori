@@ -92,7 +92,11 @@
     <string name="settings_change_password_title">Đổi mật khẩu</string>
     <string name="settings_change_password_desc">Cập nhật mật khẩu mới</string>
     <string name="settings_notification_title">Thông báo học tập</string>
-    <string name="settings_notification_desc">Nhắc nhở học mỗi ngày</string>
+    <string name="settings_notification_desc">Nhắc nhở mỗi ngày lúc 20:00</string>
+    <string name="settings_notification_permission_denied">Cần cấp quyền thông báo để nhận nhắc học</string>
+    <string name="reminder_channel_name">Nhắc học mỗi ngày</string>
+    <string name="reminder_title">Đến giờ học tiếng Anh rồi!</string>
+    <string name="reminder_text">Dành vài phút ôn từ vựng hôm nay để giữ chuỗi ngày học nhé.</string>
     <string name="settings_sound_title">Âm thanh &amp; phát âm</string>
     <string name="settings_sound_desc">TTS offline hoạt động</string>
     <string name="settings_dark_mode_title">Giao diện tối</string>

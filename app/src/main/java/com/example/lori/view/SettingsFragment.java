@@ -1,5 +1,8 @@
 package com.example.lori.view;
 
+import android.Manifest;
+import android.content.pm.PackageManager;
+import android.os.Build;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -8,9 +11,12 @@ import android.widget.TextView;
 import android.widget.Toast;
 import android.content.Intent;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
+import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.Navigation;
@@ -25,6 +31,14 @@ import com.google.android.material.materialswitch.MaterialSwitch;
 //Fragment hiển thị màn hình cài đặt ứng dụng
 public class SettingsFragment extends Fragment {
     private SettingsViewModel viewModel;
+    private final ActivityResultLauncher<String> notificationPermissionLauncher = registerForActivityResult(
+            new ActivityResultContracts.RequestPermission(), granted -> {
+                viewModel.setNotificationEnabled(granted);
+                if (!granted) {
+                    ((MaterialSwitch) requireView().findViewById(R.id.switchNotification)).setChecked(false);
+                    Toast.makeText(requireContext(), R.string.settings_notification_permission_denied, Toast.LENGTH_SHORT).show();
+                }
+            });
 
     @Nullable
     @Override
@@ -76,8 +90,17 @@ public class SettingsFragment extends Fragment {
 
         //Chỉ gắn sự kiện đổi công tắc ở đây, trạng thái hiển thị ban đầu và đồng bộ lại xử lý trong onResume()
         MaterialSwitch switchNotification = view.findViewById(R.id.switchNotification);
-        switchNotification.setOnCheckedChangeListener((buttonView, isChecked) ->
-                viewModel.setNotificationEnabled(isChecked));
+        switchNotification.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            boolean needPermission = isChecked && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+                    && ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.POST_NOTIFICATIONS)
+                    != PackageManager.PERMISSION_GRANTED;
+            if (needPermission) {
+                //Chờ kết quả xin quyền rồi mới lưu trạng thái
+                notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS);
+            } else {
+                viewModel.setNotificationEnabled(isChecked);
+            }
+        });
 
         MaterialSwitch switchSound = view.findViewById(R.id.switchSound);
         switchSound.setOnCheckedChangeListener((buttonView, isChecked) ->

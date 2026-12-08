@@ -1,8 +1,6 @@
 package com.example.lori.viewmodel;
 
 import android.app.Application;
-import android.content.Context;
-import android.content.SharedPreferences;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 
@@ -14,6 +12,7 @@ import androidx.lifecycle.MutableLiveData;
 
 import java.io.File;
 import java.util.Locale;
+import com.example.lori.data.reminder.ReminderManager;
 import com.example.lori.utils.PremiumManager;
 import com.example.lori.utils.SoundPreference;
 import com.example.lori.utils.ThemeHelper;
@@ -21,25 +20,20 @@ import com.example.lori.utils.ThemeHelper;
 //Quản lý dữ liệu và thao tác của màn hình cài đặt: tuỳ chọn lưu local, bộ nhớ đệm, thông tin ứng dụng
 public class SettingsViewModel extends AndroidViewModel {
 
-    private static final String PREFS_NAME = "lori_prefs";
-    private static final String KEY_NOTIFICATION_ENABLED = "notification_enabled";
-
-    private final SharedPreferences prefs;
     private final MutableLiveData<String> cacheSizeLabel = new MutableLiveData<>();
 
     public SettingsViewModel(@NonNull Application application) {
         super(application);
-        prefs = application.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
         refreshCacheSize();
     }
 
     public boolean isNotificationEnabled() {
-        return prefs.getBoolean(KEY_NOTIFICATION_ENABLED, true);
+        return ReminderManager.isEnabled(getApplication());
     }
 
-    //Lưu tuỳ chọn thông báo học tập
+    //Bật/tắt nhắc học hằng ngày (bật = lên lịch, tắt = hủy lịch)
     public void setNotificationEnabled(boolean enabled) {
-        prefs.edit().putBoolean(KEY_NOTIFICATION_ENABLED, enabled).apply();
+        ReminderManager.setEnabled(getApplication(), enabled);
     }
 
     public boolean isSoundEnabled() {
