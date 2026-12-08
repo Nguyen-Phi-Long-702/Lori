@@ -2455,3 +2455,51 @@ Tổng: `1` lỗi mới (Critical `0`, High `0`, Medium `0`, Low `1`).
 - Upstash: đã `ZREM` khỏi `leaderboard:global`, `leaderboard:weekly`, `leaderboard:monthly` (`1`/`1`/`1` cho smoke; `1`/`1`/`1` cho UAT tạm; `10`/`10`/`10` cho `k6c.*`). Tổng sử dụng trên Upstash Dashboard sau đợt đo: `18,174` lệnh (`9,007` writes, `9,167` reads / `500k` Free/tháng; `718 KB` bandwidth; `2 KB` storage; `$0.00`). Key `rate_limit:*` tự hết hạn.
 - Giới hạn đã biết sau bổ sung: xem mục 52.6.
 
+---
+
+## 54. Xử lý báo cáo kiểm thử 5 vòng ngày 07/12/2026 (18 phát hiện)
+
+- Phạm vi: 18 phát hiện `LORI-01`..`LORI-18` của `Bao_cao_kiem_thu_Lori_2026-12-07.md` (4 cao, 11 vừa, 3 thấp). Thay đổi: Backend thêm `audioUrl` (xem lại bài thi) và `levelEstimated` (phân tích học tập); không đổi bảng, không thêm migration Flyway, không thêm biến môi trường hay thư viện; AI Service bỏ `providers/translator.py` (m2m100), dịch qua Orchestrator bằng gemma; Android: `ReminderManager`/`ReminderWorker` mới, quyền `POST_NOTIFICATIONS`. Không phát sinh chi phí.
+- Môi trường đo: Backend `https://lori-25ej.onrender.com`, AI Service `https://lori-ai-service.vercel.app`, model `@cf/google/gemma-4-26b-a4b-it`.
+
+### 54.1 Kết quả từng hạng mục
+| Mã | Có thật? | Cách xử lý | Kết quả kiểm tra |
+|---|---|---|---|
+| LORI-01 | Chưa đo live (thiếu Cloudflare token) | Chưa sửa nhánh prompt A/B; giữ nút "Thử lại" sẵn có trên Android | Chưa đo live trên cloud |
+| LORI-02 | Có (m2m100 không nhận chỉ dẫn giữ mốc thời gian) | Bỏ `providers/translator.py`, chuyển `/ai/translate` qua Orchestrator (`translate_workflow`, `TRANSLATE_TASK`) dùng gemma | `pytest` đạt (`test_translate_router.py`, `test_translate_workflow.py`, `test_context_builder.py`); chưa đo live trên cloud |
+| LORI-03 | Có (`definitions.id=314489`, count=1) | `DictionaryPatch.addLabel` gắn nhãn `(xúc phạm, xúc phạm dân tộc, từ lóng) ` | `check_patch.py` in `OK`; chưa kiểm tra thủ công trên app |
+| LORI-04 | Có (`handleResult` tick sẵn toàn bộ vật) | `ImageLearningViewModel` chỉ tick sẵn vật có `confidence >= 0.5` | Biên dịch Android đạt; chưa kiểm tra thủ công trên app |
+| LORI-05 | Có phần IPA (`cat`: `kăt` id 216861 trước `/kæt/` 216862); phần ví dụ rỗng chưa đo live | `dictionary_lookup.py` và `DictionaryDao.getPronunciations` ưu tiên `ipa LIKE '/%' DESC, id`; chưa sửa `IMAGE_EXAMPLES_TASK` vì chưa đo live | `pytest` đạt (`test_slash_ipa_is_preferred_over_an_earlier_respelling`); chưa chạy `image_test.py` trên cloud |
+| LORI-06 | Có (`SettingsViewModel` chỉ ghi `SharedPreferences`, chưa có quyền/Notification) | Thêm `POST_NOTIFICATIONS`, `ReminderManager`, `ReminderWorker`, xin quyền ở `SettingsFragment`, lên lịch 20:00 mỗi ngày | `ReminderManagerTest` 3/3 đạt; chưa thử Background Task Inspector / qua đêm 20:00 |
+| LORI-07 | Có (`_ANALYSIS_RULES` ghi `"the learner"`) | Đổi `_ANALYSIS_RULES` yêu cầu xưng `"you"`, cấm viết `"the learner"` | `pytest` đạt (`test_analysis_prompts_address_the_learner_as_you`); chưa đo live trên cloud |
+| LORI-08 | Có (`levelOf` trả `"A1"` khi chưa có dữ liệu) | Backend thêm `levelEstimated` (`LearningProfileResponse`, `LearningEngineService`); Android hiện `"–"` / `"CHƯA ĐỦ DỮ LIỆU"` khi `false` | `LearningEngineServiceTest` 11/11, `AiExerciseServiceTest` 5/5 đạt; chưa kiểm tra trên app sau deploy Render |
+| LORI-09 | Có (`MainActivity.resolveParentTabId` thiếu `quizExamAiInsightFragment`) | Ánh xạ `quizExamAiInsightFragment` về `examListFragment` hoặc `topicListFragment` theo `ARG_SOURCE` | Biên dịch + 138 unit test Android đạt; chưa kiểm tra thủ công trên app |
+| LORI-10 | Có (`progressStudy.setProgress(0)` cố định, TextView không có id) | `ProgressDao.observeCompletedCount()`, `HomeViewModel.studyPercent`, `HomeFragment` cập nhật thẻ tiến độ | `HomeViewModelTest` 14/14 đạt; chưa kiểm tra thủ công trên app |
+| LORI-11 | Có (`ExamResultDetailResponse.Item` thiếu `audioUrl`) | Backend trả `audioUrl`; Android thêm nút "Nghe lại" và `ExamAudioPlayer` trong `ExamReviewFragment`/`ExamReviewAdapter` | `ExamServiceTest` 25/25, `AiExamAnalysisServiceTest` 8/8 đạt; chưa kiểm tra trên app sau deploy Render |
+| LORI-12 | Có (màn kết quả IELTS chưa ghi chú ước tính từ 2 kỹ năng) | Thêm `tvExamScoreNote` với `exam_result_ielts_note`, hiện khi là IELTS | Biên dịch + 138 unit test Android đạt; chưa kiểm tra thủ công trên app |
+| LORI-13 | Có (`startGoogleSignIn` thiếu timeout) | `AuthViewModel` thêm timeout 60 giây (`googleTimeout`) mở khóa form và báo lỗi | `AuthViewModelTest` 4/4 đạt; chưa kiểm tra trên AVD không có Google Play |
+| LORI-14 | Có (`logout()` xóa `progressDao` ngay cả khi còn tiến độ chưa đồng bộ) | `AuthViewModel.requestLogout()` kiểm tra `getUnsyncedProgress()`, `SettingsFragment` hỏi xác nhận khi còn dữ liệu chưa đồng bộ | `AuthViewModelTest` 4/4 đạt; chưa kiểm tra thủ công trên app |
+| LORI-15 | Có (`_fill_blank` không lọc đáp án trong ngoặc) | `EXERCISE_TASK` cấm đặt đáp án trong ngoặc; `exercise_workflow._fill_blank` loại câu có ngoặc trùng đáp án | `pytest` đạt (`test_exercise_workflow.py`); chưa đo live trên cloud |
+| LORI-16 | Có (prompt chưa ràng buộc chặt lựa chọn, khóa và lời giải) | `EXERCISE_TASK` thêm luật đáp án phải nằm trong `options` và `explanation` nêu đúng từ tại `options[answerIndex]` | `pytest` đạt (`test_exercise_workflow.py`); chưa đo live trên cloud |
+| LORI-17 | Chưa tái hiện trên máy thật/`webcam0` (mã `ImageLearningFragment.takePhoto` đúng thiết kế) | Không sửa mã | Chưa kiểm tra trên `webcam0`/máy thật trong phiên này |
+| LORI-18 | Có (3 `MaterialSwitch` thiếu `contentDescription`) | Thêm `android:contentDescription` cho `switchNotification`, `switchSound`, `switchDarkMode` trong `fragment_settings.xml` | Biên dịch + 138 unit test Android đạt; chưa kiểm tra TalkBack trên thiết bị |
+
+### 54.2 Test code (ngày 08/12/2026)
+- Android `:app:testDebugUnitTest`: `138` đạt, `0` lỗi, `0` bỏ qua (mốc trước khi sửa: `128`). Trong đó `AuthViewModelTest`: `4` đạt; `ReminderManagerTest`: `3` đạt; `HomeViewModelTest`: `14` đạt.
+- Backend (Docker, `mvn -B test '-Dtest=!AuthControllerIntegrationTest,!LearningEngineIntegrationTest,!MainFlowIntegrationTest'`): `351` đạt, `0` lỗi, `0` bỏ qua (3 lớp Testcontainers bỏ qua do Docker trong container không có socket; chạy đủ trên GitHub Actions sau khi push `main`).
+- AI Service (Docker, `python -m pytest -q`): `509` đạt, `0` lỗi (mốc trước khi sửa: `502`).
+
+### 54.3 Kiểm tra trên cloud thật
+- Chưa thực hiện trong phiên này (cần đẩy lên `main` để CI/CD triển khai Backend lên Render và Vercel triển khai AI Service, sau đó chạy `smoke_test.py`, `image_test.py`, `probe_tmp.py` với đầy đủ biến môi trường và kiểm tra thủ công trên APK).
+
+### 54.4 Giới hạn đã biết sau mục này
+- `L54-01` Đổi mật khẩu (`ChangePasswordFragment`) vẫn gọi `logout()` nên xóa tiến trình chưa đồng bộ; chỉ nút Đăng xuất ở Cài đặt có cảnh báo (LORI-14).
+- `L54-02` Nhắc học dùng `PeriodicWorkRequest` 24 giờ: giờ bắn có thể lệch vài phút đến vài chục phút do hệ điều hành; chưa đo việc bắn lúc 20:00 qua đêm trên thiết bị thật (LORI-06).
+- `L54-03` Nghĩa xúc phạm: chỉ xử lý mục `apple` mà báo cáo nêu, chưa quét các nghĩa khác trong từ điển; AI Service giữ bản sao `dictionary.db` riêng nên không có nhãn này (LORI-03).
+- `L54-04` Nhận diện ảnh: YOLOv8n vẫn gắn nhầm nhãn (chai→toilet/vase, điện thoại→remote…); chỉ giảm bằng cách không tick sẵn vật dưới 50% (LORI-04).
+- `L54-05` Bài tập AI: luật prompt chỉ giảm câu lỗi, không bảo đảm; khóa đáp án sai so với câu hỏi vẫn có thể lọt qua (LORI-16). Bài điền từ có ngoặc trùng đáp án bị loại tự động (LORI-15).
+- `L54-06` Dịch bằng gemma dùng chung hạn mức 10.000 Neurons/ngày với các tính năng AI khác; nội dung dịch (đã che email/số điện thoại) có trong log Vercel như chat (LORI-02).
+- `L54-07` Nội dung phân tích AI giữ tiếng Anh đơn giản (quy ước hiện có), chỉ đổi cách xưng hô thành "you" (LORI-07).
+- `L54-08` Đăng nhập Google hết hạn sau 60 giây thì báo lỗi; nếu người dùng chọn tài khoản muộn hơn, kết quả vẫn được xử lý (LORI-13).
+- `L54-09` LORI-17 chỉ xác nhận trên camera ảo của AVD; chưa kiểm tra trên `webcam0`/máy thật trong phiên này.
+
