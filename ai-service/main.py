@@ -8,6 +8,7 @@ from orchestrator.conversation_workflow import conversation_workflow
 from orchestrator.exercise_workflow import exercise_workflow
 from orchestrator.grammar_workflow import grammar_workflow
 from orchestrator.image_workflow import image_workflow
+from orchestrator.translate_workflow import translate_workflow
 from orchestrator.vocabulary_workflow import vocabulary_workflow
 from providers.factory import create_provider
 from routers.analysis import router as analysis_router
@@ -34,6 +35,7 @@ app.state.orchestrator = AiOrchestrator(
         TaskType.RECOMMEND: recommend_workflow,
         TaskType.IDENTIFY_IMAGE: image_workflow,
         TaskType.CONVERSATION: conversation_workflow,
+        TaskType.TRANSLATE: translate_workflow,
     },
 )
 app.include_router(health_router)

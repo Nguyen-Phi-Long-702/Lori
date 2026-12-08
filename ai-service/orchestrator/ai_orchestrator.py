@@ -18,6 +18,7 @@ class TaskType(str, Enum):
     RECOMMEND = "recommend"
     IDENTIFY_IMAGE = "identify_image"
     CONVERSATION = "conversation"
+    TRANSLATE = "translate"
 
 
 class UnsupportedTaskError(Exception):

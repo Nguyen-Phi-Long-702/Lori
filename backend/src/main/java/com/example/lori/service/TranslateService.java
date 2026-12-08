@@ -8,7 +8,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
 /**
- * Dich cau/doan EN <-> VI qua AI Service (Cloudflare Workers AI m2m100). Khong log noi dung nguoi dung nhap.
+ * Dich cau/doan EN <-> VI qua AI Service (Cloudflare Workers AI gemma). Khong log noi dung nguoi dung nhap.
  * AI Service loi/khong toi duoc -> AiServiceClient nem 503 de app bao "thu lai sau".
  */
 @Service

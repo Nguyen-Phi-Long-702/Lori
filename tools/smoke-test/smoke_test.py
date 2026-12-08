@@ -223,7 +223,7 @@ def group_leaderboard(token):
 
 
 def group_translate(token):
-    print("== Dich (Cloudflare m2m100) ==")
+    print("== Dich (Cloudflare gemma) ==")
     status, body, seconds = call("POST", "/api/translate", token=token,
                                  payload={"text": "Good morning", "sourceLang": "en", "targetLang": "vi"})
     if status == 200 and body.get("translatedText"):

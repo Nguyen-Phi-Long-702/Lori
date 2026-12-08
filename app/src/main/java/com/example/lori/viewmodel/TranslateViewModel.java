@@ -120,7 +120,7 @@ public class TranslateViewModel extends AndroidViewModel {
                 return R.string.auth_error_forbidden;
             case 429:
                 return R.string.auth_error_too_many_requests;
-            //Backend không gọi được AI Service hoặc Cloudflare (m2m100)
+            //Backend không gọi được AI Service hoặc Cloudflare
             case 503:
                 return R.string.translate_error_unavailable;
             default:

@@ -9,6 +9,7 @@ from context.context_builder import (
     build_grammar_prompt,
     build_prompt,
     build_quiz_analysis_prompt,
+    build_translate_prompt,
     build_vocabulary_prompt,
 )
 
@@ -186,3 +187,11 @@ def test_result_text_cannot_close_the_learner_message_early():
 def test_exam_analysis_prompt_tells_the_model_not_to_judge_parts_left_blank():
     prompt = build_exam_analysis_prompt(EXAM_RESULT)
     assert "left blank: do not judge it" in prompt
+
+
+def test_translate_prompt_names_the_languages_keeps_time_words_and_wraps_the_text():
+    prompt = build_translate_prompt("Hôm nay trời mưa.", "vi", "en")
+
+    assert "from Vietnamese to English" in prompt
+    assert "time words" in prompt
+    assert prompt.endswith("<learner_message>\nHôm nay trời mưa.\n</learner_message>")
