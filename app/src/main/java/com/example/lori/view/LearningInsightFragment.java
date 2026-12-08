@@ -87,8 +87,13 @@ public class LearningInsightFragment extends Fragment {
     private void bindProfile(LearningProfileResponse profile, CircularProgressIndicator progressLevel, TextView tvLevel,
                              ChipGroup chipStrengths, View tvNoStrengths, LinearLayout llWeaknesses,
                              View tvNoWeaknesses, View btnReview) {
-        tvLevel.setText(profile.estimatedLevel);
-        progressLevel.setProgressCompat(LearningInsightViewModel.levelPermille(profile.estimatedLevel), true);
+        //Chưa đủ câu ngữ pháp thì không hiện "A1" như một kết quả
+        tvLevel.setText(profile.levelEstimated ? profile.estimatedLevel : getString(R.string.learning_insight_level_unknown));
+        ((TextView) requireView().findViewById(R.id.tvLearningLevelCaption)).setText(profile.levelEstimated
+                ? R.string.learning_insight_level_caption
+                : R.string.learning_insight_level_caption_unknown);
+        progressLevel.setProgressCompat(
+                profile.levelEstimated ? LearningInsightViewModel.levelPermille(profile.estimatedLevel) : 0, true);
 
         boolean hasStrengths = profile.strengths != null && !profile.strengths.isEmpty();
         boolean hasWeaknesses = profile.weaknesses != null && !profile.weaknesses.isEmpty();

@@ -48,7 +48,7 @@ class AiExerciseServiceTest {
         LearningContext context = new LearningContext(List.of(), List.of(), null, null);
         when(learningContextService.grammarLessonNames()).thenReturn(Map.of(11, "Present Perfect"));
         when(learningEngineService.getLearningProfile(userId))
-                .thenReturn(new LearningProfileResponse("B1", List.of(), List.of()));
+                .thenReturn(new LearningProfileResponse("B1", List.of(), List.of(), true));
         when(learningContextService.build(userId, AiTaskType.GENERATE_EXERCISE)).thenReturn(context);
         when(exerciseRepository.findTop10ByUserIdAndSourceWeaknessOrderByCreatedAtDesc(userId, "grammar:11"))
                 .thenReturn(List.of(saved(multipleChoice)));
@@ -78,7 +78,7 @@ class AiExerciseServiceTest {
     void vocabularyUsesVocabularyTopicNamesAndSourceWeakness() {
         when(learningContextService.vocabTopicNames()).thenReturn(Map.of(1, "Gia dinh"));
         when(learningEngineService.getLearningProfile(userId))
-                .thenReturn(new LearningProfileResponse("A1", List.of(), List.of()));
+                .thenReturn(new LearningProfileResponse("A1", List.of(), List.of(), true));
         when(aiServiceClient.generateExercise(any()))
                 .thenReturn(new AiExerciseResponse("exercise_set", List.of(fillBlank)));
 
@@ -105,7 +105,7 @@ class AiExerciseServiceTest {
     void aiServiceFailureSavesNothing() {
         when(learningContextService.grammarLessonNames()).thenReturn(Map.of(11, "Present Perfect"));
         when(learningEngineService.getLearningProfile(userId))
-                .thenReturn(new LearningProfileResponse("A1", List.of(), List.of()));
+                .thenReturn(new LearningProfileResponse("A1", List.of(), List.of(), true));
         when(aiServiceClient.generateExercise(any()))
                 .thenThrow(new ApiException(HttpStatus.SERVICE_UNAVAILABLE, "AI service unavailable"));
 

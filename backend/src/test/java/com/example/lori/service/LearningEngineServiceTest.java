@@ -66,6 +66,13 @@ class LearningEngineServiceTest {
         assertThat(LearningEngineService.levelOf(List.of(grammar(11, 5, 5), grammar(12, 8, 2)))).isEqualTo("B1");
     }
 
+    @Test
+    void levelEstimated_needsOneGrammarGroupWithEnoughAnswers() {
+        assertThat(LearningEngineService.levelEstimated(List.of())).isFalse();
+        assertThat(LearningEngineService.levelEstimated(List.of(grammar(1, 4, 5)))).isFalse();
+        assertThat(LearningEngineService.levelEstimated(List.of(grammar(1, 5, 5)))).isTrue();
+    }
+
     private static UserWeaknessRecord grammar(int lessonId, int correct, int incorrect) {
         UserWeaknessRecord weakness = new UserWeaknessRecord();
         weakness.setCategory("grammar");

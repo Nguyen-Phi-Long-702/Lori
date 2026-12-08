@@ -110,7 +110,8 @@ public class LearningEngineService {
         return new LearningProfileResponse(
                 level,
                 topicsWithStatus(records, STATUS_MASTERED, LOWEST_ACCURACY_FIRST.reversed()),
-                topicsWithStatus(records, STATUS_REVIEWING, LOWEST_ACCURACY_FIRST));
+                topicsWithStatus(records, STATUS_REVIEWING, LOWEST_ACCURACY_FIRST),
+                levelEstimated(records));
     }
 
     // ===== Quy tac quyet dinh =====
@@ -159,6 +160,23 @@ public class LearningEngineService {
             return "A2";
         }
         return DEFAULT_LEVEL;
+    }
+
+    /** Co du cau ngu phap de ung ra trinh do: it nhat mot nhom bai co tu LEVEL_MIN_ANSWERS cau da tra loi tro len. */
+    static boolean levelEstimated(List<UserWeaknessRecord> records) {
+        int[] total = new int[3];
+        for (UserWeaknessRecord weakness : records) {
+            if (CATEGORY_GRAMMAR.equals(weakness.getCategory())) {
+                total[grammarTierOf(Integer.parseInt(weakness.getTopicKey()))] +=
+                        weakness.getCorrectCount() + weakness.getIncorrectCount();
+            }
+        }
+        for (int answered : total) {
+            if (answered >= LEVEL_MIN_ANSWERS) {
+                return true;
+            }
+        }
+        return false;
     }
 
     // ===== Ham dung chung =====

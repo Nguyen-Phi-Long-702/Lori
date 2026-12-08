@@ -525,6 +525,8 @@
     <string name="ai_tutor_insight_title">Hồ sơ năng lực của bạn</string>
     <string name="ai_tutor_insight_desc">Trình độ ước tính · Xem điểm mạnh/yếu</string>
     <string name="learning_insight_level_caption">TRÌNH ĐỘ ƯỚC TÍNH</string>
+    <string name="learning_insight_level_unknown">–</string>
+    <string name="learning_insight_level_caption_unknown">CHƯA ĐỦ DỮ LIỆU</string>
     <string name="learning_insight_strengths_title">ĐIỂM MẠNH</string>
     <string name="learning_insight_weaknesses_title">ĐIỂM CẦN CẢI THIỆN</string>
     <string name="learning_insight_no_strengths">Chưa có chủ đề nào đạt mức thành thạo. Hãy làm thêm các bài kiểm tra nhé!</string>
