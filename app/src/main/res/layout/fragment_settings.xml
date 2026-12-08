@@ -305,7 +305,8 @@
                 <com.google.android.material.materialswitch.MaterialSwitch
                     android:id="@+id/switchNotification"
                     android:layout_width="wrap_content"
-                    android:layout_height="wrap_content" />
+                    android:layout_height="wrap_content"
+                    android:contentDescription="@string/settings_notification_title" />
             </LinearLayout>
 
             <LinearLayout
@@ -349,7 +350,8 @@
                 <com.google.android.material.materialswitch.MaterialSwitch
                     android:id="@+id/switchSound"
                     android:layout_width="wrap_content"
-                    android:layout_height="wrap_content" />
+                    android:layout_height="wrap_content"
+                    android:contentDescription="@string/settings_sound_title" />
             </LinearLayout>
 
             <LinearLayout
@@ -393,7 +395,8 @@
                 <com.google.android.material.materialswitch.MaterialSwitch
                     android:id="@+id/switchDarkMode"
                     android:layout_width="wrap_content"
-                    android:layout_height="wrap_content" />
+                    android:layout_height="wrap_content"
+                    android:contentDescription="@string/settings_dark_mode_title" />
             </LinearLayout>
 
             <LinearLayout

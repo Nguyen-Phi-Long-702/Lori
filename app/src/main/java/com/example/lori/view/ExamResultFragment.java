@@ -40,6 +40,7 @@ public class ExamResultFragment extends Fragment {
     private CircularProgressIndicator progressScore;
     private TextView tvScoreValue;
     private TextView tvScoreCaption;
+    private TextView tvScoreNote;
     private TextView tvStatCorrect;
     private TextView tvStatWrong;
     private TextView tvStatTime;
@@ -71,6 +72,7 @@ public class ExamResultFragment extends Fragment {
         progressScore = view.findViewById(R.id.progressExamScore);
         tvScoreValue = view.findViewById(R.id.tvExamScoreValue);
         tvScoreCaption = view.findViewById(R.id.tvExamScoreCaption);
+        tvScoreNote = view.findViewById(R.id.tvExamScoreNote);
         tvStatCorrect = view.findViewById(R.id.tvExamStatCorrect);
         tvStatWrong = view.findViewById(R.id.tvExamStatWrong);
         tvStatTime = view.findViewById(R.id.tvExamStatTime);
@@ -144,6 +146,7 @@ public class ExamResultFragment extends Fragment {
         tvHeadline.setText(getString(R.string.exam_result_headline_format, result.title));
         tvScoreValue.setText(formatScore(result.totalScore, ielts));
         tvScoreCaption.setText(ielts ? R.string.exam_result_ring_caption_ielts : R.string.exam_result_ring_caption_toeic);
+        tvScoreNote.setVisibility(ielts ? View.VISIBLE : View.GONE);
         progressScore.setProgressCompat(ExamResultViewModel.totalPermille(result), true);
 
         tvStatCorrect.setText(getString(R.string.exam_result_stat_correct_format, result.correctCount));

@@ -385,6 +385,7 @@
     <string name="exam_result_headline_format">%1$s · Đã hoàn thành</string>
     <string name="exam_result_ring_caption_toeic">/ 990</string>
     <string name="exam_result_ring_caption_ielts">BAND</string>
+    <string name="exam_result_ielts_note">Điểm ước tính từ Listening và Reading. Điểm IELTS chính thức còn tính cả Writing và Speaking.</string>
     <string name="exam_result_stat_correct_format">%1$d</string>
     <string name="exam_result_stat_correct_label">CÂU ĐÚNG</string>
     <string name="exam_result_stat_wrong_format">%1$d</string>

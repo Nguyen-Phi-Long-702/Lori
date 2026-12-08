@@ -156,6 +156,18 @@
                     </LinearLayout>
                 </FrameLayout>
 
+                <!-- Chỉ IELTS: điểm chỉ tính từ Listening và Reading -->
+                <TextView
+                    android:id="@+id/tvExamScoreNote"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:gravity="center"
+                    android:text="@string/exam_result_ielts_note"
+                    android:textColor="?attr/colorOnSurfaceVariant"
+                    android:textSize="12sp"
+                    android:visibility="gone" />
+
                 <!-- 3 ô thống kê: đúng / sai-bỏ trống / thời gian -->
                 <LinearLayout
                     android:layout_width="match_parent"

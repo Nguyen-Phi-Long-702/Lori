@@ -4,6 +4,7 @@ import android.os.Bundle;
 import android.view.View;
 import android.widget.TextView;
 
+import androidx.annotation.Nullable;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
@@ -17,7 +18,9 @@ import com.example.lori.utils.ContentWidth;
 import com.example.lori.utils.ThemeHelper;
 import com.example.lori.data.reminder.ReminderManager;
 import com.example.lori.data.sync.SyncManager;
+import com.example.lori.view.QuizExamAiInsightFragment;
 import com.example.lori.viewmodel.NetworkViewModel;
+import com.example.lori.viewmodel.QuizExamAiInsightViewModel;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 
 public class MainActivity extends AppCompatActivity {
@@ -73,7 +76,7 @@ public class MainActivity extends AppCompatActivity {
             bottomNav.setVisibility(hideBottomNav ? View.GONE : View.VISIBLE);
 
             //Tô sáng đúng tab cha cho các màn hình con không khớp trực tiếp với menu item nào
-            int parentTabId = resolveParentTabId(destId);
+            int parentTabId = resolveParentTabId(destId, arguments);
             if (parentTabId != -1) {
                 bottomNav.getMenu().findItem(parentTabId).setChecked(true);
             }
@@ -82,7 +85,7 @@ public class MainActivity extends AppCompatActivity {
 
     //Ánh xạ một màn hình con về đúng tab cha của nó trên thanh điều hướng dưới
     //Trả về -1 nếu màn hình đã khớp trực tiếp với 1 tab
-    private int resolveParentTabId(int destinationId) {
+    private int resolveParentTabId(int destinationId, @Nullable Bundle arguments) {
         if (destinationId == R.id.flashcardFragment
                 || destinationId == R.id.wordDetailFragment
                 || destinationId == R.id.grammarListFragment
@@ -112,6 +115,12 @@ public class MainActivity extends AppCompatActivity {
                 || destinationId == R.id.myWordsFragment
                 || destinationId == R.id.aiExerciseFragment) {
             return R.id.homeFragment;
+        }
+        //Màn phân tích AI dùng chung cho quiz (tab Học tập) và bài thi (tab Đề thi): tab cha theo argument source
+        if (destinationId == R.id.quizExamAiInsightFragment) {
+            boolean fromExam = arguments != null && QuizExamAiInsightViewModel.SOURCE_EXAM
+                    .equals(arguments.getString(QuizExamAiInsightFragment.ARG_SOURCE));
+            return fromExam ? R.id.examListFragment : R.id.topicListFragment;
         }
         return -1;
     }
