@@ -17,5 +17,6 @@ public class ExamResultDetailResponse {
         public boolean correct;
         public String explanation;
         public String imageUrl;
+        public String audioUrl;
     }
 }

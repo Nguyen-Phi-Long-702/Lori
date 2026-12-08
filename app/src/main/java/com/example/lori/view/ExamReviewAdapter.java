@@ -20,6 +20,7 @@ import com.bumptech.glide.Glide;
 import com.example.lori.R;
 import com.example.lori.data.remote.dto.ExamResultDetailResponse;
 import com.example.lori.viewmodel.ExamTakingViewModel;
+import com.google.android.material.button.MaterialButton;
 import com.google.android.material.card.MaterialCardView;
 
 import java.util.ArrayList;
@@ -30,6 +31,17 @@ import java.util.Locale;
 //Adapter màn Xem lại bài làm: mỗi dòng là một câu (trạng thái, nội dung, các lựa chọn tô màu đúng/sai, giải thích)
 //Chỉ đổi dữ liệu Backend trả về thành giao diện, không giữ trạng thái nào
 public class ExamReviewAdapter extends RecyclerView.Adapter<ExamReviewAdapter.ReviewViewHolder> {
+
+    //Bấm "Nghe lại" ở một câu: Fragment (giữ trình phát) xử lý
+    public interface Listener {
+        void onAudioClick(@NonNull String audioUrl);
+    }
+
+    private final Listener listener;
+
+    public ExamReviewAdapter(Listener listener) {
+        this.listener = listener;
+    }
 
     //Ba lựa chọn cố định của dạng Đúng/Sai/Không có thông tin; cũng là giá trị đáp án Backend lưu
     private static final List<String> TRUE_FALSE_NOT_GIVEN_OPTIONS = Arrays.asList("TRUE", "FALSE", "NOT GIVEN");
@@ -74,6 +86,9 @@ public class ExamReviewAdapter extends RecyclerView.Adapter<ExamReviewAdapter.Re
         } else {
             Glide.with(holder.itemView).clear(holder.ivImage);
         }
+        boolean hasAudio = !isBlank(item.audioUrl);
+        holder.btnAudio.setVisibility(hasAudio ? View.VISIBLE : View.GONE);
+        holder.btnAudio.setOnClickListener(hasAudio ? v -> listener.onAudioClick(item.audioUrl) : null);
         bindStatus(holder.tvStatus, context, item.correct, skipped);
         bindAnswers(holder.layoutOptions, context, item, skipped);
 
@@ -212,6 +227,7 @@ public class ExamReviewAdapter extends RecyclerView.Adapter<ExamReviewAdapter.Re
         final TextView tvStatus;
         final TextView tvQuestion;
         final ImageView ivImage;
+        final MaterialButton btnAudio;
         final LinearLayout layoutOptions;
         final MaterialCardView cardExplanation;
         final TextView tvExplanation;
@@ -221,6 +237,7 @@ public class ExamReviewAdapter extends RecyclerView.Adapter<ExamReviewAdapter.Re
             tvStatus = itemView.findViewById(R.id.tvReviewStatus);
             tvQuestion = itemView.findViewById(R.id.tvReviewQuestion);
             ivImage = itemView.findViewById(R.id.ivReviewImage);
+            btnAudio = itemView.findViewById(R.id.btnReviewAudio);
             layoutOptions = itemView.findViewById(R.id.layoutReviewOptions);
             cardExplanation = itemView.findViewById(R.id.cardReviewExplanation);
             tvExplanation = itemView.findViewById(R.id.tvReviewExplanation);

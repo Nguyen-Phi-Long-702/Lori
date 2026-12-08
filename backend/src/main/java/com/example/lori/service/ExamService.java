@@ -247,7 +247,8 @@ public class ExamService {
                         displayAnswer(question.getCorrectAnswer()),
                         isCorrect(question, yourAnswer),
                         question.getExplanation(),
-                        section.getImageUrl()));
+                        section.getImageUrl(),
+                        section.getAudioUrl()));
             }
         }
         return new ExamResultDetailResponse(toResultResponse(result, paper), items);

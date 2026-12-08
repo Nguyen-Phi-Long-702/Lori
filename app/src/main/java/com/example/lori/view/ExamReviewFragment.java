@@ -5,6 +5,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -15,12 +16,15 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.lori.R;
+import com.example.lori.utils.ExamAudioPlayer;
 import com.example.lori.viewmodel.ExamResultViewModel;
 import com.google.android.material.progressindicator.LinearProgressIndicator;
 
 //Màn Xem lại bài làm: danh sách từng câu với đáp án bạn chọn, đáp án đúng và giải thích
 //Dùng chung ExamResultViewModel (gắn với MainActivity) với màn Kết quả nên thường không phải gọi mạng lại
 public class ExamReviewFragment extends Fragment {
+
+    private ExamAudioPlayer audioPlayer;
 
     @Nullable
     @Override
@@ -40,7 +44,28 @@ public class ExamReviewFragment extends Fragment {
         TextView tvError = view.findViewById(R.id.tvExamReviewError);
         LinearProgressIndicator progress = view.findViewById(R.id.progressExamReview);
 
-        ExamReviewAdapter adapter = new ExamReviewAdapter();
+        //Cùng cách ExamTakingActivity dùng ExamAudioPlayer: bấm lại đúng câu đang phát thì tạm dừng/phát tiếp
+        audioPlayer = new ExamAudioPlayer(requireContext(), new ExamAudioPlayer.Listener() {
+            @Override
+            public void onPlayingChanged(boolean playing) {
+            }
+
+            @Override
+            public void onProgress(long positionMs, long durationMs) {
+            }
+
+            @Override
+            public void onError() {
+                Toast.makeText(requireContext(), R.string.exam_audio_error, Toast.LENGTH_SHORT).show();
+            }
+        });
+        ExamReviewAdapter adapter = new ExamReviewAdapter(audioUrl -> {
+            if (audioUrl.equals(audioPlayer.getCurrentUrl())) {
+                audioPlayer.togglePlayPause();
+            } else {
+                audioPlayer.load(audioUrl, 0L, true);
+            }
+        });
         rvReview.setLayoutManager(new LinearLayoutManager(requireContext()));
         rvReview.setAdapter(adapter);
 
@@ -62,5 +87,23 @@ public class ExamReviewFragment extends Fragment {
 
         //Từ màn Kết quả sang: cùng id nên ViewModel không gọi mạng lại. Chỉ tải thật khi app bị thu hồi rồi mở lại đúng màn này
         viewModel.load(requireArguments().getString(ExamResultFragment.ARG_RESULT_ID));
+    }
+
+    //Rời màn thì dừng tiếng, tránh còn phát khi đã sang màn khác
+    @Override
+    public void onStop() {
+        if (audioPlayer != null) {
+            audioPlayer.pause();
+        }
+        super.onStop();
+    }
+
+    @Override
+    public void onDestroyView() {
+        if (audioPlayer != null) {
+            audioPlayer.release();
+            audioPlayer = null;
+        }
+        super.onDestroyView();
     }
 }

@@ -191,6 +191,6 @@ class AiExamAnalysisServiceTest {
         return new Q(
                 new ExamDetailResponse.Question(id, 1, "MULTIPLE_CHOICE", text, OPTIONS),
                 new ExamResultDetailResponse.Item(
-                        id, "MULTIPLE_CHOICE", text, OPTIONS, yourAnswer, correctAnswer, correct, null, null));
+                        id, "MULTIPLE_CHOICE", text, OPTIONS, yourAnswer, correctAnswer, correct, null, null, null));
     }
 }

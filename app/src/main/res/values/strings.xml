@@ -405,6 +405,7 @@
     <!-- Màn Xem lại bài làm -->
     <string name="exam_review_title">Xem lại bài làm</string>
     <string name="exam_review_image_description">Ảnh của câu hỏi</string>
+    <string name="exam_review_audio_button">Nghe lại</string>
     <string name="exam_review_question_format">Câu %1$d. %2$s</string>
     <string name="exam_review_question_no_text_format">Câu %1$d</string>
     <string name="exam_review_status_correct">Đúng</string>

@@ -44,6 +44,16 @@
         android:scaleType="fitCenter"
         android:visibility="gone" />
 
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnReviewAudio"
+        style="@style/Widget.Material3.Button.OutlinedButton.Icon"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:text="@string/exam_review_audio_button"
+        app:icon="@drawable/ic_action_play"
+        android:visibility="gone" />
+
     <LinearLayout
         android:id="@+id/layoutReviewOptions"
         android:layout_width="match_parent"
