@@ -195,3 +195,9 @@ def test_translate_prompt_names_the_languages_keeps_time_words_and_wraps_the_tex
     assert "from Vietnamese to English" in prompt
     assert "time words" in prompt
     assert prompt.endswith("<learner_message>\nHôm nay trời mưa.\n</learner_message>")
+
+
+def test_analysis_prompts_address_the_learner_as_you():
+    for task in (QUIZ_ANALYSIS_TASK, EXAM_ANALYSIS_TASK):
+        assert 'written to the learner as "you"' in task
+        assert 'Never write "the learner"' in task

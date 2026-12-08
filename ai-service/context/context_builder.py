@@ -137,7 +137,8 @@ _ANALYSIS_RULES = (
     '"recommendations": [{"title": "...", "reason": "...", "lessonId": a number or null}]}\n'
     "Rules:\n"
     "- Lori has already scored it. Never change, recompute or question the numbers.\n"
-    "- summary: two or three simple English sentences on how the learner did and what it suggests.\n"
+    '- summary: two or three simple English sentences, written to the learner as "you", '
+    'on how you did and what it suggests. Never write "the learner" in any field.\n'
     "- patterns: one to three short sentences naming the repeated mistakes or weak areas that the data shows. "
     "Use only the data given and never invent mistakes or questions. "
     "An empty list is fine when there is nothing to point out.\n"
