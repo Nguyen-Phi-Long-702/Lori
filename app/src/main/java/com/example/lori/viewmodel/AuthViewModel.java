@@ -1,6 +1,8 @@
 package com.example.lori.viewmodel;
 
 import android.app.Application;
+import android.os.Handler;
+import android.os.Looper;
 import android.util.Patterns;
 
 import androidx.annotation.NonNull;
@@ -54,6 +56,11 @@ public class AuthViewModel extends AndroidViewModel {
     //Request đang chạy; hủy khi ViewModel bị xóa để không cập nhật vào màn hình đã đóng
     private Call<AuthResponse> pendingCall;
 
+    //Credential Manager có thể không phản hồi (máy ảo không có Google Play...): quá hạn thì coi như đăng nhập Google thất bại để form không bị khóa mãi
+    private static final long GOOGLE_SIGN_IN_TIMEOUT_MS = 60_000L;
+    private final Handler mainHandler = new Handler(Looper.getMainLooper());
+    private final Runnable googleTimeout = () -> failGoogleSignIn(R.string.auth_error_google_failed);
+
     public AuthViewModel(@NonNull Application application) {
         super(application);
         sessionManager = SessionManager.getInstance(application);
@@ -104,22 +111,26 @@ public class AuthViewModel extends AndroidViewModel {
         }
         clearErrors();
         loading.setValue(true);
+        mainHandler.postDelayed(googleTimeout, GOOGLE_SIGN_IN_TIMEOUT_MS);
         return true;
     }
 
     //Người dùng đóng bảng chọn tài khoản: không coi là lỗi
     public void cancelGoogleSignIn() {
+        mainHandler.removeCallbacks(googleTimeout);
         loading.setValue(false);
     }
 
     //Lấy ID Token thất bại (chưa có tài khoản Google, lỗi cấu hình…)
     public void failGoogleSignIn(@StringRes int messageRes) {
+        mainHandler.removeCallbacks(googleTimeout);
         loading.setValue(false);
         formError.setValue(messageRes);
     }
 
     //Bước 2: gửi ID Token cho Backend đổi lấy JWT của Lori
     public void loginWithGoogle(String idToken) {
+        mainHandler.removeCallbacks(googleTimeout);
         send(authApi.google(new GoogleLoginRequest(idToken)), R.string.auth_error_google_failed);
     }
 
@@ -288,6 +299,7 @@ public class AuthViewModel extends AndroidViewModel {
 
     @Override
     protected void onCleared() {
+        mainHandler.removeCallbacks(googleTimeout);
         if (pendingCall != null) {
             pendingCall.cancel();
         }

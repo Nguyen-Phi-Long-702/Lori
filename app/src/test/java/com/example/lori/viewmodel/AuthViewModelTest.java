@@ -1,0 +1,119 @@
+package com.example.lori.viewmodel;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+import android.app.Application;
+import android.os.Handler;
+
+import androidx.arch.core.executor.testing.InstantTaskExecutorRule;
+
+import com.example.lori.R;
+import com.example.lori.data.local.AppDatabase;
+import com.example.lori.data.local.SessionManager;
+import com.example.lori.data.local.dao.ProgressDao;
+import com.example.lori.data.remote.RetrofitClient;
+import com.example.lori.data.remote.api.AuthApi;
+import com.example.lori.data.sync.SyncManager;
+import com.example.lori.utils.NetworkStateManager;
+import com.example.lori.utils.PremiumManager;
+
+import org.junit.After;
+import org.junit.Before;
+import org.junit.Rule;
+import org.junit.Test;
+import org.mockito.ArgumentCaptor;
+import org.mockito.MockedConstruction;
+import org.mockito.MockedStatic;
+import org.mockito.Mockito;
+
+import java.util.concurrent.Executor;
+
+public class AuthViewModelTest {
+
+    //Cho LiveData chạy đồng bộ trên luồng test, không cần Looper của Android
+    @Rule
+    public InstantTaskExecutorRule instantTaskExecutorRule = new InstantTaskExecutorRule();
+
+    private Application application;
+    private SessionManager sessionManager;
+    private ProgressDao progressDao;
+    private MockedStatic<SessionManager> sessionManagerStatic;
+    private MockedStatic<RetrofitClient> retrofitClientStatic;
+    private MockedStatic<NetworkStateManager> networkStateStatic;
+    private MockedStatic<AppDatabase> appDatabaseStatic;
+    private MockedStatic<SyncManager> syncManagerStatic;
+    private MockedStatic<PremiumManager> premiumManagerStatic;
+    private MockedConstruction<Handler> handlerConstruction;
+    private AuthViewModel viewModel;
+
+    @Before
+    public void setUp() {
+        application = mock(Application.class);
+        sessionManager = mock(SessionManager.class);
+        sessionManagerStatic = Mockito.mockStatic(SessionManager.class);
+        sessionManagerStatic.when(() -> SessionManager.getInstance(application)).thenReturn(sessionManager);
+        //AuthViewModel lấy AuthApi qua RetrofitClient.getInstance(...).create(AuthApi.class)
+        RetrofitClient retrofitClient = mock(RetrofitClient.class);
+        when(retrofitClient.create(AuthApi.class)).thenReturn(mock(AuthApi.class));
+        retrofitClientStatic = Mockito.mockStatic(RetrofitClient.class);
+        retrofitClientStatic.when(() -> RetrofitClient.getInstance(application, sessionManager))
+                .thenReturn(retrofitClient);
+        networkStateStatic = Mockito.mockStatic(NetworkStateManager.class);
+        networkStateStatic.when(() -> NetworkStateManager.getInstance(application))
+                .thenReturn(mock(NetworkStateManager.class));
+
+        AppDatabase db = mock(AppDatabase.class);
+        progressDao = mock(ProgressDao.class);
+        when(db.progressDao()).thenReturn(progressDao);
+        //Tác vụ nền của Room chạy ngay trên luồng test
+        Executor directExecutor = Runnable::run;
+        when(db.getQueryExecutor()).thenReturn(directExecutor);
+        appDatabaseStatic = Mockito.mockStatic(AppDatabase.class);
+        appDatabaseStatic.when(() -> AppDatabase.getInstance(application)).thenReturn(db);
+        syncManagerStatic = Mockito.mockStatic(SyncManager.class);
+        premiumManagerStatic = Mockito.mockStatic(PremiumManager.class);
+        handlerConstruction = Mockito.mockConstruction(Handler.class);
+
+        viewModel = new AuthViewModel(application);
+    }
+
+    @After
+    public void tearDown() {
+        handlerConstruction.close();
+        premiumManagerStatic.close();
+        syncManagerStatic.close();
+        appDatabaseStatic.close();
+        networkStateStatic.close();
+        retrofitClientStatic.close();
+        sessionManagerStatic.close();
+    }
+
+    @Test
+    public void googleSignIn_noResponse_timesOutAndUnlocksTheForm() {
+        viewModel.startGoogleSignIn();
+        assertTrue(viewModel.getLoading().getValue());
+        Handler handler = handlerConstruction.constructed().get(0);
+        ArgumentCaptor<Runnable> timeout = ArgumentCaptor.forClass(Runnable.class);
+        verify(handler).postDelayed(timeout.capture(), eq(60_000L));
+
+        timeout.getValue().run();
+
+        assertFalse(viewModel.getLoading().getValue());
+        assertEquals(Integer.valueOf(R.string.auth_error_google_failed), viewModel.getFormError().getValue());
+    }
+
+    @Test
+    public void googleSignIn_cancelled_removesTheTimeout() {
+        viewModel.startGoogleSignIn();
+        viewModel.cancelGoogleSignIn();
+
+        verify(handlerConstruction.constructed().get(0)).removeCallbacks(Mockito.any(Runnable.class));
+        assertFalse(viewModel.getLoading().getValue());
+    }
+}
