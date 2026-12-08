@@ -5,6 +5,7 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -17,6 +18,7 @@ import com.example.lori.R;
 import com.example.lori.data.local.AppDatabase;
 import com.example.lori.data.local.SessionManager;
 import com.example.lori.data.local.dao.ProgressDao;
+import com.example.lori.data.local.entity.UserProgressLocal;
 import com.example.lori.data.remote.RetrofitClient;
 import com.example.lori.data.remote.api.AuthApi;
 import com.example.lori.data.sync.SyncManager;
@@ -32,6 +34,7 @@ import org.mockito.MockedConstruction;
 import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 
+import java.util.Collections;
 import java.util.concurrent.Executor;
 
 public class AuthViewModelTest {
@@ -115,5 +118,26 @@ public class AuthViewModelTest {
 
         verify(handlerConstruction.constructed().get(0)).removeCallbacks(Mockito.any(Runnable.class));
         assertFalse(viewModel.getLoading().getValue());
+    }
+
+    @Test
+    public void requestLogout_withUnsyncedProgress_asksFirstAndKeepsTheSession() {
+        when(progressDao.getUnsyncedProgress()).thenReturn(Collections.singletonList(new UserProgressLocal()));
+
+        viewModel.requestLogout();
+
+        assertTrue(viewModel.getLogoutWarning().getValue());
+        assertEquals(null, viewModel.getLoggedOut().getValue());
+        verify(progressDao, never()).deleteAll();
+    }
+
+    @Test
+    public void requestLogout_nothingUnsynced_logsOutAtOnce() {
+        when(progressDao.getUnsyncedProgress()).thenReturn(Collections.emptyList());
+
+        viewModel.requestLogout();
+
+        assertTrue(viewModel.getLoggedOut().getValue());
+        verify(progressDao).deleteAll();
     }
 }

@@ -51,13 +51,27 @@ public class SettingsFragment extends Fragment {
         view.findViewById(R.id.rowChangePassword).setOnClickListener(v ->
                 Navigation.findNavController(v).navigate(R.id.action_settingsFragment_to_changePasswordFragment));
 
-        //Đăng xuất: xóa phiên (và báo Backend thu hồi token) rồi về màn Đăng nhập, xóa hết các màn trước
+        //Đăng xuất: còn tiến trình chưa đồng bộ thì hỏi lại; đăng xuất xong về màn Đăng nhập, xóa hết các màn trước
         AuthViewModel authViewModel = new ViewModelProvider(this).get(AuthViewModel.class);
-        view.findViewById(R.id.rowLogout).setOnClickListener(v -> {
-            authViewModel.logout();
-            Intent intent = new Intent(requireContext(), AuthActivity.class);
-            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-            startActivity(intent);
+        view.findViewById(R.id.rowLogout).setOnClickListener(v -> authViewModel.requestLogout());
+        authViewModel.getLogoutWarning().observe(getViewLifecycleOwner(), warning -> {
+            if (Boolean.TRUE.equals(warning)) {
+                authViewModel.consumeLogoutWarning();
+                new AlertDialog.Builder(requireContext())
+                        .setTitle(R.string.settings_logout_unsynced_title)
+                        .setMessage(R.string.settings_logout_unsynced_message)
+                        .setPositiveButton(R.string.settings_logout_unsynced_confirm,
+                                (dialog, which) -> authViewModel.confirmLogout())
+                        .setNegativeButton(R.string.settings_logout_unsynced_cancel, null)
+                        .show();
+            }
+        });
+        authViewModel.getLoggedOut().observe(getViewLifecycleOwner(), done -> {
+            if (Boolean.TRUE.equals(done)) {
+                Intent intent = new Intent(requireContext(), AuthActivity.class);
+                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                startActivity(intent);
+            }
         });
 
         //Chỉ gắn sự kiện đổi công tắc ở đây, trạng thái hiển thị ban đầu và đồng bộ lại xử lý trong onResume()

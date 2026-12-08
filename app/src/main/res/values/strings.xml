@@ -200,6 +200,10 @@
     <string name="auth_error_google_not_configured">Chưa cấu hình GOOGLE_WEB_CLIENT_ID trong local.properties</string>
     <string name="settings_logout_title">Đăng xuất</string>
     <string name="settings_logout_desc">Thoát khỏi tài khoản trên thiết bị này</string>
+    <string name="settings_logout_unsynced_title">Còn tiến độ chưa đồng bộ</string>
+    <string name="settings_logout_unsynced_message">Bạn còn bài học đã hoàn thành nhưng chưa đồng bộ lên máy chủ. Đăng xuất bây giờ sẽ làm mất phần này. Hãy bật mạng, chờ vài giây rồi bấm Đăng xuất lại.</string>
+    <string name="settings_logout_unsynced_confirm">Vẫn đăng xuất</string>
+    <string name="settings_logout_unsynced_cancel">Ở lại</string>
 
     <!-- Chỉnh sửa hồ sơ -->
     <string name="edit_profile_email_label">Email (không đổi được)</string>

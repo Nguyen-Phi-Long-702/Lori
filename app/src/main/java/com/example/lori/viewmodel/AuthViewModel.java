@@ -47,6 +47,10 @@ public class AuthViewModel extends AndroidViewModel {
 
     private final MutableLiveData<Boolean> loading = new MutableLiveData<>(false);
     private final MutableLiveData<Boolean> authenticated = new MutableLiveData<>(false);
+    //true = còn tiến trình học chưa đồng bộ: giao diện hỏi lại trước khi đăng xuất rồi gọi consumeLogoutWarning()
+    private final MutableLiveData<Boolean> logoutWarning = new MutableLiveData<>();
+    //true = đã đăng xuất xong: giao diện chuyển về màn Đăng nhập
+    private final MutableLiveData<Boolean> loggedOut = new MutableLiveData<>();
     private final MutableLiveData<Integer> formError = new MutableLiveData<>();
     private final MutableLiveData<Integer> nameError = new MutableLiveData<>();
     private final MutableLiveData<Integer> emailError = new MutableLiveData<>();
@@ -132,6 +136,31 @@ public class AuthViewModel extends AndroidViewModel {
     public void loginWithGoogle(String idToken) {
         mainHandler.removeCallbacks(googleTimeout);
         send(authApi.google(new GoogleLoginRequest(idToken)), R.string.auth_error_google_failed);
+    }
+
+    //Bấm Đăng xuất ở Cài đặt: còn tiến trình chưa đồng bộ thì báo giao diện hỏi lại, không thì đăng xuất luôn
+    public void requestLogout() {
+        AppDatabase db = AppDatabase.getInstance(getApplication());
+        db.getQueryExecutor().execute(() -> {
+            if (db.progressDao().getUnsyncedProgress().isEmpty()) {
+                logout();
+                loggedOut.postValue(true);
+            } else {
+                //Có mạng thì đẩy ngay để lần bấm Đăng xuất sau không còn bị hỏi
+                SyncManager.syncNow(getApplication());
+                logoutWarning.postValue(true);
+            }
+        });
+    }
+
+    //Người dùng chọn "Vẫn đăng xuất" ở hộp thoại cảnh báo
+    public void confirmLogout() {
+        logout();
+        loggedOut.setValue(true);
+    }
+
+    public void consumeLogoutWarning() {
+        logoutWarning.setValue(null);
     }
 
     //Đăng xuất: xóa phiên trên máy NGAY (luôn thành công kể cả khi mất mạng), rồi báo Backend thu hồi refresh token
@@ -308,6 +337,8 @@ public class AuthViewModel extends AndroidViewModel {
     public LiveData<Boolean> getLoading() { return loading; }
     //true khi đã có token và đã lưu xong → giao diện chuyển sang MainActivity
     public LiveData<Boolean> getAuthenticated() { return authenticated; }
+    public LiveData<Boolean> getLogoutWarning() { return logoutWarning; }
+    public LiveData<Boolean> getLoggedOut() { return loggedOut; }
     //Lỗi chung (mạng, máy chủ, sai mật khẩu…); null = không có lỗi
     public LiveData<Integer> getFormError() { return formError; }
     public LiveData<Integer> getNameError() { return nameError; }
