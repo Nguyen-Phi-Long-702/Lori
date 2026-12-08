@@ -37,6 +37,11 @@ final class DictionaryPatch {
     //Mục gõ sai chính tả, đã có mục đúng đứng cạnh (L20-03)
     private static final String MISSPELLED_WORD = "apple-cheecked";
 
+    //{nhãn, nghĩa đang thiếu nhãn}: nghĩa xúc phạm đang hiện như nghĩa thường (LORI-03). Nhãn theo khuôn các nghĩa đã gắn nhãn trong dữ liệu
+    private static final String[][] OFFENSIVE_LABELS = {
+            {"(xúc phạm, xúc phạm dân tộc, từ lóng) ", "Người Mỹ bản địa hành động và/hoặc suy nghĩ như người da trắng."}
+    };
+
     private DictionaryPatch() {
     }
 
@@ -48,6 +53,9 @@ final class DictionaryPatch {
             }
             for (String[] row : DictionaryPatchData.MORE_DEFINITIONS) {
                 addDefinition(db, row[0], row[1], row[2]);
+            }
+            for (String[] row : OFFENSIVE_LABELS) {
+                addLabel(db, row[0], row[1]);
             }
             removeWord(db, MISSPELLED_WORD);
             db.setTransactionSuccessful();
@@ -79,6 +87,12 @@ final class DictionaryPatch {
         link.put("word_id", wordId);
         link.put("definition_id", definitionId);
         db.insert("word_definitions", SQLiteDatabase.CONFLICT_NONE, link);
+    }
+
+    //Gắn nhãn vào đầu nghĩa; chạy lại không gắn hai lần vì nghĩa đã đổi nên không còn khớp điều kiện
+    private static void addLabel(SupportSQLiteDatabase db, String label, String definition) {
+        db.execSQL("UPDATE definitions SET definition = ? || definition WHERE definition = ?",
+                new Object[]{label, definition});
     }
 
     //Chỉ xóa mục từ và liên kết nghĩa của nó; dòng trong definitions giữ lại vì mục đúng còn dùng chung
