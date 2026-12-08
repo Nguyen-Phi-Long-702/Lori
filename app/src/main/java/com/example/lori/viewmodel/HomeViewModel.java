@@ -8,6 +8,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.LiveData;
+import androidx.lifecycle.MediatorLiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.Observer;
 import androidx.lifecycle.Transformations;
@@ -35,6 +36,8 @@ public class HomeViewModel extends AndroidViewModel {
     private final LiveData<Integer> topicCount;
     private final LiveData<Integer> wordCount;
     private final LiveData<Integer> lessonCount;
+    //% tiến độ học: mục đã hoàn thành / (mỗi chủ đề 1 quiz từ vựng + mỗi bài 1 bài học và 1 quiz ngữ pháp)
+    private final MediatorLiveData<Integer> studyPercent = new MediatorLiveData<>();
 
     //null = chưa tải được lần nào (giao diện giữ dấu "–")
     private final MutableLiveData<UserStatsResponse> stats = new MutableLiveData<>();
@@ -62,6 +65,23 @@ public class HomeViewModel extends AndroidViewModel {
         wordCount = Transformations.map(topics, this::sumWordCount);
         //Chuyển danh sách bài học thành tổng số bài học
         lessonCount = Transformations.map(lessons, List::size);
+
+        LiveData<Integer> completedCount = db.progressDao().observeCompletedCount();
+        Runnable updatePercent = () -> {
+            Integer done = completedCount.getValue();
+            Integer topicTotal = topicCount.getValue();
+            Integer lessonTotal = lessonCount.getValue();
+            if (done == null || topicTotal == null || lessonTotal == null) {
+                return;
+            }
+            int total = topicTotal + 2 * lessonTotal;
+            //Đã có mục hoàn thành thì tối thiểu 1% để không còn hiện "chưa có tiến độ"
+            int percent = total == 0 || done == 0 ? 0 : Math.min(100, Math.max(1, done * 100 / total));
+            studyPercent.setValue(percent);
+        };
+        studyPercent.addSource(completedCount, value -> updatePercent.run());
+        studyPercent.addSource(topicCount, value -> updatePercent.run());
+        studyPercent.addSource(lessonCount, value -> updatePercent.run());
     }
 
     //Tính tổng số từ vựng của tất cả các chủ đề
@@ -157,6 +177,7 @@ public class HomeViewModel extends AndroidViewModel {
     public LiveData<Integer> getTopicCount() { return topicCount; }
     public LiveData<Integer> getWordCount() { return wordCount; }
     public LiveData<Integer> getLessonCount() { return lessonCount; }
+    public LiveData<Integer> getStudyPercent() { return studyPercent; }
     public LiveData<UserStatsResponse> getStats() { return stats; }
     public LiveData<Long> getExpGain() { return expGain; }
 }

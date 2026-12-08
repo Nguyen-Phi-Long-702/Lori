@@ -53,6 +53,7 @@ public class HomeViewModelTest {
 
     private final MutableLiveData<List<Topic>> topics = new MutableLiveData<>();
     private final MutableLiveData<List<GrammarLesson>> lessons = new MutableLiveData<>();
+    private final MutableLiveData<Integer> completedCount = new MutableLiveData<>();
 
     private Application application;
     private ProgressDao progressDao;
@@ -78,6 +79,7 @@ public class HomeViewModelTest {
         when(topicDao.getAllTopics()).thenReturn(topics);
         when(grammarDao.getAllLessons()).thenReturn(lessons);
         when(progressDao.getUnsyncedProgress()).thenReturn(Collections.emptyList());
+        when(progressDao.observeCompletedCount()).thenReturn(completedCount);
         //Tác vụ nền của Room chạy ngay trên luồng test
         Executor directExecutor = Runnable::run;
         when(db.getQueryExecutor()).thenReturn(directExecutor);
@@ -267,5 +269,35 @@ public class HomeViewModelTest {
         Topic topic = new Topic();
         topic.wordCount = wordCount;
         return topic;
+    }
+
+    @Test
+    public void studyPercent_countsCompletedItemsOverTopicsPlusTwiceLessons() {
+        viewModel.getStudyPercent().observeForever(value -> { });
+        topics.setValue(Arrays.asList(new Topic(), new Topic()));
+        lessons.setValue(Arrays.asList(new GrammarLesson(), new GrammarLesson()));
+        completedCount.setValue(3);
+
+        assertEquals(Integer.valueOf(50), viewModel.getStudyPercent().getValue());
+    }
+
+    @Test
+    public void studyPercent_noneCompleted_isZero() {
+        viewModel.getStudyPercent().observeForever(value -> { });
+        topics.setValue(Arrays.asList(new Topic(), new Topic()));
+        lessons.setValue(Arrays.asList(new GrammarLesson(), new GrammarLesson()));
+        completedCount.setValue(0);
+
+        assertEquals(Integer.valueOf(0), viewModel.getStudyPercent().getValue());
+    }
+
+    @Test
+    public void studyPercent_smallProgress_isAtLeastOnePercent() {
+        viewModel.getStudyPercent().observeForever(value -> { });
+        topics.setValue(Collections.nCopies(67, new Topic()));
+        lessons.setValue(Collections.nCopies(30, new GrammarLesson()));
+        completedCount.setValue(1);
+
+        assertEquals(Integer.valueOf(1), viewModel.getStudyPercent().getValue());
     }
 }

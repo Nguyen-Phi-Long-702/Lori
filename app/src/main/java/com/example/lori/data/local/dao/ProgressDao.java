@@ -55,4 +55,9 @@ public interface ProgressDao {
     //Xóa toàn bộ tiến trình học trên máy (dùng khi đăng xuất)
     @Query("DELETE FROM user_progress_local")
     void deleteAll();
+
+    //Số mục đã hoàn thành (bài ngữ pháp, quiz từ vựng, quiz ngữ pháp) để Home tính % tiến độ
+    @Query("SELECT COUNT(*) FROM user_progress_local WHERE status = 'completed' "
+            + "AND item_type IN ('grammar_lesson', 'vocab_quiz_topic', 'grammar_quiz_lesson')")
+    LiveData<Integer> observeCompletedCount();
 }

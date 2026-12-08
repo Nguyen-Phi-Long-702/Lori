@@ -79,6 +79,8 @@ public class HomeFragment extends Fragment {
         TextView tvStreak = view.findViewById(R.id.tvStreak);
         tvExpGain = view.findViewById(R.id.tvExpGain);
         LinearProgressIndicator progressStudy = view.findViewById(R.id.progressStudy);
+        TextView tvProgressTitle = view.findViewById(R.id.tvProgressTitle);
+        TextView tvProgressSubtitle = view.findViewById(R.id.tvProgressSubtitle);
         MaterialButton btnStartLearning = view.findViewById(R.id.btnStartLearning);
         View cardAiTutor = view.findViewById(R.id.cardAiTutor);
 
@@ -104,7 +106,15 @@ public class HomeFragment extends Fragment {
                 viewModel.consumeExpGain();
             }
         });
-        progressStudy.setProgress(0);
+        //Đã có mục hoàn thành thì thẻ chuyển sang "Tiếp tục học" kèm % tiến độ
+        viewModel.getStudyPercent().observe(getViewLifecycleOwner(), percent -> {
+            boolean started = percent != null && percent > 0;
+            tvProgressTitle.setText(started ? R.string.home_progress_title_started : R.string.home_progress_title);
+            tvProgressSubtitle.setText(started
+                    ? getString(R.string.home_progress_subtitle_format, percent)
+                    : getString(R.string.home_progress_subtitle));
+            progressStudy.setProgressCompat(started ? percent : 0, true);
+        });
 
         //Chuyển đến danh sách chủ đề để bắt đầu học
         btnStartLearning.setOnClickListener(v ->

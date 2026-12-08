@@ -12,6 +12,8 @@
     <string name="home_lessons_label">Bài ngữ pháp</string>
     <string name="home_progress_title">Bắt đầu hành trình học tập của bạn</string>
     <string name="home_progress_subtitle">Chưa có tiến độ — hãy học bài đầu tiên!</string>
+    <string name="home_progress_title_started">Tiếp tục học</string>
+    <string name="home_progress_subtitle_format">%1$d%% tiến độ — học tiếp nào!</string>
     <string name="home_cta_button">Bắt đầu học ngay →</string>
 
     <string name="home_exp_label">Tổng EXP</string>
