@@ -19,9 +19,9 @@ def lookup_word(term: str, db_path: Path = DB_PATH) -> dict | None:
         if row is None:
             return None
         word_id = row[0]
-        # Lay phat am dau tien, giong DictionaryViewModel.loadWordDetail tren Android
+        # Uu tien phien am IPA dang /.../ truoc cach viet nhu "kăt"; giong DictionaryDao.getPronunciations tren Android
         pronunciation = db.execute(
-            "SELECT ipa FROM pronunciations WHERE word_id = ? ORDER BY id LIMIT 1", (word_id,)
+            "SELECT ipa FROM pronunciations WHERE word_id = ? ORDER BY ipa LIKE '/%' DESC, id LIMIT 1", (word_id,)
         ).fetchone()
         definitions = db.execute(
             "SELECT d.pos, d.definition, wd.example FROM word_definitions wd "

@@ -19,7 +19,7 @@ def db_path(tmp_path):
     path = tmp_path / "dictionary.db"
     with closing(sqlite3.connect(path)) as db:
         db.executescript(SCHEMA)
-        db.executemany("INSERT INTO words VALUES (?, ?, ?)", [(1, "buy", "en"), (2, "mua", "vi"), (3, "empty", "en")])
+        db.executemany("INSERT INTO words VALUES (?, ?, ?)", [(1, "buy", "en"), (2, "mua", "vi"), (3, "empty", "en"), (4, "cat", "en")])
         db.executemany(
             "INSERT INTO definitions VALUES (?, ?, ?)", [(i, f"Nghia {i}", "V") for i in range(1, MAX_DEFINITIONS + 3)]
         )
@@ -29,6 +29,9 @@ def db_path(tmp_path):
         )
         db.executemany(
             "INSERT INTO pronunciations (word_id, ipa, region) VALUES (1, ?, ?)", [("/baɪ/", None), ("baɪ", "US")]
+        )
+        db.executemany(
+            "INSERT INTO pronunciations (word_id, ipa, region) VALUES (4, ?, ?)", [("kăt", "UK"), ("/kæt/", None)]
         )
         db.executemany(
             "INSERT INTO word_relations (word_id, related_word, relation_type) VALUES (1, ?, ?)",
@@ -42,6 +45,10 @@ def test_returns_first_pronunciation_and_definitions_in_order(db_path):
     entry = lookup_word("buy", db_path)
     assert entry["ipa"] == "/baɪ/"
     assert entry["definitions"][0] == {"pos": "V", "meaning": "Nghia 1", "example": "I buy bread."}
+
+
+def test_slash_ipa_is_preferred_over_an_earlier_respelling(db_path):
+    assert lookup_word("cat", db_path)["ipa"] == "/kæt/"
 
 
 def test_empty_example_becomes_none(db_path):

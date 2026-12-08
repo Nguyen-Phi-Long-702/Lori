@@ -43,8 +43,8 @@ public interface DictionaryDao {
     @Query("SELECT * FROM words WHERE lang_code = 'en' AND word LIKE :prefix || '%' ORDER BY word LIMIT 50")
     List<DictionaryWord> searchByPrefix(String prefix);
 
-    //Lấy toàn bộ thông tin phát âm của một từ
-    @Query("SELECT * FROM pronunciations WHERE word_id = :wordId")
+    //Lấy toàn bộ thông tin phát âm của một từ, phiên âm IPA dạng /.../ xếp trước cách viết như "kăt"
+    @Query("SELECT * FROM pronunciations WHERE word_id = :wordId ORDER BY ipa LIKE '/%' DESC, id")
     List<WordPronunciation> getPronunciations(int wordId);
 
     //Lấy danh sách định nghĩa kèm từ loại và câu ví dụ của một từ
