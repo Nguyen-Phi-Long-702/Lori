@@ -7,6 +7,7 @@ from providers.base import AiProvider, ProviderError
 OPTION_COUNT = 4
 MAX_ANSWERS = 3
 _BLANK = re.compile(r"_{3,}")
+_BRACKET = re.compile(r"\(([^)]*)\)")
 
 
 # Khong qua sanitize_input: payload la du lieu co cau truc do Backend dung, khong co van ban tu do cua hoc vien
@@ -68,5 +69,9 @@ def _fill_blank(exercise: dict, item: dict) -> dict | None:
         return None
     cleaned = list(dict.fromkeys(answer.strip() for answer in answers if is_text(answer)))[:MAX_ANSWERS]
     if not cleaned:
+        return None
+    # Chu trong ngoac trung dap an la lo dap an (LORI-15): bo bai, cac bai con lai van dung duoc
+    answer_keys = {_key(answer) for answer in cleaned}
+    if any(_key(hint) in answer_keys for hint in _BRACKET.findall(exercise["question"])):
         return None
     return {**exercise, "question": _BLANK.sub("___", exercise["question"]), "answers": cleaned}

@@ -73,6 +73,7 @@ def test_json_wrapped_in_markdown_fence_is_accepted():
         {**FB, "answers": []},
         {**FB, "answers": "have never been"},
         {**FB, "answers": [" ", 3]},
+        {**FB, "question": "My mother's mother is my ___ (grandmother).", "answers": ["Grandmother"]},
     ],
 )
 def test_malformed_exercise_is_dropped_and_the_others_are_kept(bad):
@@ -122,6 +123,15 @@ def test_prompt_has_task_topic_level_and_message_in_order():
 
 def test_prompt_asks_for_a_clue_that_leaves_only_one_option_possible():
     assert "makes exactly one option fit" in EXERCISE_TASK
+
+
+def test_prompt_keeps_the_key_the_options_and_the_explanation_in_agreement():
+    assert "must be one of the options" in EXERCISE_TASK
+    assert "same word as options[answerIndex]" in EXERCISE_TASK
+
+
+def test_prompt_forbids_the_answer_in_the_brackets():
+    assert "Never put a correct answer in the brackets" in EXERCISE_TASK
 
 
 def test_prompt_lists_earlier_questions_without_angle_brackets_and_before_the_message():
