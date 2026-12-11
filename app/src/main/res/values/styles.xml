@@ -8,6 +8,7 @@
         <item name="boxCornerRadiusBottomEnd">12dp</item>
         <item name="boxBackgroundColor">?attr/colorSurface</item>
         <item name="hintEnabled">false</item>
+        <item name="errorContentDescription">@string/cd_input_error</item>
     </style>
 
     <!-- Trạng thái trống: icon (drawableTop) phía trên, câu giải thích căn giữa bên dưới -->

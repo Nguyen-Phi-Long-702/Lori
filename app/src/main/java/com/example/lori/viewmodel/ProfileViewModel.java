@@ -16,6 +16,7 @@ import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Collections;
+import java.util.Date;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
@@ -24,13 +25,15 @@ import java.util.Set;
 //Quản lý dữ liệu lịch streak học tập hiển thị trên profilefragment
 public class ProfileViewModel extends AndroidViewModel {
 
-    //Đại diện một ô trong lưới 30 ngày: số thứ tự ngày và đã học hay chưa
+    //Đại diện một ô trong lưới 30 ngày: số thứ tự ngày, ngày thật và đã học hay chưa
     public static class StreakDay {
         public final int dayNumber;
+        public final Date date;
         public final boolean studied;
 
-        public StreakDay(int dayNumber, boolean studied) {
+        public StreakDay(int dayNumber, Date date, boolean studied) {
             this.dayNumber = dayNumber;
+            this.date = date;
             this.studied = studied;
         }
     }
@@ -77,7 +80,7 @@ public class ProfileViewModel extends AndroidViewModel {
         calendar.add(Calendar.DAY_OF_YEAR, -29);
         for (int i = 0; i < 30; i++) {
             boolean studied = studiedDays.contains(format.format(calendar.getTime()));
-            grid.add(new StreakDay(i + 1, studied));
+            grid.add(new StreakDay(i + 1, calendar.getTime(), studied));
             calendar.add(Calendar.DAY_OF_YEAR, 1);
         }
         return grid;

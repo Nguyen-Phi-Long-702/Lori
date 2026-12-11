@@ -51,6 +51,8 @@
 
     <string name="cd_back">Quay lại</string>
     <string name="cd_speak">Phát âm</string>
+    <string name="cd_password_show">Hiện mật khẩu</string>
+    <string name="cd_input_error">Lỗi</string>
     <string name="tts_not_available">Thiết bị chưa hỗ trợ phát âm tiếng Anh</string>
 
     <string name="nav_label_flashcard">Flashcard</string>
@@ -82,6 +84,8 @@
     <string name="profile_streak_section_title">30 ngày gần đây</string>
     <string name="profile_streak_legend_off">Chưa học</string>
     <string name="profile_streak_legend_on">Đã học</string>
+    <string name="cd_streak_day_studied">Ngày %1$s: đã học</string>
+    <string name="cd_streak_day_missed">Ngày %1$s: chưa học</string>
     <string name="profile_settings_button">Cài đặt</string>
 
     <string name="settings_title">Cài đặt</string>

@@ -11,8 +11,10 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.example.lori.R;
 import com.example.lori.viewmodel.ProfileViewModel;
 
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 //Adapter hiển thị lưới 30 ngày streak học tập trên profilefragment
 public class StreakDayAdapter extends RecyclerView.Adapter<StreakDayAdapter.StreakDayViewHolder> {
@@ -38,6 +40,10 @@ public class StreakDayAdapter extends RecyclerView.Adapter<StreakDayAdapter.Stre
         ProfileViewModel.StreakDay day = days.get(position);
         holder.tvDay.setText(day.studied ? "✓" : String.valueOf(day.dayNumber));
         holder.tvDay.setSelected(day.studied);
+        //Ô chỉ hiện số thứ tự hoặc ✓ nên trình đọc màn hình cần ngày thật và trạng thái học
+        String date = new SimpleDateFormat("dd/MM", Locale.getDefault()).format(day.date);
+        holder.tvDay.setContentDescription(holder.itemView.getContext().getString(
+                day.studied ? R.string.cd_streak_day_studied : R.string.cd_streak_day_missed, date));
     }
 
     @Override
