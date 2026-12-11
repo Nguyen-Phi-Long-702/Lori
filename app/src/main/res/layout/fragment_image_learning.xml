@@ -209,6 +209,15 @@
                         tools:text="3 VẬT THỂ NHẬN DIỆN ĐƯỢC" />
 
                     <TextView
+                        android:id="@+id/tvImageCheckHint"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:text="@string/image_check_hint"
+                        android:textColor="?attr/colorOnSurfaceVariant"
+                        android:textSize="12sp" />
+
+                    <TextView
                         android:id="@+id/tvImageEmpty"
                         style="@style/Widget.Lori.StateEmpty"
                         android:layout_width="match_parent"

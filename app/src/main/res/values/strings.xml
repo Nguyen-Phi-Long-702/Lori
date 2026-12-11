@@ -550,6 +550,7 @@
     <string name="image_loading">AI đang nhận diện vật thể… Việc này có thể mất vài chục giây</string>
     <string name="cd_image_result">Ảnh kèm khung nhận diện vật thể</string>
     <string name="image_result_title_format">%1$d VẬT THỂ NHẬN DIỆN ĐƯỢC</string>
+    <string name="image_check_hint">AI có thể nhận nhầm vật. Hãy chọn những từ đúng trước khi lưu.</string>
     <string name="image_result_empty">Không nhận ra vật nào trong ảnh. Hãy chụp gần hơn hoặc thử ảnh khác (AI nhận ra khoảng 80 loại vật thể phổ biến)</string>
     <string name="image_example_title_format">Ví dụ câu do AI tạo cho \"%1$s\"</string>
     <string name="image_example_text_format">\"%1$s\"</string>

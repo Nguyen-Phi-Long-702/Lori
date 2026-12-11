@@ -56,6 +56,7 @@ public class ImageLearningFragment extends Fragment {
     private FloatingActionButton btnShutter;
     private DetectionImageView imageDetection;
     private TextView tvResultTitle;
+    private TextView tvCheckHint;
     private TextView tvEmpty;
     private MaterialCardView cardExample;
     private TextView tvExampleTitle;
@@ -110,6 +111,7 @@ public class ImageLearningFragment extends Fragment {
         btnShutter = view.findViewById(R.id.btnImageShutter);
         imageDetection = view.findViewById(R.id.imageDetection);
         tvResultTitle = view.findViewById(R.id.tvImageResultTitle);
+        tvCheckHint = view.findViewById(R.id.tvImageCheckHint);
         tvEmpty = view.findViewById(R.id.tvImageEmpty);
         RecyclerView rvWords = view.findViewById(R.id.rvImageWords);
         cardExample = view.findViewById(R.id.cardImageExample);
@@ -212,6 +214,7 @@ public class ImageLearningFragment extends Fragment {
         adapter.submitList(items);
         tvResultTitle.setText(getString(R.string.image_result_title_format, items.size()));
         tvResultTitle.setVisibility(items.isEmpty() ? View.GONE : View.VISIBLE);
+        tvCheckHint.setVisibility(items.isEmpty() ? View.GONE : View.VISIBLE);
         tvEmpty.setVisibility(items.isEmpty() ? View.VISIBLE : View.GONE);
         btnSaveAll.setVisibility(items.isEmpty() ? View.GONE : View.VISIBLE);
         renderSaveButton();

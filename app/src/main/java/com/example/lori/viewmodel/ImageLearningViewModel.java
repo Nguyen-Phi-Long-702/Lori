@@ -41,8 +41,6 @@ public class ImageLearningViewModel extends AndroidViewModel {
     public static final int STATE_CAPTURE = 0;
     public static final int STATE_LOADING = 1;
     public static final int STATE_RESULT = 2;
-    //Vật có độ tin cậy thấp hơn mức này không được tick sẵn: người học tự tick nếu thấy đúng
-    private static final double CHECKED_MIN_CONFIDENCE = 0.5;
 
     private final AiRepository aiRepository;
     private final AppDatabase db;
@@ -124,13 +122,8 @@ public class ImageLearningViewModel extends AndroidViewModel {
             photo.setValue(bitmap);
             selectedIndex.setValue(0);
             saved.setValue(false);
-            Set<Integer> confident = new HashSet<>();
-            for (int i = 0; i < body.objects.size(); i++) {
-                if (body.objects.get(i).confidence >= CHECKED_MIN_CONFIDENCE) {
-                    confident.add(i);
-                }
-            }
-            checkedIndexes.setValue(confident);
+            //Không tick sẵn vật nào: YOLO có thể nhận nhầm với độ tin cậy cao (vd chai → toilet 72%), người học tự chọn từ đúng
+            checkedIndexes.setValue(new HashSet<>());
             objects.setValue(body.objects);
             state.setValue(STATE_RESULT);
         } else if (apiResult.isPremiumRequired()) {
