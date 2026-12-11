@@ -2,7 +2,7 @@
 
 Chạy ở thư mục gốc dự án:
     python tools/dictionary-check/check_patch.py
-Lỗi (thoát mã 1): dòng nhắm vào từ không tồn tại, trùng mục, hoặc từ đã có nghĩa trong DB (sẽ thành nghĩa thừa); từ loại lạ.
+Lỗi (thoát mã 1): dòng nhắm vào từ không tồn tại, trùng mục, hoặc từ đã có nghĩa trong DB (sẽ thành nghĩa thừa); từ loại lạ; word_id mồ côi trong word_definitions không khớp ORPHAN_WORD_IDS của DictionaryPatch.
 Cuối cùng in các mục tiếng Anh VẪN chưa có nghĩa sau bản vá.
 """
 import re
@@ -18,6 +18,7 @@ SOURCES = [
 ]
 ROW = re.compile(r'\{"([^"]+)",\s*"([A-Z])",\s*"([^"]+)"\}')
 POS = set("NVADEPXCSOZM")
+ORPHAN_IDS = re.compile(r'ORPHAN_WORD_IDS = "([^"]+)"')
 
 rows = []
 for source in SOURCES:
@@ -51,6 +52,12 @@ missing = [w for (w,) in db.execute(
 remaining = [w for w in missing if w not in patched]
 print(f"Mục chưa có nghĩa trong DB đóng gói: {len(missing)}; được bản vá xử lý: {len(missing) - len(remaining)}; còn lại: {len(remaining)}")
 print("Còn lại:", ", ".join(remaining) if remaining else "(không)")
+
+patch_ids = {int(x) for x in ORPHAN_IDS.search(SOURCES[0].read_text(encoding="utf-8")).group(1).split(",")}
+db_ids = {row[0] for row in db.execute(
+    "SELECT DISTINCT word_id FROM word_definitions WHERE word_id NOT IN (SELECT id FROM words)")}
+if db_ids != patch_ids:
+    errors.append(f"word_id mồ côi trong DB {sorted(db_ids)} khác ORPHAN_WORD_IDS {sorted(patch_ids)}")
 
 if errors:
     print("\nLỖI:")

@@ -37,6 +37,9 @@ final class DictionaryPatch {
     //Mục gõ sai chính tả, đã có mục đúng đứng cạnh (L20-03)
     private static final String MISSPELLED_WORD = "apple-cheecked";
 
+    //word_id của 153 dòng word_definitions trong dictionary.db đóng gói không còn mục từ cha trong words (LORI-1210-03)
+    private static final String ORPHAN_WORD_IDS = "63649, 278072, 278314, 278403, 325334, 326126";
+
     //{nhãn, nghĩa đang thiếu nhãn}: nghĩa xúc phạm đang hiện như nghĩa thường (LORI-03). Nhãn theo khuôn các nghĩa đã gắn nhãn trong dữ liệu
     private static final String[][] OFFENSIVE_LABELS = {
             {"(xúc phạm, xúc phạm dân tộc, từ lóng) ", "Người Mỹ bản địa hành động và/hoặc suy nghĩ như người da trắng."}
@@ -58,6 +61,7 @@ final class DictionaryPatch {
                 addLabel(db, row[0], row[1]);
             }
             removeWord(db, MISSPELLED_WORD);
+            removeOrphanDefinitions(db);
             db.setTransactionSuccessful();
         } catch (SQLException e) {
             //Dữ liệu từ điển chỉ là phần bổ sung: lỗi ở đây không được làm app không mở được
@@ -103,6 +107,12 @@ final class DictionaryPatch {
         }
         db.execSQL("DELETE FROM word_definitions WHERE word_id = ?", new Object[]{wordId});
         db.execSQL("DELETE FROM words WHERE id = ?", new Object[]{wordId});
+    }
+
+    //Chỉ xóa liên kết nghĩa của các word_id đã biết mà words vẫn chưa có; dòng trong definitions giữ nguyên
+    private static void removeOrphanDefinitions(SupportSQLiteDatabase db) {
+        db.execSQL("DELETE FROM word_definitions WHERE word_id IN (" + ORPHAN_WORD_IDS + ") "
+                + "AND word_id NOT IN (SELECT id FROM words)");
     }
 
     //Giá trị cột đầu của dòng đầu tiên; -1 nếu không có dòng nào
