@@ -33,6 +33,8 @@ public class ChatMessageDaoTest {
         //Dùng db inmemory để test độc lập với dữ liệu thật
         db = Room.inMemoryDatabaseBuilder(context, AppDatabase.class)
                 .allowMainThreadQueries()
+                //Truy vấn LiveData chạy ngay trên luồng test: không còn truy vấn nền nào chạy sau db.close() ở @After
+                .setQueryExecutor(Runnable::run)
                 .build();
         chatMessageDao = db.chatMessageDao();
     }
