@@ -164,6 +164,10 @@ def test_teacher_and_partner_have_different_openings():
     assert "not a teacher" in CONVERSATION_MODES["partner"]
 
 
+def test_ielts_speaking_opening_is_limited_to_two_sentences():
+    assert "at most two short sentences" in CONVERSATION_MODES["ielts_speaking"]
+
+
 def test_opening_line_does_not_introduce_the_partner_as_lori_or_a_tutor():
     provider = SpyProvider()
     conversation_workflow(provider, payload([], mode="partner"))

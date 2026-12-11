@@ -25,3 +25,7 @@ def test_system_prompt_forbids_tables_strikethrough_and_praise_openers():
 
 def test_system_prompt_allows_task_json_and_translation():
     assert "Follow the instructions inside <task> when present" in SYSTEM_PROMPT
+
+
+def test_system_prompt_requires_the_exception_of_a_rule_of_thumb():
+    assert "present it as a rule of thumb and mention its main exception" in SYSTEM_PROMPT
