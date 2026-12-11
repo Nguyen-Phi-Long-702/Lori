@@ -2506,3 +2506,40 @@ Tổng: `1` lỗi mới (Critical `0`, High `0`, Medium `0`, Low `1`).
 - `L54-08` Đăng nhập Google hết hạn sau 60 giây thì báo lỗi; nếu người dùng chọn tài khoản muộn hơn, kết quả vẫn được xử lý (LORI-13).
 - `L54-09` LORI-17 chỉ xác nhận trên camera ảo của AVD; chưa kiểm tra trên `webcam0`/máy thật trong phiên này.
 
+---
+
+## 55. Xử lý báo cáo kiểm thử ngày 10/12/2026 (9 phát hiện)
+
+- Phạm vi: 9 phát hiện `LORI-1210-01`..`LORI-1210-09` của `Bao_cao_kiem_thu_Lori_2026-12-10.md` (bản `1.5-rc2`, mốc `74d6811f`; 4 vừa, 5 thấp). Thay đổi: AI Service (`SYSTEM_PROMPT`, vai `ielts_speaking`); Android (nhận diện ảnh không tick sẵn, nhãn trợ năng, ô streak, lề màn Quên mật khẩu, hai chuỗi mời mua Premium, `DictionaryPatch`); test Room DAO; `tools/dictionary-check/check_patch.py`. Backend không đổi, không đổi bảng, không thêm migration Flyway, không thêm biến môi trường hay thư viện; `versionCode`/`versionName` không đổi. Không phát sinh chi phí.
+- Dữ liệu thử: mỗi lần chạy `conversation_test.py` để lại 1 user `convo.<thời gian>@example.com` và 1 subscription `MOCK` trong Neon (script không tự xóa, như `INFRA.md` mục 28); `smoke_test.py` để lại 1 user `w18d6-smoke-<thời gian>@example.com` (xóa theo hướng dẫn ở đầu file script). Chưa chạy lại các script cloud trong phiên này.
+- Môi trường đo: Backend `https://lori-25ej.onrender.com`, AI Service `https://lori-ai-service.vercel.app`, model `@cf/google/gemma-4-26b-a4b-it`, AVD `Pixel_4` (API 29).
+
+### 55.1 Kết quả từng hạng mục
+
+| Mã | Có thật? | Cách xử lý | Kết quả kiểm tra |
+|---|---|---|---|
+| LORI-1210-01 | Có (`handleResult` tick sẵn vật có `confidence >= 0.5`, YOLOv8n nhận nhầm tới 88%) | `ImageLearningViewModel` không tick sẵn vật nào; thêm dòng nhắc `image_check_hint` | Chưa kiểm tra thủ công trên AVD (biên dịch và 138 unit test Android đạt) |
+| LORI-1210-02 | Có (Material dùng chuỗi mặc định tiếng Anh) | `app:endIconContentDescription` ở 8 ô mật khẩu, `errorContentDescription` trong style `Widget.Lori.TextInputLayout` | Chưa kiểm tra `uiautomator dump` trên AVD (biên dịch và 138 unit test Android đạt; xác nhận đủ 8 chỗ `cd_password_show`) |
+| LORI-1210-03 | Có (153 dòng, 6 `word_id`) | `DictionaryPatch.removeOrphanDefinitions`; `check_patch.py` kiểm tra khớp `ORPHAN_WORD_IDS` | `check_patch.py` OK (còn lại 24 mục viết tắt); chạy thử SQL trên bản sao: xóa `153`, chạy lại `0`, còn `0` dòng mồ côi |
+| LORI-1210-04 | Một phần (mở đầu dài có thật; `503` một lần là timeout `L17-07`) | Vai `ielts_speaking` thêm chỉ dẫn câu mở đầu ≤ 2 câu; không sửa mã cho `503` | Chưa kiểm tra trên cloud sau deploy (chưa push lên Vercel; `pytest` đạt `512/512`) |
+| LORI-1210-05 | Có (gián đoạn; đã xác nhận dấu vết trong log cũ, chưa tái hiện lại ở 1 lần chạy trước khi sửa) | 5 file test DAO dùng `setQueryExecutor(Runnable::run)` | Chạy lặp nhóm DAO 10 lần trên `Pixel_4` (AVD): `10/10` lần đạt (`43` test/lần) |
+| LORI-1210-06 | Có (ô streak không có `contentDescription`) | `StreakDay.date`; `StreakDayAdapter` đặt "Ngày dd/MM: đã học / chưa học" | Chưa kiểm tra `uiautomator dump` trên AVD (biên dịch và 138 unit test Android đạt) |
+| LORI-1210-07 | Có (phụ thuộc câu model sinh ra) | `SYSTEM_PROMPT` thêm luật cho mẹo và quy tắc ngón tay cái | Chưa kiểm tra trên cloud/AVD sau deploy (chưa push lên Vercel; `pytest` đạt `512/512`) |
+| LORI-1210-08 | Có | `exam_locked_desc`, `premium_feature_ielts` ghi rõ "(Listening, Reading)" | Chưa kiểm tra thủ công trên AVD (biên dịch và 138 unit test Android đạt) |
+| LORI-1210-09 | Có | `fragment_forgot_password.xml`: `paddingHorizontal="20dp"`, thanh tiêu đề `padding="8dp"` | Chưa kiểm tra thủ công trên AVD (biên dịch và 138 unit test Android đạt) |
+
+### 55.2 Test code (ngày 11/12/2026)
+
+- Android `:app:testDebugUnitTest`: `138` đạt (mốc trước khi sửa: `138`).
+- AI Service (`pytest`): `512` đạt (mốc trước khi sửa: `510`; thêm 2 test).
+- Backend: không đổi, không chạy lại.
+
+### 55.3 Giới hạn đã biết sau mục này
+
+- `L55-01` Nhận diện ảnh: YOLOv8n vẫn nhận nhầm (chai và ly → toilet 72%, điện thoại → remote 88%, ba lô → suitcase 79%); chỉ giảm rủi ro bằng cách không tick sẵn, người học vẫn có thể tự tick từ sai (LORI-1210-01, thay cho `L54-04`).
+- `L55-02` Luật prompt chỉ giảm khả năng lời mở đầu IELTS Speaking dài và lời khuyên tuyệt đối về affect/effect, không bảo đảm; nội dung do model sinh ra (LORI-1210-04, LORI-1210-07).
+- `L55-03` `HTTP 503` một lần ở IELTS Speaking là timeout 25 giây của provider (`L17-07`), không sửa mã.
+- `L55-04` Từ điển: chỉ xử lý 153 dòng `word_definitions` mồ côi; `pronunciations` (3.513 dòng) và `word_relations` (100 dòng) cũng có dòng trỏ tới `word_id` không còn trong `words`, chưa xử lý vì không hiện lên giao diện; `ai-service/data/dictionary.db` không vá (LORI-1210-03).
+- `L55-05` LORI-1210-05 chỉ ảnh hưởng bộ test instrumentation, chưa quan sát ở phiên dùng thông thường; đã xác nhận dấu vết trong log cũ, chưa tái hiện lại ở 1 lần chạy trước khi sửa.
+- Các giới hạn `L54-01`..`L54-03`, `L54-05`..`L54-09` ở mục 54.4 vẫn giữ nguyên.
+
