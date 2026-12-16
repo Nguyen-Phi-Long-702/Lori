@@ -21,7 +21,9 @@ import com.example.lori.data.local.dao.ProgressDao;
 import com.example.lori.data.local.entity.UserProgressLocal;
 import com.example.lori.data.remote.RetrofitClient;
 import com.example.lori.data.remote.api.AuthApi;
+import com.example.lori.data.remote.dto.AuthResponse;
 import com.example.lori.data.sync.SyncManager;
+import com.example.lori.utils.ExpManager;
 import com.example.lori.utils.NetworkStateManager;
 import com.example.lori.utils.PremiumManager;
 
@@ -37,6 +39,11 @@ import org.mockito.Mockito;
 import java.util.Collections;
 import java.util.concurrent.Executor;
 
+import okio.ByteString;
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
+
 public class AuthViewModelTest {
 
     //Cho LiveData chạy đồng bộ trên luồng test, không cần Looper của Android
@@ -45,6 +52,7 @@ public class AuthViewModelTest {
 
     private Application application;
     private SessionManager sessionManager;
+    private AuthApi authApi;
     private ProgressDao progressDao;
     private MockedStatic<SessionManager> sessionManagerStatic;
     private MockedStatic<RetrofitClient> retrofitClientStatic;
@@ -52,6 +60,7 @@ public class AuthViewModelTest {
     private MockedStatic<AppDatabase> appDatabaseStatic;
     private MockedStatic<SyncManager> syncManagerStatic;
     private MockedStatic<PremiumManager> premiumManagerStatic;
+    private MockedStatic<ExpManager> expManagerStatic;
     private MockedConstruction<Handler> handlerConstruction;
     private AuthViewModel viewModel;
 
@@ -63,13 +72,16 @@ public class AuthViewModelTest {
         sessionManagerStatic.when(() -> SessionManager.getInstance(application)).thenReturn(sessionManager);
         //AuthViewModel lấy AuthApi qua RetrofitClient.getInstance(...).create(AuthApi.class)
         RetrofitClient retrofitClient = mock(RetrofitClient.class);
-        when(retrofitClient.create(AuthApi.class)).thenReturn(mock(AuthApi.class));
+        authApi = mock(AuthApi.class);
+        when(retrofitClient.create(AuthApi.class)).thenReturn(authApi);
         retrofitClientStatic = Mockito.mockStatic(RetrofitClient.class);
         retrofitClientStatic.when(() -> RetrofitClient.getInstance(application, sessionManager))
                 .thenReturn(retrofitClient);
         networkStateStatic = Mockito.mockStatic(NetworkStateManager.class);
+        NetworkStateManager networkState = mock(NetworkStateManager.class);
+        when(networkState.isOnline()).thenReturn(true);
         networkStateStatic.when(() -> NetworkStateManager.getInstance(application))
-                .thenReturn(mock(NetworkStateManager.class));
+                .thenReturn(networkState);
 
         AppDatabase db = mock(AppDatabase.class);
         progressDao = mock(ProgressDao.class);
@@ -81,6 +93,7 @@ public class AuthViewModelTest {
         appDatabaseStatic.when(() -> AppDatabase.getInstance(application)).thenReturn(db);
         syncManagerStatic = Mockito.mockStatic(SyncManager.class);
         premiumManagerStatic = Mockito.mockStatic(PremiumManager.class);
+        expManagerStatic = Mockito.mockStatic(ExpManager.class);
         handlerConstruction = Mockito.mockConstruction(Handler.class);
 
         viewModel = new AuthViewModel(application);
@@ -89,6 +102,7 @@ public class AuthViewModelTest {
     @After
     public void tearDown() {
         handlerConstruction.close();
+        expManagerStatic.close();
         premiumManagerStatic.close();
         syncManagerStatic.close();
         appDatabaseStatic.close();
@@ -139,5 +153,52 @@ public class AuthViewModelTest {
 
         assertTrue(viewModel.getLoggedOut().getValue());
         verify(progressDao).deleteAll();
+    }
+
+    @Test
+    public void login_asAnotherAccountThanTheLastOne_clearsTheLeftoverDataFirst() {
+        when(sessionManager.getLastUserId()).thenReturn("user-a");
+
+        loginWithGoogleAs("user-b");
+
+        verify(progressDao).deleteAll();
+        premiumManagerStatic.verify(() -> PremiumManager.setPremium(application, false));
+        verify(sessionManager).saveTokens(Mockito.anyString(), Mockito.anyString());
+        assertTrue(viewModel.getAuthenticated().getValue());
+    }
+
+    @Test
+    public void login_asTheSameAccount_keepsTheLocalProgress() {
+        when(sessionManager.getLastUserId()).thenReturn("user-a");
+
+        loginWithGoogleAs("user-a");
+
+        verify(progressDao, never()).deleteAll();
+        assertTrue(viewModel.getAuthenticated().getValue());
+    }
+
+    @Test
+    public void login_whenNoAccountEverLoggedInOnThisDevice_keepsTheLocalProgress() {
+        when(sessionManager.getLastUserId()).thenReturn(null);
+
+        loginWithGoogleAs("user-a");
+
+        verify(progressDao, never()).deleteAll();
+    }
+
+    //Backend trả đăng nhập Google thành công với access token có sub = userId
+    @SuppressWarnings("unchecked")
+    private void loginWithGoogleAs(String userId) {
+        Call<AuthResponse> call = mock(Call.class);
+        when(authApi.google(Mockito.any())).thenReturn(call);
+        viewModel.loginWithGoogle("id-token");
+
+        ArgumentCaptor<Callback<AuthResponse>> callback = ArgumentCaptor.forClass(Callback.class);
+        verify(call).enqueue(callback.capture());
+        AuthResponse body = new AuthResponse();
+        body.accessToken = "eyJhbGciOiJIUzI1NiJ9."
+                + ByteString.encodeUtf8("{\"sub\":\"" + userId + "\"}").base64Url() + ".signature";
+        body.refreshToken = "refresh-token";
+        callback.getValue().onResponse(call, Response.success(body));
     }
 }

@@ -13,6 +13,7 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.Navigation;
@@ -88,8 +89,25 @@ public class ChangePasswordFragment extends Fragment {
         viewModel.getChanged().observe(getViewLifecycleOwner(), changed -> {
             if (Boolean.TRUE.equals(changed)) {
                 Toast.makeText(requireContext(), R.string.change_password_done, Toast.LENGTH_LONG).show();
-                //Cùng luồng với nút Đăng xuất ở Cài đặt: xóa phiên rồi về màn Đăng nhập, xóa hết các màn trước
-                authViewModel.logout();
+                //Cùng luồng với nút Đăng xuất ở Cài đặt: còn tiến độ chưa đồng bộ thì hỏi lại trước khi xóa phiên
+                authViewModel.requestLogout();
+            }
+        });
+        authViewModel.getLogoutWarning().observe(getViewLifecycleOwner(), warning -> {
+            if (Boolean.TRUE.equals(warning)) {
+                authViewModel.consumeLogoutWarning();
+                new AlertDialog.Builder(requireContext())
+                        .setTitle(R.string.settings_logout_unsynced_title)
+                        .setMessage(R.string.settings_logout_unsynced_message)
+                        .setPositiveButton(R.string.settings_logout_unsynced_confirm,
+                                (dialog, which) -> authViewModel.confirmLogout())
+                        .setNegativeButton(R.string.settings_logout_unsynced_cancel, null)
+                        .show();
+            }
+        });
+        //Đăng xuất xong: về màn Đăng nhập, xóa hết các màn trước
+        authViewModel.getLoggedOut().observe(getViewLifecycleOwner(), done -> {
+            if (Boolean.TRUE.equals(done)) {
                 Intent intent = new Intent(requireContext(), AuthActivity.class);
                 intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
                 startActivity(intent);

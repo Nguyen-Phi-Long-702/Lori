@@ -24,6 +24,7 @@ import com.example.lori.data.local.AppDatabase;
 import com.example.lori.data.sync.SyncManager;
 import com.example.lori.utils.PremiumManager;
 import com.example.lori.utils.ExpManager;
+import com.example.lori.utils.JwtSubject;
 import com.example.lori.utils.NetworkStateManager;
 
 import java.net.SocketTimeoutException;
@@ -168,13 +169,7 @@ public class AuthViewModel extends AndroidViewModel {
         String refreshToken = sessionManager.getRefreshToken();
         sessionManager.clear();
 
-        //Dọn dẹp dữ liệu gắn với tài khoản vừa thoát để tài khoản đăng nhập sau không bị lẫn dữ liệu:
-        //hủy lịch đồng bộ, đặt lại cờ Premium, xóa tiến trình học cục bộ (đăng nhập lại sẽ pull về từ server)
-        SyncManager.cancel(getApplication());
-        PremiumManager.setPremium(getApplication(), false);
-        AppDatabase db = AppDatabase.getInstance(getApplication());
-        //Dùng executor của Room (không phải của ViewModel) vì ViewModel bị hủy ngay khi màn hình đóng
-        db.getQueryExecutor().execute(() -> db.progressDao().deleteAll());
+        clearAccountData();
 
         if (refreshToken == null) {
             return;
@@ -193,6 +188,16 @@ public class AuthViewModel extends AndroidViewModel {
         });
     }
 
+    //Dọn dữ liệu gắn với tài khoản cũ để tài khoản đăng nhập sau không bị lẫn dữ liệu:
+    //hủy lịch đồng bộ, đặt lại cờ Premium, xóa tiến trình học cục bộ (đăng nhập lại sẽ pull về từ server)
+    private void clearAccountData() {
+        SyncManager.cancel(getApplication());
+        PremiumManager.setPremium(getApplication(), false);
+        AppDatabase db = AppDatabase.getInstance(getApplication());
+        //Dùng executor của Room (không phải của ViewModel) vì ViewModel bị hủy ngay khi màn hình đóng
+        db.getQueryExecutor().execute(() -> db.progressDao().deleteAll());
+    }
+
     //Gửi request, xử lý kết quả. unauthorizedMessage: câu hiển thị khi Backend trả 401 (mỗi chức năng một ý nghĩa)
     private void send(Call<AuthResponse> apiCall, @StringRes int unauthorizedMessage) {
         if (!networkStateManager.isOnline()) {
@@ -209,6 +214,11 @@ public class AuthViewModel extends AndroidViewModel {
                 AuthResponse body = response.body();
                 if (response.isSuccessful() && body != null
                         && body.accessToken != null && body.refreshToken != null) {
+                    //Phiên cũ có thể đã bị xóa mà chưa dọn (refresh token hết hạn): vào tài khoản khác thì bỏ dữ liệu của người trước
+                    String previousUserId = sessionManager.getLastUserId();
+                    if (previousUserId != null && !previousUserId.equals(JwtSubject.of(body.accessToken))) {
+                        clearAccountData();
+                    }
                     sessionManager.saveTokens(body.accessToken, body.refreshToken);
                     //Đăng nhập mới (có thể là tài khoản khác): bỏ mốc EXP của phiên trước để Home không hiện nhầm "+XX EXP"
                     ExpManager.clear(getApplication());

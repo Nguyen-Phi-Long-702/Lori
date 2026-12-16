@@ -22,6 +22,7 @@ public final class SessionManager implements TokenStore {
 
     private static final String KEY_ACCESS_TOKEN = "access_token";
     private static final String KEY_REFRESH_TOKEN = "refresh_token";
+    private static final String KEY_LAST_USER_ID = "last_user_id";
 
     private static volatile SessionManager instance;
 
@@ -87,12 +88,20 @@ public final class SessionManager implements TokenStore {
         prefs.edit()
                 .putString(KEY_ACCESS_TOKEN, accessToken)
                 .putString(KEY_REFRESH_TOKEN, refreshToken)
+                .putString(KEY_LAST_USER_ID, JwtSubject.of(accessToken))
                 .commit();
     }
 
+    //Giữ lại id của tài khoản vừa thoát: lần đăng nhập sau mới biết dữ liệu học còn trên máy có phải của người đó không
     @Override
     public void clear() {
-        prefs.edit().clear().commit();
+        String lastUserId = prefs.getString(KEY_LAST_USER_ID, getUserId());
+        prefs.edit().clear().putString(KEY_LAST_USER_ID, lastUserId).commit();
+    }
+
+    //Id tài khoản đăng nhập gần nhất trên máy, còn lại cả sau khi phiên bị xóa; null nếu chưa từng đăng nhập
+    public String getLastUserId() {
+        return prefs.getString(KEY_LAST_USER_ID, null);
     }
 
     //Id người dùng đang đăng nhập (sub của access token); null nếu chưa đăng nhập
