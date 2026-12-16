@@ -38,6 +38,20 @@ def test_prompt_names_the_languages_and_holds_the_sanitized_text():
     assert provider.prompts[0].endswith("<learner_message>\nHôm nay trời mưa.\n</learner_message>")
 
 
+@pytest.mark.parametrize("source, text, expected", [
+    ("en", "Tom scored < 80%.", "Tom scored less than 80%."),
+    ("en", "Tom scored > 80%.", "Tom scored greater than 80%."),
+    ("en", "Tom scored >=80%.", "Tom scored greater than or equal to 80%."),
+    ("vi", "Tom được < 80%.", "Tom được nhỏ hơn 80%."),
+])
+def test_comparison_sign_is_spelled_out_before_it_can_be_stripped(source, text, expected):
+    provider = SpyProvider()
+
+    translate_workflow(provider, {**PAYLOAD, "text": text, "sourceLang": source})
+
+    assert provider.prompts[0].endswith(f"<learner_message>\n{expected}\n</learner_message>")
+
+
 def test_text_with_an_attack_pattern_never_reaches_the_provider():
     provider = SpyProvider()
 
