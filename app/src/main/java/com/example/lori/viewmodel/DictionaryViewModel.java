@@ -37,8 +37,10 @@ public class DictionaryViewModel extends AndroidViewModel {
             searchResults.setValue(new ArrayList<>());
             return;
         }
+        //Escape % _ \ để ký tự người dùng gõ chỉ khớp đúng ký tự đó, không thành ký tự đại diện
+        String escaped = normalized.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_");
         executor.execute(() -> {
-            List<DictionaryWord> result = db.dictionaryDao().searchByPrefix(normalized);
+            List<DictionaryWord> result = db.dictionaryDao().searchByPrefix(escaped);
             searchResults.postValue(result);
         });
     }

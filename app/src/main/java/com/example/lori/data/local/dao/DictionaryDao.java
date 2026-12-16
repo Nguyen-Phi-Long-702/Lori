@@ -39,8 +39,8 @@ public interface DictionaryDao {
     @Query("SELECT * FROM words WHERE lang_code = 'en' AND word = :word LIMIT 1")
     DictionaryWord getExactWord(String word);
 
-    //Tìm các từ tiếng Anh bắt đầu bằng chuỗi được nhập, tối đa 50 kết quả
-    @Query("SELECT * FROM words WHERE lang_code = 'en' AND word LIKE :prefix || '%' ORDER BY word LIMIT 50")
+    //Tìm các từ tiếng Anh bắt đầu bằng chuỗi được nhập (đã escape %, _, \ bằng \), tối đa 50 kết quả
+    @Query("SELECT * FROM words WHERE lang_code = 'en' AND word LIKE :prefix || '%' ESCAPE '\\' ORDER BY word LIMIT 50")
     List<DictionaryWord> searchByPrefix(String prefix);
 
     //Lấy toàn bộ thông tin phát âm của một từ, phiên âm IPA dạng /.../ xếp trước cách viết như "kăt"

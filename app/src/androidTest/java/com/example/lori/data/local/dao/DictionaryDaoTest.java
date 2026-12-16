@@ -85,6 +85,20 @@ public class DictionaryDaoTest {
     }
 
     @Test
+    public void searchByPrefixTreatsEscapedWildcardAsText() {
+        dictionaryDao.insertWords(Arrays.asList(
+                newWord(1, "cat"),
+                newWord(2, "c_t")
+        ));
+
+        List<DictionaryWord> result = dictionaryDao.searchByPrefix("c\\_t");
+
+        //Dấu _ đã escape chỉ khớp đúng ký tự _, không khớp chữ cái bất kỳ
+        assertEquals(1, result.size());
+        assertEquals("c_t", result.get(0).word);
+    }
+
+    @Test
     public void getExactWordReturnsNullWhenMissing() {
         //Đảm bảo truy vấn trả về null khi từ không tồn tại
         assertNull(dictionaryDao.getExactWord("khongtontai"));
