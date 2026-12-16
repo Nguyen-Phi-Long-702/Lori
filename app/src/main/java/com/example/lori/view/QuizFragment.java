@@ -176,9 +176,11 @@ public class QuizFragment extends Fragment {
         for (int i = 0; i < optionButtons.length; i++) {
             optionButtons[i].setEnabled(false);
             if (letters[i].equalsIgnoreCase(question.correctAnswer)) {
-                tintOption(optionButtons[i], R.color.quiz_correct_bg, R.color.quiz_correct_text);
+                tintOption(optionButtons[i], R.color.quiz_correct_bg, R.color.quiz_correct_text,
+                        R.drawable.ic_action_check);
             } else if (letters[i].equals(selectedLetter)) {
-                tintOption(optionButtons[i], R.color.quiz_incorrect_bg, R.color.quiz_incorrect_text);
+                tintOption(optionButtons[i], R.color.quiz_incorrect_bg, R.color.quiz_incorrect_text,
+                        R.drawable.ic_action_close);
             }
         }
 
@@ -190,12 +192,16 @@ public class QuizFragment extends Fragment {
         btnQuizNext.setEnabled(true);
     }
 
-    private void tintOption(MaterialButton button, int bgColorRes, int textColorRes) {
+    private void tintOption(MaterialButton button, int bgColorRes, int textColorRes, int iconRes) {
         int bg = ContextCompat.getColor(requireContext(), bgColorRes);
         int text = ContextCompat.getColor(requireContext(), textColorRes);
         button.setBackgroundTintList(ColorStateList.valueOf(bg));
         button.setTextColor(text);
         button.setStrokeWidth(0);
+        //Thêm biểu tượng để đúng/sai không chỉ phân biệt bằng màu
+        button.setIconResource(iconRes);
+        button.setIconTint(ColorStateList.valueOf(text));
+        button.setIconGravity(MaterialButton.ICON_GRAVITY_END);
     }
 
     private void resetOptionStyles() {
@@ -203,6 +209,7 @@ public class QuizFragment extends Fragment {
             button.setBackgroundTintList(ColorStateList.valueOf(Color.TRANSPARENT));
             button.setTextColor(defaultOptionTextColor);
             button.setStrokeWidth(defaultOptionStrokeWidth);
+            button.setIcon(null);
         }
     }
 

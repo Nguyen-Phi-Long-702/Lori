@@ -15,8 +15,8 @@
 
         <ImageButton
             android:id="@+id/btnBackImageLearning"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/cd_back"
             android:src="@drawable/ic_action_back"
@@ -35,8 +35,8 @@
 
         <ImageButton
             android:id="@+id/btnOpenMyWords"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/cd_open_my_words"
             android:src="@drawable/ic_action_bookmark_add"

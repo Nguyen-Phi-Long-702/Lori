@@ -85,7 +85,7 @@ public class ExamQuestionNavAdapter extends RecyclerView.Adapter<ExamQuestionNav
             textColor = R.color.exam_question_flagged_text;
         } else if (answers.containsKey(question.questionId)) {
             backgroundColor = R.color.exam_question_answered;
-            textColor = R.color.white;
+            textColor = R.color.exam_on_badge;
         } else {
             backgroundColor = R.color.lori_surface_container_high;
             textColor = R.color.lori_on_surface_variant;

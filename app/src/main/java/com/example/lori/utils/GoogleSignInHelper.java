@@ -104,7 +104,7 @@ public final class GoogleSignInHelper {
             callback.onError(R.string.auth_error_google_no_account);
         } else {
             //Ghi log để dò lỗi cấu hình (SHA-1, package, Test users…): lọc Logcat theo thẻ GoogleSignIn
-            Log.e(TAG, "Đăng nhập Google lỗi: " + e.getType() + " - " + e.getMessage());
+            Log.e(TAG, "Đăng nhập Google lỗi: " + e.getClass().getSimpleName() + " - " + e.getMessage());
             callback.onError(R.string.auth_error_google_failed);
         }
     }

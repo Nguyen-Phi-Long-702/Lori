@@ -73,8 +73,8 @@
 
         <ImageButton
             android:id="@+id/btnDictionaryClear"
-            android:layout_width="36dp"
-            android:layout_height="36dp"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:src="@drawable/ic_action_close"
             android:contentDescription="@string/cd_search_clear"

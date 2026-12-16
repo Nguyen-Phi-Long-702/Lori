@@ -21,8 +21,8 @@
 
         <ImageButton
             android:id="@+id/btnBackExam"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/cd_back"
             android:src="@drawable/ic_action_back"
@@ -58,8 +58,8 @@
 
         <ImageButton
             android:id="@+id/btnExamGrid"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/cd_exam_grid"
             android:src="@drawable/ic_action_grid"
@@ -213,8 +213,8 @@
 
                     <ImageButton
                         android:id="@+id/btnAudioRewind"
-                        android:layout_width="44dp"
-                        android:layout_height="44dp"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
                         android:background="?attr/selectableItemBackgroundBorderless"
                         android:contentDescription="@string/cd_audio_rewind"
                         android:src="@drawable/ic_action_replay_10"
@@ -234,8 +234,8 @@
 
                     <ImageButton
                         android:id="@+id/btnAudioForward"
-                        android:layout_width="44dp"
-                        android:layout_height="44dp"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
                         android:background="?attr/selectableItemBackgroundBorderless"
                         android:contentDescription="@string/cd_audio_forward"
                         android:src="@drawable/ic_action_forward_10"

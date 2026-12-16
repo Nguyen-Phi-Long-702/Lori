@@ -28,7 +28,7 @@
             android:paddingEnd="9dp"
             android:paddingTop="3dp"
             android:paddingBottom="3dp"
-            android:textColor="@color/white"
+            android:textColor="@color/exam_on_badge"
             android:textSize="10sp"
             android:textStyle="bold"
             tools:text="TOEIC" />
@@ -44,18 +44,15 @@
             android:textStyle="bold"
             tools:text="TOEIC Practice Test 1" />
 
-        <LinearLayout
+        <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
+            android:layout_marginTop="4dp">
 
             <TextView
                 android:id="@+id/tvExamQuestions"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginEnd="14dp"
                 android:drawablePadding="4dp"
                 android:drawableTint="?attr/colorOnSurfaceVariant"
                 android:drawableStart="@drawable/ic_exam_questions"
@@ -68,7 +65,6 @@
                 android:id="@+id/tvExamDuration"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginEnd="14dp"
                 android:drawablePadding="4dp"
                 android:drawableTint="?attr/colorOnSurfaceVariant"
                 android:drawableStart="@drawable/ic_exam_duration"
@@ -88,7 +84,20 @@
                 android:textSize="12sp"
                 tools:drawableStart="@drawable/ic_exam_difficulty_medium"
                 tools:text="Trung bình" />
-        </LinearLayout>
+
+            <androidx.constraintlayout.helper.widget.Flow
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                app:constraint_referenced_ids="tvExamQuestions,tvExamDuration,tvExamDifficulty"
+                app:flow_horizontalBias="0"
+                app:flow_horizontalGap="14dp"
+                app:flow_horizontalStyle="packed"
+                app:flow_verticalGap="4dp"
+                app:flow_wrapMode="chain"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent" />
+        </androidx.constraintlayout.widget.ConstraintLayout>
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnExamStart"

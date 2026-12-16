@@ -19,8 +19,8 @@
 
             <ImageButton
                 android:id="@+id/btnBackGrammarDetail"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:src="@drawable/ic_action_back"
                 android:contentDescription="@string/cd_back"
