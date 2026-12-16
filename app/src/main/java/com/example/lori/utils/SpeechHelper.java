@@ -2,6 +2,9 @@ package com.example.lori.utils;
 
 import android.content.Context;
 import android.speech.tts.TextToSpeech;
+import android.widget.Toast;
+
+import com.example.lori.R;
 
 import java.util.Locale;
 
@@ -45,6 +48,8 @@ public class SpeechHelper implements TextToSpeech.OnInitListener {
     //và trả true để màn hình không báo "thiết bị chưa hỗ trợ phát âm"
     public boolean speak(String text, String utteranceId) {
         if (!SoundPreference.isEnabled(appContext)) {
+            //Nút loa vẫn bấm được nên phải cho biết vì sao không có tiếng
+            Toast.makeText(appContext, R.string.sound_disabled_hint, Toast.LENGTH_SHORT).show();
             return true;
         }
         if (ready && text != null) {

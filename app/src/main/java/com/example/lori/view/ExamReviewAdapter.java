@@ -54,10 +54,19 @@ public class ExamReviewAdapter extends RecyclerView.Adapter<ExamReviewAdapter.Re
     }
 
     private List<ExamResultDetailResponse.Item> items = new ArrayList<>();
+    //Audio đang phát (null = đang dừng); nút "Nghe lại" của câu đó đổi thành "Tạm dừng"
+    @Nullable
+    private String playingUrl;
 
     //Cập nhật danh sách câu và refresh recyclerview
     public void setItems(List<ExamResultDetailResponse.Item> newItems) {
         this.items = newItems != null ? newItems : new ArrayList<>();
+        notifyDataSetChanged();
+    }
+
+    //Fragment báo audio nào đang phát (null = đang dừng) để đổi nhãn nút
+    public void setPlayingUrl(@Nullable String url) {
+        this.playingUrl = url;
         notifyDataSetChanged();
     }
 
@@ -96,6 +105,9 @@ public class ExamReviewAdapter extends RecyclerView.Adapter<ExamReviewAdapter.Re
         boolean hasAudio = !isBlank(item.audioUrl);
         holder.btnAudio.setVisibility(hasAudio ? View.VISIBLE : View.GONE);
         holder.btnAudio.setOnClickListener(hasAudio ? v -> listener.onAudioClick(item.audioUrl) : null);
+        boolean playing = hasAudio && item.audioUrl.equals(playingUrl);
+        holder.btnAudio.setText(playing ? R.string.exam_review_audio_pause : R.string.exam_review_audio_button);
+        holder.btnAudio.setIconResource(playing ? R.drawable.ic_action_pause : R.drawable.ic_action_play);
         bindStatus(holder.tvStatus, context, item.correct, skipped);
         bindAnswers(holder.layoutOptions, context, item, skipped);
 

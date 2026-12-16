@@ -101,4 +101,17 @@ public class MyWordDaoTest {
         assertEquals(1, myWordDao.countByOwner("user-b"));
         assertEquals(1, myWordDao.countByOwner(""));
     }
+
+    @Test
+    public void deleteByIdAndOwner_removesOnlyTheOwnersWord() {
+        long[] ids = myWordDao.insertAll(Arrays.asList(word("bus", "user-a"), word("bus", "user-b")));
+
+        int wrongOwner = myWordDao.deleteByIdAndOwner((int) ids[0], "user-b");
+        int rightOwner = myWordDao.deleteByIdAndOwner((int) ids[0], "user-a");
+
+        assertEquals(0, wrongOwner);
+        assertEquals(1, rightOwner);
+        assertEquals(0, myWordDao.countByOwner("user-a"));
+        assertEquals(1, myWordDao.countByOwner("user-b"));
+    }
 }

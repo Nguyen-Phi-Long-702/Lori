@@ -47,6 +47,9 @@ import java.util.Set;
 //Màn Nhận diện ảnh (Premium): chụp bằng CameraX hoặc chọn từ thư viện → AI nhận diện vật → hiện khung + từ vựng + ví dụ → lưu vào Từ vựng của tôi
 public class ImageLearningFragment extends Fragment {
 
+    //Chụp bình thường xong trong vài giây; quá thời gian này mà CameraX chưa báo gì thì mở khóa nút để thử lại
+    private static final long CAPTURE_TIMEOUT_MS = 10_000L;
+
     private ImageLearningViewModel viewModel;
     private SpeechHelper speechHelper;
     private ImageWordAdapter adapter;
@@ -68,6 +71,12 @@ public class ImageLearningFragment extends Fragment {
     private ImageCapture imageCapture;
     //Chỉ hỏi quyền camera một lần mỗi lần mở màn; các lần quay lại khu chụp sau đó chỉ hiện dòng gợi ý
     private boolean cameraPermissionAsked;
+    //Hết thời gian chờ chụp: mở khóa nút chụp và báo lỗi để người học thử lại
+    private final Runnable captureTimeout = () -> {
+        btnShutter.setEnabled(true);
+        tvCameraHint.setVisibility(View.GONE);
+        viewModel.showError(R.string.image_error_capture);
+    };
 
     private final ActivityResultLauncher<String> cameraPermissionLauncher = registerForActivityResult(
             new ActivityResultContracts.RequestPermission(), granted -> {
@@ -329,18 +338,23 @@ public class ImageLearningFragment extends Fragment {
         }
         //Khóa nút tới khi ViewModel chuyển sang "đang nhận diện" (hoặc chụp lỗi), tránh chụp đúp
         btnShutter.setEnabled(false);
+        showCameraHint(R.string.image_capturing);
+        btnShutter.postDelayed(captureTimeout, CAPTURE_TIMEOUT_MS);
         File file = new File(requireContext().getCacheDir(), "identify_" + System.currentTimeMillis() + ".jpg");
         imageCapture.takePicture(new ImageCapture.OutputFileOptions.Builder(file).build(),
                 ContextCompat.getMainExecutor(requireContext()),
                 new ImageCapture.OnImageSavedCallback() {
                     @Override
                     public void onImageSaved(@NonNull ImageCapture.OutputFileResults results) {
+                        btnShutter.removeCallbacks(captureTimeout);
                         viewModel.identify(Uri.fromFile(file));
                     }
 
                     @Override
                     public void onError(@NonNull ImageCaptureException exception) {
+                        btnShutter.removeCallbacks(captureTimeout);
                         btnShutter.setEnabled(true);
+                        tvCameraHint.setVisibility(View.GONE);
                         viewModel.showError(R.string.image_error_capture);
                     }
                 });
@@ -348,6 +362,7 @@ public class ImageLearningFragment extends Fragment {
 
     @Override
     public void onDestroyView() {
+        btnShutter.removeCallbacks(captureTimeout);
         cameraProvider = null;
         imageCapture = null;
         super.onDestroyView();

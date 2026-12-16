@@ -57,6 +57,7 @@
     <string name="cd_password_show">Hiện mật khẩu</string>
     <string name="cd_input_error">Lỗi</string>
     <string name="tts_not_available">Thiết bị chưa hỗ trợ phát âm tiếng Anh</string>
+    <string name="sound_disabled_hint">Âm thanh đang tắt. Bật lại ở Cài đặt → Âm thanh &amp; phát âm</string>
 
     <string name="nav_label_flashcard">Flashcard</string>
     <string name="nav_label_word_detail">Chi tiết từ vựng</string>
@@ -108,7 +109,7 @@
     <string name="reminder_title">Đến giờ học tiếng Anh rồi!</string>
     <string name="reminder_text">Dành vài phút ôn từ vựng hôm nay để giữ chuỗi ngày học nhé.</string>
     <string name="settings_sound_title">Âm thanh &amp; phát âm</string>
-    <string name="settings_sound_desc">TTS offline hoạt động</string>
+    <string name="settings_sound_desc">Đọc to từ vựng khi bấm nút loa</string>
     <string name="settings_dark_mode_title">Giao diện tối</string>
     <string name="settings_dark_mode_desc">Dark mode</string>
     <string name="settings_clear_cache_title">Xóa bộ nhớ đệm</string>
@@ -414,6 +415,7 @@
     <string name="exam_review_title">Xem lại bài làm</string>
     <string name="exam_review_image_description">Ảnh của câu hỏi</string>
     <string name="exam_review_audio_button">Nghe lại</string>
+    <string name="exam_review_audio_pause">Tạm dừng</string>
     <string name="exam_review_question_format">Câu %1$d. %2$s</string>
     <string name="exam_review_question_no_text_format">Câu %1$d</string>
     <string name="exam_review_status_correct">Đúng</string>
@@ -554,6 +556,7 @@
     <string name="image_camera_permission_needed">Cần quyền camera để chụp ảnh. Bạn vẫn có thể chọn ảnh từ thư viện</string>
     <string name="image_camera_unavailable">Không dùng được camera. Hãy chọn ảnh từ thư viện</string>
     <string name="image_error_capture">Không chụp được ảnh. Vui lòng thử lại</string>
+    <string name="image_capturing">Đang chụp ảnh…</string>
     <string name="image_error_gallery_unavailable">Máy không có ứng dụng chọn ảnh</string>
     <string name="image_gallery_button">Thư viện</string>
     <string name="cd_image_capture">Chụp ảnh</string>
@@ -572,6 +575,11 @@
     <string name="image_retake_button">Chụp ảnh mới</string>
     <string name="nav_label_my_words">Từ vựng của tôi</string>
     <string name="cd_open_my_words">Mở Từ vựng của tôi</string>
+    <string name="cd_my_word_delete">Xóa từ</string>
+    <string name="my_words_delete_title">Xóa từ này?</string>
+    <string name="my_words_delete_message_format">Xóa \"%1$s\" khỏi Từ vựng của tôi? Bạn có thể lưu lại từ này ở mục Nhận diện ảnh.</string>
+    <string name="my_words_delete_cancel">Hủy</string>
+    <string name="my_words_delete_confirm">Xóa</string>
     <string name="my_words_empty">Bạn chưa lưu từ nào. Hãy chụp ảnh ở mục Nhận diện ảnh rồi lưu các từ vào đây</string>
 
     <!-- Hội thoại luyện tập (Tuần 14): tên tình huống và vai của AI -->

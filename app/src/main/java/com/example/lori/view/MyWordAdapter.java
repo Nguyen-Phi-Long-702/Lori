@@ -21,6 +21,8 @@ public class MyWordAdapter extends ListAdapter<MyWord, MyWordAdapter.WordViewHol
 
     public interface Listener {
         void onSpeak(String word);
+
+        void onDelete(MyWord word);
     }
 
     private static final DiffUtil.ItemCallback<MyWord> DIFF_CALLBACK = new DiffUtil.ItemCallback<MyWord>() {
@@ -64,6 +66,7 @@ public class MyWordAdapter extends ListAdapter<MyWord, MyWordAdapter.WordViewHol
                 : holder.itemView.getContext().getString(R.string.image_example_text_format, item.example));
         show(holder.tvExampleVi, item.exampleVi);
         holder.btnSpeak.setOnClickListener(v -> listener.onSpeak(item.word));
+        holder.btnDelete.setOnClickListener(v -> listener.onDelete(item));
     }
 
     private static boolean isBlank(String text) {
@@ -84,6 +87,7 @@ public class MyWordAdapter extends ListAdapter<MyWord, MyWordAdapter.WordViewHol
         final TextView tvExample;
         final TextView tvExampleVi;
         final ImageButton btnSpeak;
+        final ImageButton btnDelete;
 
         WordViewHolder(@NonNull View itemView) {
             super(itemView);
@@ -93,6 +97,7 @@ public class MyWordAdapter extends ListAdapter<MyWord, MyWordAdapter.WordViewHol
             tvExample = itemView.findViewById(R.id.tvMyWordExample);
             tvExampleVi = itemView.findViewById(R.id.tvMyWordExampleVi);
             btnSpeak = itemView.findViewById(R.id.btnMyWordSpeak);
+            btnDelete = itemView.findViewById(R.id.btnMyWordDelete);
         }
     }
 }

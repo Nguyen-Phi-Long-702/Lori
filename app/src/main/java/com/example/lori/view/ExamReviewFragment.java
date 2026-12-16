@@ -45,25 +45,28 @@ public class ExamReviewFragment extends Fragment {
         LinearProgressIndicator progress = view.findViewById(R.id.progressExamReview);
 
         //Cùng cách ExamTakingActivity dùng ExamAudioPlayer: bấm lại đúng câu đang phát thì tạm dừng/phát tiếp
-        audioPlayer = new ExamAudioPlayer(requireContext(), new ExamAudioPlayer.Listener() {
-            @Override
-            public void onPlayingChanged(boolean playing) {
-            }
-
-            @Override
-            public void onProgress(long positionMs, long durationMs) {
-            }
-
-            @Override
-            public void onError() {
-                Toast.makeText(requireContext(), R.string.exam_audio_error, Toast.LENGTH_SHORT).show();
-            }
-        });
         ExamReviewAdapter adapter = new ExamReviewAdapter(audioUrl -> {
             if (audioUrl.equals(audioPlayer.getCurrentUrl())) {
                 audioPlayer.togglePlayPause();
             } else {
                 audioPlayer.load(audioUrl, 0L, true);
+            }
+        });
+        audioPlayer = new ExamAudioPlayer(requireContext(), new ExamAudioPlayer.Listener() {
+            @Override
+            public void onPlayingChanged(boolean playing) {
+                //Đang phát thì nút của câu đó hiện "Tạm dừng", ngược lại về "Nghe lại"
+                adapter.setPlayingUrl(playing ? audioPlayer.getCurrentUrl() : null);
+            }
+
+            @Override
+            public void onProgress(long positionMs, long durationMs) {
+                //Màn Xem lại không có thanh tiến trình, chỉ đổi nhãn nút
+            }
+
+            @Override
+            public void onError() {
+                Toast.makeText(requireContext(), R.string.exam_audio_error, Toast.LENGTH_SHORT).show();
             }
         });
         rvReview.setLayoutManager(new LinearLayoutManager(requireContext()));

@@ -2,6 +2,7 @@ package com.example.lori.viewmodel;
 
 import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -68,6 +69,32 @@ public class MyWordsViewModelTest {
 
         assertSame(ownWords, viewModel.getWords());
         verify(dao).adoptLegacy("user-a");
+    }
+
+    @Test
+    public void delete_removesTheWordOfTheSignedInAccount() {
+        LiveData<List<MyWord>> ownWords = new MutableLiveData<>();
+        when(session.getUserId()).thenReturn("user-a");
+        when(dao.observeByOwner("user-a")).thenReturn(ownWords);
+        MyWordsViewModel viewModel = new MyWordsViewModel(application);
+        MyWord word = new MyWord();
+        word.id = 7;
+
+        viewModel.delete(word);
+
+        verify(dao).deleteByIdAndOwner(7, "user-a");
+    }
+
+    @Test
+    public void delete_withoutAnAccount_doesNothing() {
+        when(session.getUserId()).thenReturn(null);
+        MyWordsViewModel viewModel = new MyWordsViewModel(application);
+        MyWord word = new MyWord();
+        word.id = 7;
+
+        viewModel.delete(word);
+
+        verify(dao, never()).deleteByIdAndOwner(anyInt(), anyString());
     }
 
     @Test

@@ -85,5 +85,15 @@
             android:padding="8dp"
             android:src="@drawable/ic_speaker"
             app:tint="?attr/colorPrimary" />
+
+        <ImageButton
+            android:id="@+id/btnMyWordDelete"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/cd_my_word_delete"
+            android:padding="8dp"
+            android:src="@drawable/ic_action_delete"
+            app:tint="?attr/colorOnSurfaceVariant" />
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

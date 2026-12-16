@@ -24,6 +24,10 @@ public interface MyWordDao {
     @Query("UPDATE OR IGNORE my_words SET owner_id = :ownerId WHERE owner_id = ''")
     int adoptLegacy(String ownerId);
 
+    //Xóa một từ của tài khoản. Có owner_id để không xóa nhầm từ của tài khoản khác; trả số dòng đã xóa
+    @Query("DELETE FROM my_words WHERE id = :id AND owner_id = :ownerId")
+    int deleteByIdAndOwner(int id, String ownerId);
+
     //Dùng để kiểm tra trong test
     @Query("SELECT COUNT(*) FROM my_words")
     int count();

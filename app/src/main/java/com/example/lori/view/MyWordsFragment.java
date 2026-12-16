@@ -9,6 +9,7 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.Navigation;
@@ -16,6 +17,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.lori.R;
+import com.example.lori.data.local.entity.MyWord;
 import com.example.lori.utils.SpeechHelper;
 import com.example.lori.viewmodel.MyWordsViewModel;
 
@@ -44,7 +46,17 @@ public class MyWordsFragment extends Fragment {
         view.findViewById(R.id.btnBackMyWords)
                 .setOnClickListener(v -> Navigation.findNavController(v).navigateUp());
 
-        MyWordAdapter adapter = new MyWordAdapter(this::speak);
+        MyWordAdapter adapter = new MyWordAdapter(new MyWordAdapter.Listener() {
+            @Override
+            public void onSpeak(String word) {
+                speak(word);
+            }
+
+            @Override
+            public void onDelete(MyWord word) {
+                confirmDelete(viewModel, word);
+            }
+        });
         rvWords.setLayoutManager(new LinearLayoutManager(requireContext()));
         rvWords.setAdapter(adapter);
 
@@ -52,6 +64,16 @@ public class MyWordsFragment extends Fragment {
             adapter.submitList(words);
             tvEmpty.setVisibility(words == null || words.isEmpty() ? View.VISIBLE : View.GONE);
         });
+    }
+
+    //Hỏi xác nhận để không xóa nhầm. Xóa xong danh sách tự cập nhật (LiveData từ Room)
+    private void confirmDelete(MyWordsViewModel viewModel, MyWord word) {
+        new AlertDialog.Builder(requireContext())
+                .setTitle(R.string.my_words_delete_title)
+                .setMessage(getString(R.string.my_words_delete_message_format, word.word))
+                .setNegativeButton(R.string.my_words_delete_cancel, null)
+                .setPositiveButton(R.string.my_words_delete_confirm, (dialog, which) -> viewModel.delete(word))
+                .show();
     }
 
     private void speak(String word) {
