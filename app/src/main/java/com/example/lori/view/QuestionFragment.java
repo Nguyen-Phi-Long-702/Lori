@@ -222,6 +222,9 @@ public class QuestionFragment extends Fragment {
         if (saved != null) {
             etFillBlank.setText(saved);
         }
+        //Hết giờ ViewModel không nhận thêm đáp án nên khóa luôn ô nhập
+        viewModel.getTimeUp().observe(getViewLifecycleOwner(),
+                timeUp -> etFillBlank.setEnabled(!Boolean.TRUE.equals(timeUp)));
         etFillBlank.addTextChangedListener(new TextWatcher() {
             @Override
             public void beforeTextChanged(CharSequence s, int start, int count, int after) {

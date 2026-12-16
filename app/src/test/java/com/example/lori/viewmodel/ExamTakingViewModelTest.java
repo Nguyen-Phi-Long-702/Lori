@@ -577,6 +577,50 @@ public class ExamTakingViewModelTest {
         assertNull(viewModel.getSubmitError().getValue());
     }
 
+    @Test
+    public void setAnswer_afterTimeUp_isIgnoredEvenWhenTheAutoSubmitFailed() {
+        loadToeic();
+        viewModel.setAnswer("q1", "A");
+        when(examRepository.submit(eq(EXAM_ID), any(SubmitExamRequest.class)))
+                .thenReturn(resultOf(ApiResult.timeout()));
+
+        viewModel.onTimeUp();
+        viewModel.clearSubmitError();
+        viewModel.setAnswer("q1", "B");
+        viewModel.setAnswer("q2", "C");
+
+        assertEquals("A", viewModel.getAnswer("q1"));
+        assertNull(viewModel.getAnswer("q2"));
+        assertEquals(1, viewModel.getAnsweredCount());
+    }
+
+    @Test
+    public void load_viewModelClearedWhileLoadingDetail_doesNotStartTheExam() {
+        MutableLiveData<ApiResult<ExamDetailResponse>> pending = new MutableLiveData<>();
+        when(examRepository.detail(EXAM_ID)).thenReturn(pending);
+        viewModel.load(EXAM_ID);
+
+        viewModel.onCleared();
+        pending.setValue(ApiResult.success(toeicDetail(), 200));
+
+        verify(examRepository, never()).start(any());
+        assertNull(viewModel.getQuestions().getValue());
+    }
+
+    @Test
+    public void load_viewModelClearedWhileStarting_doesNotShowTheExamOrRunTheTimer() {
+        MutableLiveData<ApiResult<StartExamResponse>> pending = new MutableLiveData<>();
+        when(examRepository.detail(EXAM_ID)).thenReturn(resultOf(ApiResult.success(toeicDetail(), 200)));
+        when(examRepository.start(EXAM_ID)).thenReturn(pending);
+        viewModel.load(EXAM_ID);
+
+        viewModel.onCleared();
+        pending.setValue(ApiResult.success(started("tok-1"), 200));
+
+        assertNull(viewModel.getQuestions().getValue());
+        assertNull(viewModel.getRemainingSeconds().getValue());
+    }
+
     //Hàm dùng chung
 
     //Mỗi lần gọi tạo ViewModel mới (và Repository giả mới) để test không dính trạng thái của lần trước

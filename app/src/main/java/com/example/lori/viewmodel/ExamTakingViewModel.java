@@ -80,6 +80,8 @@ public class ExamTakingViewModel extends AndroidViewModel {
     //Mã phiên làm bài do Backend cấp ở /start; gửi lại khi nộp bài (dùng một lần, chống nộp lặp). null = chưa bắt đầu
     private String sessionToken;
     private CountDownTimer timer;
+    //true sau khi ViewModel bị hủy: phản hồi mạng đến muộn không được dựng đề hay chạy đồng hồ nữa
+    private boolean cleared;
     //Vị trí đang nghe dở của một file audio, để xoay màn hình hoặc quay lại app thì nghe tiếp
     private String savedAudioUrl;
     private long savedAudioPositionMs;
@@ -118,6 +120,9 @@ public class ExamTakingViewModel extends AndroidViewModel {
     }
 
     private void handleDetail(ApiResult<ExamDetailResponse> result) {
+        if (cleared) {
+            return;
+        }
         if (result.isPremiumRequired()) {
             failLoading(R.string.exam_taking_error_premium);
             return;
@@ -146,6 +151,9 @@ public class ExamTakingViewModel extends AndroidViewModel {
     //Kết quả của /start: có token thì mới hiện đề và bắt đầu đếm ngược
     private void handleStart(ExamDetailResponse detail, List<ExamQuestionItem> items,
                              ApiResult<StartExamResponse> result) {
+        if (cleared) {
+            return;
+        }
         if (result.isPremiumRequired()) {
             failLoading(R.string.exam_taking_error_premium);
             return;
@@ -265,13 +273,17 @@ public class ExamTakingViewModel extends AndroidViewModel {
 
             @Override
             public void onFinish() {
-                remainingSeconds.setValue(0L);
-                timerWarning.setValue(true);
-                timeUp.setValue(true);
-                //Hết giờ: tự nộp bài như thu bài ở phòng thi thật
-                submit();
+                onTimeUp();
             }
         }.start();
+    }
+
+    //Hết giờ: khóa đáp án (setAnswer bỏ qua từ đây) rồi tự nộp bài như thu bài ở phòng thi thật
+    void onTimeUp() {
+        remainingSeconds.setValue(0L);
+        timerWarning.setValue(true);
+        timeUp.setValue(true);
+        submit();
     }
 
     //Chuyển tới câu ở vị trí position (vuốt trang, chạm ô số, nút Câu tiếp theo)
@@ -307,6 +319,9 @@ public class ExamTakingViewModel extends AndroidViewModel {
 
     //Lưu đáp án của một câu. answer rỗng/null = xóa đáp án. Đáp án được cắt khoảng trắng hai đầu
     public void setAnswer(String questionId, String answer) {
+        if (Boolean.TRUE.equals(timeUp.getValue())) {
+            return;
+        }
         Map<String, String> updated = new HashMap<>(answers.getValue());
         String trimmed = answer == null ? "" : answer.trim();
         if (trimmed.isEmpty()) {
@@ -432,6 +447,7 @@ public class ExamTakingViewModel extends AndroidViewModel {
 
     @Override
     protected void onCleared() {
+        cleared = true;
         if (timer != null) {
             timer.cancel();
         }
