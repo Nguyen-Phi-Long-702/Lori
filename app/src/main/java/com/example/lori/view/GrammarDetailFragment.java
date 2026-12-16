@@ -6,6 +6,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.webkit.WebView;
+import android.webkit.WebViewClient;
 import android.widget.ImageButton;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -33,6 +34,7 @@ public class GrammarDetailFragment extends Fragment {
     private TextView tvEyebrow;
     private TextView tvLessonTitle;
     private LinearLayout llExamples;
+    private LinearLayout llAfterContent;
     private MaterialButton btnComplete;
     private MaterialButton btnStartQuiz;
     private int lessonId;
@@ -55,6 +57,7 @@ public class GrammarDetailFragment extends Fragment {
         tvLessonTitle = view.findViewById(R.id.tvGrammarLessonTitle);
         webViewContent = view.findViewById(R.id.webViewGrammarContent);
         llExamples = view.findViewById(R.id.llGrammarExamples);
+        llAfterContent = view.findViewById(R.id.llGrammarAfterContent);
         btnComplete = view.findViewById(R.id.btnGrammarComplete);
         btnStartQuiz = view.findViewById(R.id.btnGrammarStartQuiz);
 
@@ -69,6 +72,13 @@ public class GrammarDetailFragment extends Fragment {
                     .navigate(R.id.action_grammarDetailFragment_to_quizFragment, quizArgs);
         });
         webViewContent.setBackgroundColor(Color.TRANSPARENT);
+        //Ẩn ví dụ và nút cho tới khi lý thuyết hiện xong, để nội dung tải trễ không đẩy nút xuống
+        webViewContent.setWebViewClient(new WebViewClient() {
+            @Override
+            public void onPageFinished(WebView view, String url) {
+                llAfterContent.setVisibility(View.VISIBLE);
+            }
+        });
 
         viewModel = new ViewModelProvider(this).get(GrammarViewModel.class);
         viewModel.loadLesson(lessonId);
@@ -131,17 +141,15 @@ public class GrammarDetailFragment extends Fragment {
             tvSentenceEn.setText(example.sentenceEn);
             tvSentenceVi.setText(example.sentenceVi);
 
-            if (example.isCorrect) {
-                tvWrongLabel.setVisibility(View.GONE);
-                tvExplanation.setVisibility(View.GONE);
+            tvWrongLabel.setVisibility(example.isCorrect ? View.GONE : View.VISIBLE);
+            if (example.explanation != null && !example.explanation.isEmpty()) {
+                tvExplanation.setVisibility(View.VISIBLE);
+                tvExplanation.setText(example.explanation);
+                tvExplanation.setTextColor(resolveThemeColor(example.isCorrect
+                        ? com.google.android.material.R.attr.colorOnSurfaceVariant
+                        : androidx.appcompat.R.attr.colorError));
             } else {
-                tvWrongLabel.setVisibility(View.VISIBLE);
-                if (example.explanation != null && !example.explanation.isEmpty()) {
-                    tvExplanation.setVisibility(View.VISIBLE);
-                    tvExplanation.setText(example.explanation);
-                } else {
-                    tvExplanation.setVisibility(View.GONE);
-                }
+                tvExplanation.setVisibility(View.GONE);
             }
             llExamples.addView(exampleView);
         }
