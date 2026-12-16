@@ -2496,7 +2496,7 @@ Tổng: `1` lỗi mới (Critical `0`, High `0`, Medium `0`, Low `1`).
 - APK debug mới đã cài lên AVD `Pixel_4` (`emulator-5554`); kiểm thử thủ công từng màn hình UI, TalkBack và `webcam0`/máy thật chưa thực hiện trong phiên này.
 
 ### 54.4 Giới hạn đã biết sau mục này
-- `L54-01` Đổi mật khẩu (`ChangePasswordFragment`) vẫn gọi `logout()` nên xóa tiến trình chưa đồng bộ; chỉ nút Đăng xuất ở Cài đặt có cảnh báo (LORI-14).
+- `L54-01` (đã xử lý ở mục 56, RR-06) Đổi mật khẩu đi qua `requestLogout()` nên hỏi lại khi còn tiến độ chưa đồng bộ.
 - `L54-02` Nhắc học dùng `PeriodicWorkRequest` 24 giờ: giờ bắn có thể lệch vài phút đến vài chục phút do hệ điều hành; chưa đo việc bắn lúc 20:00 qua đêm trên thiết bị thật (LORI-06).
 - `L54-03` Nghĩa xúc phạm: chỉ xử lý mục `apple` mà báo cáo nêu, chưa quét các nghĩa khác trong từ điển; AI Service giữ bản sao `dictionary.db` riêng nên không có nhãn này (LORI-03).
 - `L54-04` Nhận diện ảnh: YOLOv8n vẫn gắn nhầm nhãn (chai→toilet/vase, điện thoại→remote…); chỉ giảm bằng cách không tick sẵn vật dưới 50% (LORI-04).
@@ -2541,5 +2541,45 @@ Tổng: `1` lỗi mới (Critical `0`, High `0`, Medium `0`, Low `1`).
 - `L55-03` `HTTP 503` một lần ở IELTS Speaking là timeout 25 giây của provider (`L17-07`), không sửa mã.
 - `L55-04` Từ điển: chỉ xử lý 153 dòng `word_definitions` mồ côi; `pronunciations` (3.513 dòng) và `word_relations` (100 dòng) cũng có dòng trỏ tới `word_id` không còn trong `words`, chưa xử lý vì không hiện lên giao diện; `ai-service/data/dictionary.db` không vá (LORI-1210-03).
 - `L55-05` LORI-1210-05 chỉ ảnh hưởng bộ test instrumentation, chưa quan sát ở phiên dùng thông thường; đã xác nhận dấu vết trong log cũ, chưa tái hiện lại ở 1 lần chạy trước khi sửa.
-- Các giới hạn `L54-01`..`L54-03`, `L54-05`..`L54-09` ở mục 54.4 vẫn giữ nguyên.
+- Các giới hạn `L54-02`, `L54-03`, `L54-05`..`L54-09` ở mục 54.4 vẫn giữ nguyên (`L54-01` đã xử lý ở mục 56).
+
+---
+
+## 56. Xử lý báo cáo kiểm thử ngày 12/12/2026 (64 mã)
+
+- Phạm vi: 52 phát hiện `ND-01`..`ND-12`, `CN-01`..`CN-10`, `UX-01`..`UX-25`, `AI-01`..`AI-05`, 3 lỗi Lint `KT-01`..`KT-03` và 9 rủi ro `RR-01`..`RR-09` của `Bao_cao_kiem_thu_Lori_2026-12-12.md`. Thay đổi đã thực hiện trong repo (17 commit phần mã và tài nguyên): dữ liệu từ điển (`DictionaryPatch`), Backend (`ExamService`, `ExpService`, nới truy vấn bài tập AI `findTop30...`), AI Service (dịch, nhận diện ảnh, bộ kiểm bài tập, prompt), script nhập đề IELTS (`tools/exam-import/ielts_to_sql.py`), Android (quiz, hồ sơ, trang chủ, dịch, từ vựng của tôi, làm bài thi, đăng nhập, giao diện). Phần dữ liệu trên Neon/Supabase Storage (`ND-03`, `ND-04`) và kiểm tra trực tiếp trên cloud Render/Vercel sau deploy chưa thực hiện trong phiên này do thiếu biến môi trường/quyền truy cập và chưa push nhánh lên cloud.
+
+### 56.1 Kết quả từng hạng mục
+
+Mỗi mã đã được đối chiếu với code/dữ liệu; kết luận và cách xử lý từng mã nằm ở bảng "Bảng kết luận 64 mã" trong tài liệu tổng quan của đợt xử lý báo cáo ngày 12/12. Các mục sửa mã nguồn/script trong repo đã áp dụng đầy đủ; phần nạp dữ liệu đề IELTS (14 câu và ảnh bản đồ lên Supabase Storage/Neon) và các ca kiểm thử thủ công đòi hỏi phiên đăng nhập hoặc cloud đã deploy (như `UX-16` đo `bottom_nav`, `UX-17`, `UX-23`, nhánh `UX-25`, Bước 5.8 AI trên cloud) chưa thực hiện hoặc không tái hiện được trên môi trường cục bộ không có phiên đăng nhập/socket Docker đầy đủ. Mã không sửa được ghi ở 56.3.
+
+### 56.2 Test code (ngày 16/12/2026)
+
+- Android `:app:testDebugUnitTest`: `167` đạt (`26` lớp, `0` lỗi, `0` bỏ qua; mốc trước khi sửa: `138`).
+- Android `:app:lintDebug`: `0` lỗi (`155` cảnh báo; trước khi sửa: `3` lỗi `KT-01`..`KT-03`).
+- Android `:app:assembleDebug`: `BUILD SUCCESSFUL`.
+- AI Service (Docker, `python -m pytest -q`): `525` đạt (`0` lỗi; mốc trước khi sửa: `512`).
+- Backend (Docker, `mvn -B test '-Dtest=!AuthControllerIntegrationTest,!LearningEngineIntegrationTest,!MainFlowIntegrationTest'`): `354` đạt, `0` lỗi, `0` bỏ qua (`3` lớp tích hợp Testcontainers lỗi môi trường thiếu `/var/run/docker.sock` khi chạy `mvn -B test` đầy đủ: `Tests run: 357, Failures: 0, Errors: 3, Skipped: 0`; chạy đủ trên GitHub Actions sau khi push `main`).
+
+### 56.3 Giới hạn đã biết sau mục này
+
+- `L56-01` 1.844/2.880 thẻ từ vựng theo chủ đề không có phiên âm; dự án không có nguồn IPA để đối chiếu nên không tự viết hàng loạt. Thẻ vẫn học được (ND-07).
+- `L56-02` 663/670 lời giải của quiz từ vựng chỉ nhắc lại nghĩa; chưa viết lại vì không có nguồn nội dung để viết đúng (UX-01).
+- `L56-03` Lưới 30 ngày ở Hồ sơ vẫn vẽ từ tiến độ trên máy, nên ngày chỉ nộp đề (không học bài) không được tô dù streak lấy từ Backend đã tính ngày đó (CN-03).
+- `L56-04` Bài thi không trả lời câu nào vẫn gọi AI Service một lần (tốn một lượt hạn mức); app không còn hiển thị chữ AI viết cho trường hợp này (CN-06).
+- `L56-05` Nếu người dùng sửa chữ trong lúc đang chờ bản dịch, bản dịch của chữ cũ về sau vẫn hiện cho tới lần sửa kế tiếp (CN-09, UX-21).
+- `L56-06` Nguyên nhân CameraX không phản hồi trên camera ảo chưa xác định; app chỉ mở khóa nút chụp sau thời gian chờ để người dùng thử lại (CN-10).
+- `L56-07` Nghĩa của vật thể nhận diện ảnh không chọn theo cảnh trong ảnh; 20 từ thiếu hoặc hỏng phiên âm nên không hiện dòng IPA (UX-03).
+- `L56-08` Dải số câu trong đề phân biệt trạng thái bằng màu và độ sáng, không thêm biểu tượng (UX-11).
+- `L56-09` Nhãn nút xem mật khẩu cố định theo thành phần Material; chưa nghe lại bằng TalkBack (UX-13).
+- `L56-10` Hình minh họa các trang giới thiệu chưa cùng kiểu nét và chưa có ví dụ thẻ từ (nhận xét thẩm mỹ, theo bản mẫu UI) (UX-12).
+- `L56-11` Ở biểu mẫu đăng ký, nút Google nằm dưới màn hình đầu tiên, cuộn mới thấy hẳn (UX-14).
+- `L56-12` Bộ biểu tượng còn nhiều kiểu (Material Symbols, Phosphor, emoji); chưa thống nhất lại (UX-17).
+- `L56-13` Khối giới thiệu của trang AI Tutor lặp tên tính năng, theo đúng bản mẫu UI v7 (UX-23).
+- `L56-15` Từ vựng cũ của DB phiên bản 2 (không lưu chủ) do tài khoản đầu tiên mở "Từ vựng của tôi" sau nâng cấp nhận; chỉ ảnh hưởng máy đã cài bản cũ (RR-07).
+- `L56-16` Đã tắt sao lưu tự động (`allowBackup=false`); muốn bật lại phải viết quy tắc include/exclude và thử khôi phục thật (RR-09).
+- `L56-17` Câu hỏi mở màn của giám khảo IELTS Speaking có thể giống nhau giữa các lần (AI-02).
+- `L56-18` AI-05 không xử lý (cần đổi dữ liệu đầu vào của bước phân tích). Luật prompt ở AI-01, AI-02, AI-04 chỉ giảm khả năng lỗi, không bảo đảm; nội dung do mô hình sinh ra (AI-05, AI-01, AI-04).
+- Lưu ý kiểm chứng `UX-16`: Code `MainActivity.java` và `activity_main.xml` không đệm 2 lần; chưa đo được trực tiếp chiều cao `bottom_nav` qua `uiautomator` trên AVD do chưa có phiên đăng nhập nên không ghi `L56-14`.
+- Lưu ý dữ liệu chưa chạy trên hạ tầng thật: Script `tools/exam-import/ielts_to_sql.py` đã sửa và chạy thử sinh SQL thành công, nhưng việc chạy SQL lên Neon (14 câu) và upload ảnh bản đồ lên Supabase Storage (`ND-03`, `ND-04`), cũng như chạy lại 3 kịch bản AI trên cloud sau khi push/deploy chưa thực hiện trong phiên này.
 
