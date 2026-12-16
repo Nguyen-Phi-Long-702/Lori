@@ -12,6 +12,11 @@ logger = logging.getLogger(__name__)
 MAX_OBJECTS = 5
 
 
+# 4.058 phien am trong dictionary.db cua tu ghep bi mat phan dau (vd "microwave" -> "/.ˌweɪv/"): thieu IPA con hon hien IPA sai
+def _usable_ipa(ipa: str | None) -> str | None:
+    return None if ipa and ipa.startswith("/.") else ipa
+
+
 # Khong qua sanitize_input: payload chi co anh, tu nhan dien la ten lop co dinh cua YOLO, khong co van ban cua hoc vien
 def image_workflow(provider: AiProvider, payload: dict) -> dict:
     # detect_objects tra theo do tin cay giam dan; moi tu chi giu vat co do tin cay cao nhat
@@ -26,7 +31,7 @@ def image_workflow(provider: AiProvider, payload: dict) -> dict:
         objects.append(
             {
                 "word": word,
-                "ipa": entry["ipa"] if entry else None,
+                "ipa": _usable_ipa(entry["ipa"]) if entry else None,
                 "meaning": OBJECT_MEANINGS.get(word) or entry["definitions"][0]["meaning"],
                 "confidence": detection.confidence,
                 "box": {"x": detection.x, "y": detection.y, "width": detection.width, "height": detection.height},

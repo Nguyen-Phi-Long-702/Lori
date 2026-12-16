@@ -29,6 +29,11 @@ OBJECT_MEANINGS = {
     "dining table": "bàn ăn",
     "teddy bear": "gấu bông",
     "hair dryer": "máy sấy tóc",
+    "bed": "cái giường",
+    "refrigerator": "tủ lạnh",
+    "oven": "lò nướng",
+    "sink": "bồn rửa",
+    "toilet": "bồn cầu",
 }
 
 # Ten lop COCO viet sai chinh ta -> tu dung de hien thi va tra tu dien

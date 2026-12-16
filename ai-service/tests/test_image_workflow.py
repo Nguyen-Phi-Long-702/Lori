@@ -73,6 +73,25 @@ def test_word_with_its_own_meaning_ignores_the_dictionary_and_missing_ipa_is_nul
     assert (item["word"], item["ipa"], item["meaning"]) == ("hair dryer", None, "máy sấy tóc")
 
 
+def test_ipa_missing_its_first_part_is_dropped(detect, monkeypatch):
+    monkeypatch.setattr(
+        workflow_module, "lookup_word", lambda word: {"ipa": "/.ˌweɪv/", "definitions": [{"meaning": "x"}]}
+    )
+    detect(Detection("microwave", 0.9, 0, 0, 1, 1))
+    [item] = run(MockProvider(reply="{}"))["objects"]
+    assert (item["word"], item["ipa"], item["meaning"]) == ("microwave", None, "lò vi sóng")
+
+
+@pytest.mark.parametrize("word, meaning", [("bed", "cái giường"), ("refrigerator", "tủ lạnh")])
+def test_household_object_uses_its_short_meaning_instead_of_the_dictionary_sentence(detect, monkeypatch, word, meaning):
+    monkeypatch.setattr(
+        workflow_module, "lookup_word", lambda w: {"ipa": "/x/", "definitions": [{"meaning": "Cái giường: cái đồ gỗ cho ngủ."}]}
+    )
+    detect(Detection(word, 0.9, 0, 0, 1, 1))
+    [item] = run(MockProvider(reply="{}"))["objects"]
+    assert (item["ipa"], item["meaning"]) == ("/x/", meaning)
+
+
 def test_same_word_keeps_only_the_most_confident_detection_and_order_is_kept(detect):
     detect(CAT, BOTTLE, Detection("cat", 0.5, 0, 0, 1, 1))
     objects = run()["objects"]
