@@ -6,6 +6,7 @@ import android.view.LayoutInflater;
 import android.widget.LinearLayout;
 
 import com.example.lori.R;
+import com.example.lori.utils.PremiumManager;
 
 public class PremiumBadgeView extends LinearLayout {
 
@@ -32,5 +33,9 @@ public class PremiumBadgeView extends LinearLayout {
         int paddingV = (int) (3 * getResources().getDisplayMetrics().density);
         setPadding(paddingH, paddingV, paddingH, paddingV);
         LayoutInflater.from(getContext()).inflate(R.layout.view_premium_badge, this, true);
+        //Đã là Premium thì không cần nhãn báo tính năng trả phí
+        if (!isInEditMode() && PremiumManager.isPremium(getContext())) {
+            setVisibility(GONE);
+        }
     }
 }

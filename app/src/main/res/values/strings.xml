@@ -33,6 +33,7 @@
 
     <string name="onboarding_skip">Bỏ qua</string>
     <string name="onboarding_next">Tiếp tục →</string>
+    <string name="onboarding_start">Bắt đầu →</string>
     <string name="onboarding_title_1">67 chủ đề từ vựng</string>
     <string name="onboarding_desc_1">Flashcard lật, phát âm chuẩn, học theo chủ đề gần gũi đời sống — mọi lúc, kể cả khi không có mạng.</string>
     <string name="onboarding_title_2">Từ điển 118.000+ từ</string>
@@ -202,7 +203,7 @@
     <string name="auth_label_email">Email</string>
     <string name="auth_hint_email">ban@email.com</string>
     <string name="auth_label_password">Mật khẩu</string>
-    <string name="auth_hint_password">••••••••</string>
+    <string name="auth_hint_password">Nhập mật khẩu</string>
     <string name="auth_label_confirm_password">Xác nhận mật khẩu</string>
     <string name="auth_hint_confirm_password">Nhập lại mật khẩu</string>
     <string name="auth_login_button">Đăng nhập</string>
@@ -213,6 +214,7 @@
     <string name="auth_google_button">Tiếp tục với Google</string>
     <string name="auth_error_google_failed">Đăng nhập Google không thành công. Vui lòng thử lại</string>
     <string name="auth_error_google_no_account">Thiết bị chưa có tài khoản Google. Hãy thêm tài khoản trong Cài đặt của thiết bị</string>
+    <string name="auth_error_google_unavailable">Dịch vụ Google trên máy chưa sẵn sàng. Hãy kiểm tra Google Play services và tài khoản Google, hoặc đăng nhập bằng email</string>
     <string name="auth_error_google_not_configured">Chưa cấu hình GOOGLE_WEB_CLIENT_ID trong local.properties</string>
     <string name="settings_logout_title">Đăng xuất</string>
     <string name="settings_logout_desc">Thoát khỏi tài khoản trên thiết bị này</string>
@@ -480,7 +482,7 @@
     <!-- Màn Hỏi đáp với AI Tutor -->
     <string name="nav_label_ai_chat">Trợ lý AI</string>
     <string name="ai_chat_title">Trợ lý AI</string>
-    <string name="ai_chat_subtitle">Chỉ hỗ trợ tiếng Anh</string>
+    <string name="ai_chat_subtitle">Hỗ trợ học tiếng Anh</string>
     <string name="ai_chat_welcome">Xin chào! Mình là trợ lý học tiếng Anh của Lori. Hỏi mình bất cứ điều gì về từ vựng, ngữ pháp hoặc cách phát âm nhé! 👋</string>
     <string name="ai_chat_input_hint">Nhập câu hỏi về tiếng Anh...</string>
     <string name="ai_chat_truncated_note">Câu trả lời đã được rút gọn vì quá dài</string>

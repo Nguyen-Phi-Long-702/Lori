@@ -58,11 +58,12 @@ public class OnboardingActivity extends AppCompatActivity {
         buildDots();
         updateDots(0);
 
-        //Cập nhật trạng thái các chấm theo slide hiện tại
+        //Cập nhật các chấm và nhãn nút theo slide hiện tại; slide cuối đổi nhãn vì bấm vào là sang màn Đăng nhập
         viewPager.registerOnPageChangeCallback(new ViewPager2.OnPageChangeCallback() {
             @Override
             public void onPageSelected(int position) {
                 updateDots(position);
+                btnNext.setText(position == slideCount - 1 ? R.string.onboarding_start : R.string.onboarding_next);
             }
         });
 

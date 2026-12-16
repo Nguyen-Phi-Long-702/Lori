@@ -15,6 +15,7 @@ import androidx.credentials.GetCredentialRequest;
 import androidx.credentials.GetCredentialResponse;
 import androidx.credentials.exceptions.GetCredentialCancellationException;
 import androidx.credentials.exceptions.GetCredentialException;
+import androidx.credentials.exceptions.GetCredentialProviderConfigurationException;
 import androidx.credentials.exceptions.NoCredentialException;
 
 import com.example.lori.BuildConfig;
@@ -102,6 +103,9 @@ public final class GoogleSignInHelper {
             callback.onCancelled();
         } else if (e instanceof NoCredentialException) {
             callback.onError(R.string.auth_error_google_no_account);
+        } else if (e instanceof GetCredentialProviderConfigurationException) {
+            Log.e(TAG, "Nhà cung cấp đăng nhập Google chưa sẵn sàng: " + e.getMessage());
+            callback.onError(R.string.auth_error_google_unavailable);
         } else {
             //Ghi log để dò lỗi cấu hình (SHA-1, package, Test users…): lọc Logcat theo thẻ GoogleSignIn
             Log.e(TAG, "Đăng nhập Google lỗi: " + e.getClass().getSimpleName() + " - " + e.getMessage());
