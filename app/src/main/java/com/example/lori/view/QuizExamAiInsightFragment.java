@@ -56,7 +56,7 @@ public class QuizExamAiInsightFragment extends Fragment {
         View scroll = view.findViewById(R.id.scrollAiInsight);
         View cardSummary = view.findViewById(R.id.cardAiInsightSummary);
         TextView tvSummary = view.findViewById(R.id.tvAiInsightSummary);
-        View tvNoWeak = view.findViewById(R.id.tvAiInsightNoWeak);
+        TextView tvNoWeak = view.findViewById(R.id.tvAiInsightNoWeak);
         View tvWeakTitle = view.findViewById(R.id.tvAiInsightWeakTitle);
         LinearLayout llWeak = view.findViewById(R.id.llAiInsightWeak);
         View tvPatternsTitle = view.findViewById(R.id.tvAiInsightPatternsTitle);
@@ -104,6 +104,7 @@ public class QuizExamAiInsightFragment extends Fragment {
 
             cardSummary.setVisibility(hasSummary ? View.VISIBLE : View.GONE);
             tvSummary.setText(insight.summary);
+            tvNoWeak.setText(insight.hasData ? R.string.ai_insight_no_weak : R.string.ai_insight_no_data);
             tvNoWeak.setVisibility(hasWeak ? View.GONE : View.VISIBLE);
             tvWeakTitle.setVisibility(hasWeak ? View.VISIBLE : View.GONE);
             tvPatternsTitle.setVisibility(hasPatterns ? View.VISIBLE : View.GONE);

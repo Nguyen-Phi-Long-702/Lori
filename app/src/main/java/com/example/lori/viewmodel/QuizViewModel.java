@@ -49,6 +49,8 @@ public class QuizViewModel extends AndroidViewModel {
 
     //Tải danh sách câu hỏi theo loại quiz + id chủ đề/bài học. getVocabQuizByTopic/getGrammarQuizByLesson là hàm đồng bộ nên bắt buộc chạy nền.
     public void loadQuiz(String quizType, int itemId, String itemTitle) {
+        //Fragment dựng lại view (xoay màn hình) sẽ gọi lại hàm này: đã nạp rồi thì giữ nguyên câu hỏi, thứ tự lựa chọn và đáp án đã chọn
+        if (this.quizType != null) return;
         this.quizType = quizType;
         this.itemId = itemId;
         this.itemTitle.setValue(itemTitle);

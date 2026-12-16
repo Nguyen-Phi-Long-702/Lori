@@ -120,7 +120,9 @@ public class AiExerciseFragment extends Fragment {
         btnCheck.setOnClickListener(v -> {
             //Ẩn bàn phím để thấy ngay phần giải thích bên dưới
             hideKeyboard(v);
-            viewModel.answerText(etAnswer.getText().toString());
+            if (!viewModel.answerText(etAnswer.getText().toString())) {
+                etAnswer.setError(getString(R.string.ai_exercise_answer_required));
+            }
         });
         for (int i = 0; i < optionButtons.length; i++) {
             int optionIndex = i;

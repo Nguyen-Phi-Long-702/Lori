@@ -4,9 +4,11 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.Mockito.after;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.timeout;
@@ -103,6 +105,21 @@ public class QuizViewModelTest {
         assertEquals(new HashSet<>(Arrays.asList("Đáp án A", "Đáp án B", "Đáp án C", "Đáp án D")),
                 new HashSet<>(options));
         assertEquals("Đáp án B", options.get("ABCD".indexOf(question.correctAnswer)));
+    }
+
+    @Test
+    public void loadQuiz_calledAgainAfterViewRecreated_keepsQuestionsAndSelectedAnswer() throws InterruptedException {
+        loadVocab(vocabQuiz("Q1", "A"), vocabQuiz("Q2", "B"));
+        viewModel.selectAnswer("B");
+        List<QuizQuestion> loaded = viewModel.getQuestions().getValue();
+
+        viewModel.loadQuiz(QuizViewModel.TYPE_VOCAB, TOPIC_ID, "Animals");
+
+        //after(300): chờ để lần nạp thừa (nếu còn) kịp chạy trên luồng nền rồi mới kiểm tra
+        verify(quizDao, after(300).times(1)).getVocabQuizByTopic(TOPIC_ID);
+        assertSame(loaded, viewModel.getQuestions().getValue());
+        assertEquals("B", viewModel.getSelectedAnswer().getValue());
+        assertEquals(Integer.valueOf(1), viewModel.getIncorrectCount().getValue());
     }
 
     @Test

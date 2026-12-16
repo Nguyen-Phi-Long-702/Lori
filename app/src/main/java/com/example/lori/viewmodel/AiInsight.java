@@ -30,13 +30,17 @@ public final class AiInsight {
     public final List<WeakRow> weakRows;
     public final List<String> patterns;
     public final List<AiRecommendation> recommendations;
+    //false = chưa có câu nào được trả lời nên không đủ dữ liệu để nhận xét. Khác "làm đúng hết": hasData = true và không có chỗ yếu
+    public final boolean hasData;
 
-    private AiInsight(String summary, List<WeakRow> weakRows, List<String> patterns,
+    private AiInsight(boolean hasData, String summary, List<WeakRow> weakRows, List<String> patterns,
                       List<AiRecommendation> recommendations) {
-        this.summary = summary;
+        this.hasData = hasData;
+        //Không có dữ liệu thì bỏ phần AI viết: AI không có gì để dựa vào nên dễ nói điều không có căn cứ
+        this.summary = hasData ? summary : null;
         this.weakRows = weakRows;
-        this.patterns = patterns == null ? Collections.emptyList() : patterns;
-        this.recommendations = recommendations == null ? Collections.emptyList() : recommendations;
+        this.patterns = patterns == null || !hasData ? Collections.emptyList() : patterns;
+        this.recommendations = recommendations == null || !hasData ? Collections.emptyList() : recommendations;
     }
 
     //Quiz có câu sai thì có đúng một chỗ yếu là chính quiz đó; làm đúng hết thì không có
@@ -46,10 +50,12 @@ public final class AiInsight {
             rows.add(new WeakRow(response.title, response.incorrectCount,
                     response.correctCount + response.incorrectCount));
         }
-        return new AiInsight(response.summary, rows, response.patterns, response.recommendations);
+        boolean hasData = response.correctCount + response.incorrectCount > 0;
+        return new AiInsight(hasData, response.summary, rows, response.patterns, response.recommendations);
     }
 
     //Mỗi phần của đề còn câu sai là một chỗ yếu; giữ thứ tự Backend trả (phần yếu nhất trước)
+    //Backend bỏ câu bỏ trống khỏi parts nên parts rỗng nghĩa là chưa trả lời câu nào
     public static AiInsight fromExam(AiExamAnalysisResponse response) {
         List<WeakRow> rows = new ArrayList<>();
         if (response.parts != null) {
@@ -59,6 +65,7 @@ public final class AiInsight {
                 }
             }
         }
-        return new AiInsight(response.summary, rows, response.patterns, response.recommendations);
+        boolean hasData = response.parts != null && !response.parts.isEmpty();
+        return new AiInsight(hasData, response.summary, rows, response.patterns, response.recommendations);
     }
 }

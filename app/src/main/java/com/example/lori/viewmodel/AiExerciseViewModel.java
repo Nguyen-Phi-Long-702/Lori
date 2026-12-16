@@ -123,13 +123,17 @@ public class AiExerciseViewModel extends AndroidViewModel {
         record(new Answer(optionIndex, optionIndex == current.answerIndex));
     }
 
-    //Trả lời bài điền vào chỗ trống. Ô trống thì bỏ qua (giao diện đã chặn trước)
-    public void answerText(String input) {
+    //Trả lời bài điền vào chỗ trống. Trả false khi ô trống (chưa chấm, giao diện nhắc nhập đáp án); các trường hợp còn lại trả true
+    public boolean answerText(String input) {
+        if (input == null || input.trim().isEmpty()) {
+            return false;
+        }
         AiExerciseResponse.Exercise current = getCurrentExercise();
-        if (current == null || answer.getValue() != null || input == null || input.trim().isEmpty()) {
-            return;
+        if (current == null || answer.getValue() != null) {
+            return true;
         }
         record(new Answer(-1, AiExerciseChecker.isFillBlankCorrect(input, current.answers)));
+        return true;
     }
 
     private void record(Answer result) {
