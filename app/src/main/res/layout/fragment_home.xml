@@ -129,7 +129,7 @@
                         android:id="@+id/tvTopicCount"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="0"
+                        android:text="@string/home_count_placeholder"
                         android:textSize="22sp"
                         android:textStyle="bold" />
 
@@ -161,7 +161,7 @@
                         android:id="@+id/tvWordCount"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="0"
+                        android:text="@string/home_count_placeholder"
                         android:textSize="22sp"
                         android:textStyle="bold" />
 
@@ -193,7 +193,7 @@
                         android:id="@+id/tvLessonCount"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="0"
+                        android:text="@string/home_count_placeholder"
                         android:textSize="22sp"
                         android:textStyle="bold" />
 

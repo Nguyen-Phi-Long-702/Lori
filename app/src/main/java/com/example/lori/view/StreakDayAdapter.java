@@ -38,7 +38,8 @@ public class StreakDayAdapter extends RecyclerView.Adapter<StreakDayAdapter.Stre
     @Override
     public void onBindViewHolder(@NonNull StreakDayViewHolder holder, int position) {
         ProfileViewModel.StreakDay day = days.get(position);
-        holder.tvDay.setText(day.studied ? "✓" : String.valueOf(day.dayNumber));
+        //Ô chưa học hiện ngày trong tháng (khớp lịch thật); ô đã học hiện ✓
+        holder.tvDay.setText(day.studied ? "✓" : new SimpleDateFormat("d", Locale.getDefault()).format(day.date));
         holder.tvDay.setSelected(day.studied);
         //Ô chỉ hiện số thứ tự hoặc ✓ nên trình đọc màn hình cần ngày thật và trạng thái học
         String date = new SimpleDateFormat("dd/MM", Locale.getDefault()).format(day.date);

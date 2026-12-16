@@ -44,6 +44,7 @@ public class TopicListFragment extends Fragment {
 
         //Quan sát danh sách chủ đề và cập nhật adapter khi dữ liệu thay đổi
         viewModel.getTopics().observe(getViewLifecycleOwner(), adapter::setTopics);
+        viewModel.getCompletedTopicIds().observe(getViewLifecycleOwner(), adapter::setCompletedTopicIds);
 
         Chip chipSubtabGrammar = view.findViewById(R.id.chipSubtabGrammar);
         //Chuyển sang màn hình ngữ pháp khi người dùng bấm subtab tương ứng

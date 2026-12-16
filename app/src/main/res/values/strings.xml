@@ -15,6 +15,7 @@
     <string name="home_progress_title_started">Tiếp tục học</string>
     <string name="home_progress_subtitle_format">%1$d%% tiến độ — học tiếp nào!</string>
     <string name="home_cta_button">Bắt đầu học ngay →</string>
+    <string name="home_cta_button_started">Chọn bài học tiếp →</string>
 
     <string name="home_exp_label">Tổng EXP</string>
     <string name="home_exp_format">⭐ %1$s</string>
@@ -25,6 +26,7 @@
     <string name="home_level_placeholder">Lv –</string>
     <string name="home_streak_format">🔥 %1$d ngày</string>
     <string name="home_streak_placeholder">🔥 – ngày</string>
+    <string name="home_count_placeholder">–</string>
 
 
     <string name="splash_tagline">Học tiếng Anh mỗi ngày</string>
@@ -41,6 +43,7 @@
     <string name="onboarding_desc_4">Dữ liệu học tập luôn được bảo vệ. Không chia sẻ thông tin ngoài ý muốn của bạn.</string>
 
     <string name="topic_word_count_format">%1$d từ</string>
+    <string name="topic_quiz_done">✓ Đã làm quiz</string>
 
     <string name="flashcard_tap_hint_front">Chạm để xem nghĩa</string>
     <string name="flashcard_tap_hint_back">Chạm để lật lại</string>
@@ -77,6 +80,7 @@
     <string name="nav_label_grammar_detail">Nội dung bài học</string>
 
     <string name="profile_greeting">Chào bạn!</string>
+    <string name="profile_greeting_name_format">Chào %1$s!</string>
     <string name="profile_stat_current_streak">Streak</string>
     <string name="profile_stat_best_streak">Kỷ lục</string>
     <string name="profile_premium_title">Nâng cấp Premium</string>

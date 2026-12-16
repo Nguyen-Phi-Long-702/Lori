@@ -5,10 +5,14 @@ import android.app.Application;
 import androidx.annotation.NonNull;
 import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.LiveData;
+import androidx.lifecycle.MediatorLiveData;
+import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.Transformations;
 
 import com.example.lori.data.local.AppDatabase;
 import com.example.lori.data.local.entity.UserProgressLocal;
+import com.example.lori.data.remote.dto.UserStatsResponse;
+import com.example.lori.repository.UserRepository;
 import com.example.lori.utils.PremiumManager;
 
 import java.text.ParseException;
@@ -25,31 +29,59 @@ import java.util.Set;
 //Quản lý dữ liệu lịch streak học tập hiển thị trên profilefragment
 public class ProfileViewModel extends AndroidViewModel {
 
-    //Đại diện một ô trong lưới 30 ngày: số thứ tự ngày, ngày thật và đã học hay chưa
+    //Đại diện một ô trong lưới 30 ngày: ngày thật và đã học hay chưa
     public static class StreakDay {
-        public final int dayNumber;
         public final Date date;
         public final boolean studied;
 
-        public StreakDay(int dayNumber, Date date, boolean studied) {
-            this.dayNumber = dayNumber;
+        public StreakDay(Date date, boolean studied) {
             this.date = date;
             this.studied = studied;
         }
     }
 
+    private final UserRepository userRepository;
     private final LiveData<List<StreakDay>> streakGrid;
-    private final LiveData<Integer> currentStreak;
-    private final LiveData<Integer> bestStreak;
+    private final MediatorLiveData<Integer> currentStreak = new MediatorLiveData<>();
+    private final MediatorLiveData<Integer> bestStreak = new MediatorLiveData<>();
+    //Streak do Backend tính (cùng nguồn với Trang chủ); null = chưa tải được (chưa gọi hoặc ngoại tuyến)
+    private final MutableLiveData<UserStatsResponse> stats = new MutableLiveData<>();
+    //Tên hiển thị của tài khoản; null = chưa biết (giao diện giữ lời chào chung)
+    private final MutableLiveData<String> displayName = new MutableLiveData<>();
 
     public ProfileViewModel(@NonNull Application application) {
         super(application);
         AppDatabase db = AppDatabase.getInstance(application);
+        userRepository = new UserRepository(application);
         LiveData<List<UserProgressLocal>> studyRecords = db.progressDao().getAllStudyDates();
 
         streakGrid = Transformations.map(studyRecords, this::buildStreakGrid);
-        currentStreak = Transformations.map(studyRecords, this::calculateCurrentStreak);
-        bestStreak = Transformations.map(studyRecords, this::calculateBestStreak);
+        LiveData<Integer> localCurrent = Transformations.map(studyRecords, this::calculateCurrentStreak);
+        LiveData<Integer> localBest = Transformations.map(studyRecords, this::calculateBestStreak);
+
+        //Có số của Backend thì dùng (tính cả ngày nộp đề, giống Trang chủ); chưa có thì dùng số tính trên máy
+        currentStreak.addSource(localCurrent, local -> {
+            if (stats.getValue() == null) currentStreak.setValue(local);
+        });
+        currentStreak.addSource(stats, remote -> currentStreak.setValue(remote.currentStreak));
+        bestStreak.addSource(localBest, local -> {
+            if (stats.getValue() == null) bestStreak.setValue(local);
+        });
+        bestStreak.addSource(stats, remote -> bestStreak.setValue(remote.longestStreak));
+    }
+
+    //Gọi mỗi khi màn Hồ sơ hiện lên. Lỗi (ngoại tuyến, hết thời gian chờ...) thì giữ số tính trên máy và lời chào chung
+    public void refresh() {
+        AccountSupport.observeOnce(userRepository.stats(), result -> {
+            if (result.isSuccess() && result.getData() != null) {
+                stats.setValue(result.getData());
+            }
+        });
+        AccountSupport.observeOnce(userRepository.me(), result -> {
+            if (result.isSuccess() && result.getData() != null) {
+                displayName.setValue(result.getData().displayName);
+            }
+        });
     }
 
     //Trạng thái Premium đã biết trên máy (cập nhật khi mua và mỗi lần SyncWorker chạy)
@@ -80,7 +112,7 @@ public class ProfileViewModel extends AndroidViewModel {
         calendar.add(Calendar.DAY_OF_YEAR, -29);
         for (int i = 0; i < 30; i++) {
             boolean studied = studiedDays.contains(format.format(calendar.getTime()));
-            grid.add(new StreakDay(i + 1, calendar.getTime(), studied));
+            grid.add(new StreakDay(calendar.getTime(), studied));
             calendar.add(Calendar.DAY_OF_YEAR, 1);
         }
         return grid;
@@ -137,4 +169,5 @@ public class ProfileViewModel extends AndroidViewModel {
     public LiveData<List<StreakDay>> getStreakGrid() { return streakGrid; }
     public LiveData<Integer> getCurrentStreak() { return currentStreak; }
     public LiveData<Integer> getBestStreak() { return bestStreak; }
+    public LiveData<String> getDisplayName() { return displayName; }
 }

@@ -114,6 +114,8 @@ public class HomeFragment extends Fragment {
                     ? getString(R.string.home_progress_subtitle_format, percent)
                     : getString(R.string.home_progress_subtitle));
             progressStudy.setProgressCompat(started ? percent : 0, true);
+            //Nút mở danh sách chủ đề/bài học để chọn bài tiếp, không tự nhảy vào bài đang học dở nên không ghi "Bắt đầu" khi đã có tiến độ
+            btnStartLearning.setText(started ? R.string.home_cta_button_started : R.string.home_cta_button);
         });
 
         //Chuyển đến danh sách chủ đề để bắt đầu học

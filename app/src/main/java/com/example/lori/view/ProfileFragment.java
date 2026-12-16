@@ -44,6 +44,7 @@ public class ProfileFragment extends Fragment {
 
         TextView tvCurrentStreak = view.findViewById(R.id.tvCurrentStreak);
         TextView tvBestStreak = view.findViewById(R.id.tvBestStreak);
+        TextView tvGreeting = view.findViewById(R.id.tvProfileGreeting);
         RecyclerView rvStreakGrid = view.findViewById(R.id.rvStreakGrid);
         MaterialCardView cardPremiumBanner = view.findViewById(R.id.cardPremiumBanner);
         MaterialButton btnOpenSettings = view.findViewById(R.id.btnOpenSettings);
@@ -57,6 +58,11 @@ public class ProfileFragment extends Fragment {
                 streak -> tvCurrentStreak.setText(String.valueOf(streak)));
         viewModel.getBestStreak().observe(getViewLifecycleOwner(),
                 streak -> tvBestStreak.setText(String.valueOf(streak)));
+        //Có tên tài khoản thì chào theo tên; chưa có (ngoại tuyến) thì giữ lời chào chung
+        viewModel.getDisplayName().observe(getViewLifecycleOwner(), name -> tvGreeting.setText(
+                name == null || name.trim().isEmpty()
+                        ? getString(R.string.profile_greeting)
+                        : getString(R.string.profile_greeting_name_format, name.trim())));
 
         //Banner Premium mở thẳng màn mua
         cardPremiumBanner.setOnClickListener(v ->
@@ -73,6 +79,13 @@ public class ProfileFragment extends Fragment {
 
         btnOpenSettings.setOnClickListener(v ->
                 Navigation.findNavController(v).navigate(R.id.action_profileFragment_to_settingsFragment));
+    }
+
+    //Mỗi lần Hồ sơ hiện lên (kể cả quay lại từ Cài đặt) đều lấy lại streak và tên từ Backend, giống Trang chủ
+    @Override
+    public void onStart() {
+        super.onStart();
+        viewModel.refresh();
     }
 
     //Quay lại từ màn mua gói thì ẩn banner mời mua nếu đã Premium
