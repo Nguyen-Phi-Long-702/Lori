@@ -207,6 +207,16 @@ class ExamServiceTest {
     }
 
     @Test
+    void timeSpentIsCappedAtTheDurationOfThePaper() {
+        List<ExamQuestion> questions = givenTwoListeningAndTwoReadingQuestions("TOEIC");
+        givenSession("token", validSession(Instant.now().getEpochSecond() - 5000));
+
+        ExamResultResponse response = service.submit(userId, examId, request("token", answer(questions.get(0), "A")));
+
+        assertThat(response.timeSpentSeconds()).isEqualTo(3600);
+    }
+
+    @Test
     void ieltsSubmissionIsConvertedToBands() {
         List<ExamQuestion> questions = givenTwoListeningAndTwoReadingQuestions("IELTS");
         givenSession("token", validSession(Instant.now().getEpochSecond()));
@@ -400,6 +410,25 @@ class ExamServiceTest {
 
         assertThat(detail.items()).extracting(ExamResultDetailResponse.Item::audioUrl)
                 .containsExactly("https://example.com/p1.mp3", null);
+    }
+
+    @Test
+    void resultDetailCarriesThePassageOfTheSectionOfEachQuestion() {
+        givenPaper("IELTS", 60);
+        ExamSection listening = section("LISTENING", 1);
+        ExamSection reading = section("READING", 2);
+        reading.setPassageText("Passage");
+        List<ExamQuestion> questions = new ArrayList<>(List.of(
+                question(listening, 1, "A"), question(reading, 1, "C")));
+        givenContent(List.of(listening, reading), questions);
+        ExamResult result = result(examId);
+        result.setAnswers(Map.of());
+        when(examResultRepository.findByIdAndUserId(result.getId(), userId)).thenReturn(Optional.of(result));
+
+        ExamResultDetailResponse detail = service.getResultDetail(userId, result.getId());
+
+        assertThat(detail.items()).extracting(ExamResultDetailResponse.Item::passageText)
+                .containsExactly(null, "Passage");
     }
 
     @Test

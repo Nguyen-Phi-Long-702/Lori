@@ -228,6 +228,13 @@ class ExpServiceTest {
     }
 
     @Test
+    void examWithNoCorrectAnswerGivesNoExpAndNoStudyDay() {
+        service.awardForExam(userId, paperId, 0, 40);
+
+        verifyNoInteractions(streakService, userRepository, leaderboardService);
+    }
+
+    @Test
     void sameExamAgainOnTheSameDayGivesNoExp() {
         when(examResultRepository.existsByUserIdAndPaperIdAndSubmittedAtGreaterThanEqual(
                 any(UUID.class), any(UUID.class), any(Instant.class))).thenReturn(true);

@@ -204,7 +204,9 @@ public class ExamService {
         result.setListeningScore(listeningScore);
         result.setReadingScore(readingScore);
         result.setTotalScore(totalScore);
-        result.setTimeSpentSeconds((int) Math.max(0, Duration.between(startedAt, Instant.now()).getSeconds()));
+        // Khong vuot thoi luong de: phan cho them cua session va do tre mang khong tinh la thoi gian lam bai
+        long elapsedSeconds = Duration.between(startedAt, Instant.now()).getSeconds();
+        result.setTimeSpentSeconds((int) Math.max(0, Math.min(elapsedSeconds, paper.getDurationMinutes() * 60L)));
         result.setAnswers(storedAnswers);
         return toResultResponse(examResultRepository.save(result), paper);
     }
@@ -248,7 +250,8 @@ public class ExamService {
                         isCorrect(question, yourAnswer),
                         question.getExplanation(),
                         section.getImageUrl(),
-                        section.getAudioUrl()));
+                        section.getAudioUrl(),
+                        section.getPassageText()));
             }
         }
         return new ExamResultDetailResponse(toResultResponse(result, paper), items);

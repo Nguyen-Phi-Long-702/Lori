@@ -117,10 +117,13 @@ public class ExpService {
 
     /**
      * Tinh EXP + streak cho 1 lan nop bai thi (ExamService goi TRUOC KHI luu ket qua cua lan nop nay).
-     * Ngay hoc = hom nay (gio VN). EXP de thi 50-200 theo ti le cau dung; moi de toi da 1 lan moi ngay.
+     * Ngay hoc = hom nay (gio VN). EXP de thi 50-200 theo ti le cau dung; moi de toi da 1 lan moi ngay. Bai 0 cau dung khong duoc gi.
      */
     @Transactional
     public void awardForExam(UUID userId, UUID paperId, int correct, int total) {
+        if (correct <= 0) {
+            return; // bai khong dung cau nao khong duoc EXP va khong tinh la ngay hoc
+        }
         LocalDate today = StreakService.today();
         recordStudyDay(userId, today);
 
