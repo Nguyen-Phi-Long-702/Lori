@@ -41,6 +41,8 @@ public class SentenceCheckViewModel extends AndroidViewModel {
     private final MutableLiveData<Boolean> premiumRequired = new MutableLiveData<>();
     //Nút Kiểm tra chỉ bấm được khi có mạng và không đang kiểm tra
     private final MediatorLiveData<Boolean> checkEnabled = new MediatorLiveData<>();
+    //true sau onCleared: luồng nền đã đóng nên kết quả mạng về muộn phải bị bỏ qua
+    private boolean cleared;
 
     public SentenceCheckViewModel(@NonNull Application application) {
         super(application);
@@ -81,6 +83,9 @@ public class SentenceCheckViewModel extends AndroidViewModel {
     }
 
     private void handleResult(String text, ApiResult<AiGrammarResponse> apiResult) {
+        if (cleared) {
+            return;
+        }
         loading.setValue(false);
         AiGrammarResponse body = apiResult.getData();
         if (apiResult.isSuccess() && body != null && body.correctedSentence != null) {
@@ -109,6 +114,20 @@ public class SentenceCheckViewModel extends AndroidViewModel {
         });
     }
 
+    //Người dùng sửa ô nhập sau khi đã kiểm tra: kết quả đang hiện là của câu cũ nên ẩn đi
+    //Nội dung vẫn giống câu đã gửi (vd màn hình xoay, ô nhập tự khôi phục chữ) thì giữ nguyên
+    public void onInputChanged(String input) {
+        if (result.getValue() == null) {
+            return;
+        }
+        String text = input == null ? "" : input.trim();
+        if (!text.equals(originalSentence.getValue())) {
+            result.setValue(null);
+            originalSentence.setValue(null);
+            relatedLessonTitle.setValue(null);
+        }
+    }
+
     public void consumePremiumRequired() {
         premiumRequired.setValue(null);
     }
@@ -123,6 +142,7 @@ public class SentenceCheckViewModel extends AndroidViewModel {
 
     @Override
     protected void onCleared() {
+        cleared = true;
         executor.shutdown();
         super.onCleared();
     }

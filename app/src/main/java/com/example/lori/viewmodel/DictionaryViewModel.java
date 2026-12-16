@@ -32,6 +32,8 @@ public class DictionaryViewModel extends AndroidViewModel {
 
     // Tìm kiếm theo tiền tố người dùng nhập
     public void search(String query) {
+        //ViewModel đã bị hủy thì luồng nền đã đóng: lệnh tìm trễ (debounce 300 ms của màn hình) không được chạy nữa
+        if (executor.isShutdown()) return;
         String normalized = query == null ? "" : query.trim().toLowerCase(Locale.ENGLISH);
         if (normalized.isEmpty()) {
             searchResults.setValue(new ArrayList<>());

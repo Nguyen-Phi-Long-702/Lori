@@ -33,6 +33,8 @@ public class TranslateViewModel extends AndroidViewModel {
     //Kết quả dịch gần nhất; null = chưa có (ẩn thẻ kết quả)
     private final MutableLiveData<String> translation = new MutableLiveData<>();
     private final MutableLiveData<Integer> errorMessage = new MutableLiveData<>();
+    //Nội dung (đã bỏ khoảng trắng đầu cuối) mà kết quả đang hiện là bản dịch của nó
+    private String translatedInput;
     //Nút Dịch chỉ bấm được khi có mạng và không đang dịch
     private final MediatorLiveData<Boolean> translateEnabled = new MediatorLiveData<>();
 
@@ -54,6 +56,18 @@ public class TranslateViewModel extends AndroidViewModel {
         errorMessage.setValue(null);
     }
 
+    //Người dùng sửa ô nhập: kết quả đang hiện không còn là bản dịch của nội dung mới nên ẩn đi
+    //Nội dung vẫn giống lúc dịch (vd màn hình xoay, ô nhập tự khôi phục chữ) thì giữ nguyên
+    public void onInputChanged(String input) {
+        if (translation.getValue() == null) {
+            return;
+        }
+        String text = input == null ? "" : input.trim();
+        if (!text.equals(translatedInput)) {
+            translation.setValue(null);
+        }
+    }
+
     //Bấm nút Dịch ngay: gọi POST /api/translate theo chiều đang chọn
     public void translate(String input) {
         if (isBusy()) {
@@ -68,6 +82,7 @@ public class TranslateViewModel extends AndroidViewModel {
             return;
         }
 
+        translatedInput = text;
         loading.setValue(true);
         boolean enToVi = isEnglishToVietnamese();
         LiveData<ApiResult<TranslateResponse>> source = translateRepository.translate(

@@ -67,6 +67,7 @@ public class TranslateFragment extends Fragment {
             @Override
             public void afterTextChanged(Editable s) {
                 tvCharCount.setText(getString(R.string.translate_char_count_format, s.length(), MAX_CHARS));
+                viewModel.onInputChanged(s.toString());
             }
         });
 
