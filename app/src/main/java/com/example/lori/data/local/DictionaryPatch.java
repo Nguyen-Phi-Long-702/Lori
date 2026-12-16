@@ -62,6 +62,10 @@ final class DictionaryPatch {
             }
             removeWord(db, MISSPELLED_WORD);
             removeOrphanDefinitions(db);
+            fixContent(db);
+            removeWrongCards(db);
+            removeDuplicateCards(db);
+            fixGrammarExamples(db);
             db.setTransactionSuccessful();
         } catch (SQLException e) {
             //Dữ liệu từ điển chỉ là phần bổ sung: lỗi ở đây không được làm app không mở được
@@ -113,6 +117,39 @@ final class DictionaryPatch {
     private static void removeOrphanDefinitions(SupportSQLiteDatabase db) {
         db.execSQL("DELETE FROM word_definitions WHERE word_id IN (" + ORPHAN_WORD_IDS + ") "
                 + "AND word_id NOT IN (SELECT id FROM words)");
+    }
+
+    //Chỉ ghi đè khi cột còn đúng giá trị cũ nên chạy lại không ghi đè nội dung đã sửa
+    private static void fixContent(SupportSQLiteDatabase db) {
+        for (String[] row : DictionaryPatchData.CONTENT_FIXES) {
+            db.execSQL("UPDATE " + row[0] + " SET " + row[2] + " = ? WHERE id = ? AND " + row[2] + " IS ?",
+                    new Object[]{row[4], Long.valueOf(row[1]), row[3]});
+        }
+    }
+
+    //Điều kiện nghĩa giúp không xóa nhầm nếu dữ liệu đã khác
+    private static void removeWrongCards(SupportSQLiteDatabase db) {
+        for (String[] row : DictionaryPatchData.WRONG_CARDS) {
+            db.execSQL("DELETE FROM topic_words WHERE id = ? AND meaning = ?",
+                    new Object[]{Long.valueOf(row[0]), row[1]});
+        }
+    }
+
+    //Cùng chủ đề, cùng từ: giữ thẻ đứng trước (id nhỏ nhất), xóa các thẻ sau rồi cập nhật lại số từ của chủ đề. Tiến độ học tính theo chủ đề nên không mất tiến độ
+    private static void removeDuplicateCards(SupportSQLiteDatabase db) {
+        db.execSQL("DELETE FROM topic_words WHERE id IN (SELECT d.id FROM topic_words d "
+                + "JOIN topic_words k ON k.topic_id = d.topic_id "
+                + "AND lower(trim(k.word)) = lower(trim(d.word)) AND k.id < d.id)");
+        db.execSQL("UPDATE topics SET word_count = (SELECT COUNT(*) FROM topic_words WHERE topic_id = topics.id) "
+                + "WHERE word_count <> (SELECT COUNT(*) FROM topic_words WHERE topic_id = topics.id)");
+    }
+
+    //Ví dụ 63 đúng ngữ pháp nên không đánh dấu sai; bỏ chữ "(Câu sai)" ở đầu nghĩa vì giao diện đã có nhãn "Câu sai"
+    private static void fixGrammarExamples(SupportSQLiteDatabase db) {
+        db.execSQL("UPDATE grammar_examples SET is_correct = 1, sentence_vi = 'Cô ấy tìm kiếm em trai mình.' "
+                + "WHERE id = 63 AND is_correct = 0");
+        db.execSQL("UPDATE grammar_examples SET sentence_vi = substr(sentence_vi, 11) "
+                + "WHERE sentence_vi LIKE '(Câu sai) %'");
     }
 
     //Giá trị cột đầu của dòng đầu tiên; -1 nếu không có dòng nào

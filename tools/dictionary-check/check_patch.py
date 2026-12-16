@@ -2,7 +2,7 @@
 
 Chạy ở thư mục gốc dự án:
     python tools/dictionary-check/check_patch.py
-Lỗi (thoát mã 1): dòng nhắm vào từ không tồn tại, trùng mục, hoặc từ đã có nghĩa trong DB (sẽ thành nghĩa thừa); từ loại lạ; word_id mồ côi trong word_definitions không khớp ORPHAN_WORD_IDS của DictionaryPatch.
+Lỗi (thoát mã 1): dòng CONTENT_FIXES/WRONG_CARDS có giá trị cũ không khớp DB; dòng nhắm vào từ không tồn tại, trùng mục, hoặc từ đã có nghĩa trong DB (sẽ thành nghĩa thừa); từ loại lạ; word_id mồ côi trong word_definitions không khớp ORPHAN_WORD_IDS của DictionaryPatch.
 Cuối cùng in các mục tiếng Anh VẪN chưa có nghĩa sau bản vá.
 """
 import re
@@ -19,6 +19,8 @@ SOURCES = [
 ROW = re.compile(r'\{"([^"]+)",\s*"([A-Z])",\s*"([^"]+)"\}')
 POS = set("NVADEPXCSOZM")
 ORPHAN_IDS = re.compile(r'ORPHAN_WORD_IDS = "([^"]+)"')
+FIXES = re.compile(r'\{"(\w+)",\s*"(\d+)",\s*"(\w+)",\s*(null|"[^"]*"),\s*"([^"]*)"\}')
+WRONG = re.compile(r'\{"(\d+)",\s*"([^"]+)"\}')
 
 rows = []
 for source in SOURCES:
@@ -46,6 +48,19 @@ for word, pos, meaning in rows:
 duplicates = len(rows) - len({(w, m) for w, _, m in rows})
 if duplicates:
     errors.append(f"{duplicates} dòng trùng (cùng từ, cùng nghĩa)")
+
+data_text = SOURCES[1].read_text(encoding="utf-8")
+fixes = FIXES.findall(data_text)
+for table, row_id, column, old, new in fixes:
+    row = db.execute(f"SELECT {column} FROM {table} WHERE id=?", (row_id,)).fetchone()
+    expected = None if old == "null" else old[1:-1]
+    if row is None or row[0] != expected:
+        errors.append(f"{table}.{column} id {row_id}: DB đang là {row and row[0]!r}, bản vá chờ {expected!r}")
+wrongs = WRONG.findall(data_text)
+for row_id, meaning in wrongs:
+    if not db.execute("SELECT COUNT(*) FROM topic_words WHERE id=? AND meaning=?", (row_id, meaning)).fetchone()[0]:
+        errors.append(f"topic_words id {row_id}: không có nghĩa {meaning!r}")
+print(f"CONTENT_FIXES: {len(fixes)} dòng; WRONG_CARDS: {len(wrongs)} dòng")
 
 missing = [w for (w,) in db.execute(
     "SELECT word FROM words WHERE lang_code='en' AND id NOT IN (SELECT word_id FROM word_definitions) ORDER BY word")]

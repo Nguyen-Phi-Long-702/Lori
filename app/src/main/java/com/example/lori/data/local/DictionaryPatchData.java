@@ -156,6 +156,51 @@ final class DictionaryPatchData {
             {"aug.", "X", "Viết tắt của August: tháng Tám."}
     };
 
+    //{bảng, id, cột, giá trị cũ, giá trị mới}: sửa lỗi nội dung đã biết. Chỉ ghi khi cột còn đúng giá trị cũ (null là cột đang trống)
+    static final String[][] CONTENT_FIXES = {
+            //Thẻ từ vựng: sai chính tả, tiếng Việt lẫn vào mặt tiếng Anh, thiếu phiên âm ở thẻ được giữ lại
+            {"topic_words", "2712", "word", "Brezze", "Breeze"},
+            {"topic_words", "1347", "word", "Fireextinguisher", "Fire extinguisher"},
+            {"topic_words", "1345", "meaning", "Nhiên viên cứu hỏa", "Nhân viên cứu hỏa"},
+            {"topic_words", "1346", "meaning", "Nhiên viên cứu hỏa", "Nhân viên cứu hỏa"},
+            {"topic_words", "1699", "word", "Rice noodles with barbecue pork chả", "Rice noodles with barbecue pork"},
+            {"topic_words", "1699", "meaning", "Bún", "Bún chả"},
+            {"topic_words", "1852", "word", "See qua hoặc loofah", "Loofah"},
+            {"topic_words", "2467", "word", "Heifer /ˈhɛfə/ con bê cái", "Heifer"},
+            {"topic_words", "2467", "pronunciation", null, "/ˈhɛfə/"},
+            {"topic_words", "2353", "pronunciation", null, "/ˈdeɪliə/"},
+            {"topic_words", "2329", "pronunciation", null, "/ˈhɑli/"},
+            {"topic_words", "1192", "meaning", "Ngắn", "Ngắn, thấp"},
+            //Quiz từ vựng: đáp án sai cũng đúng nghĩa
+            {"vocab_quizzes", "113", "option_d", "daisy", "rose"},
+            {"vocab_quizzes", "150", "option_a", "Van", "Bus"},
+            {"vocab_quizzes", "273", "option_b", "sale", "size"},
+            //Quiz ngữ pháp: đáp án trùng chữ với câu hỏi, hai đáp án cùng đúng, lời giải sai
+            {"grammar_quizzes", "56", "question", "There is a ___ on the table.", "There is an ___ on the table."},
+            {"grammar_quizzes", "56", "explanation", "'apple' là danh từ đếm được số ít, đi với 'a'.", "'apple' là danh từ đếm được số ít bắt đầu bằng nguyên âm nên đi với 'an'; waters, rices, informations là danh từ không đếm được."},
+            {"grammar_quizzes", "88", "question", "There is a cat ___ the box.", "There is a cat ___ the box, so I cannot see it."},
+            {"grammar_quizzes", "88", "explanation", "Không gian kín (bên trong) dùng giới từ 'in'.", "Con mèo ở bên trong hộp nên không nhìn thấy, dùng giới từ 'in'."},
+            {"grammar_quizzes", "110", "question", "They have ___ never seen snow before.", "They have ___ seen snow before."},
+            {"grammar_quizzes", "110", "option_a", "already", "ever"},
+            {"grammar_quizzes", "110", "option_c", "just", "since"},
+            {"grammar_quizzes", "110", "explanation", "Câu văn có sẵn 'never' diễn tả kinh nghiệm chưa từng có.", "'have never + V3' diễn tả chưa từng làm việc gì; 'ever' dùng trong câu hỏi, 'yet' dùng cuối câu phủ định hoặc câu hỏi, 'since' đi với mốc thời gian."},
+            {"grammar_quizzes", "117", "explanation", "Chủ ngữ 'they' dùng 'had' trước V3 trong quá khứ hoàn thành.", "'had' ở đây là động từ chính (ăn tối) ở thì quá khứ đơn, khớp với 'watched' ở vế sau; 'have/has' là hiện tại, 'were' không đi với 'dinner'."},
+            {"grammar_quizzes", "241", "option_a", "have been studying", "have been"},
+            {"grammar_quizzes", "241", "option_b", "study", "am"},
+            {"grammar_quizzes", "241", "option_c", "studied", "is"},
+            {"grammar_quizzes", "241", "option_d", "was studying", "has been"},
+            {"grammar_quizzes", "242", "option_b", "has been raining", "has been"},
+            {"grammar_quizzes", "242", "option_d", "has been", "have been"}
+    };
+
+    //{id thẻ, nghĩa}: thẻ ghi sai nghĩa, trong cùng chủ đề đã có thẻ cùng từ ghi đúng nghĩa (xóa trước khi xóa thẻ trùng)
+    static final String[][] WRONG_CARDS = {
+            {"665", "hoa huệ tây"},
+            {"676", "Cây nguyệt quế"},
+            {"1834", "Củ kiệu"},
+            {"1703", "Phở cuốn"}
+    };
+
     private DictionaryPatchData() {
     }
 }
