@@ -74,6 +74,8 @@ def test_json_wrapped_in_markdown_fence_is_accepted():
         {**FB, "answers": "have never been"},
         {**FB, "answers": [" ", 3]},
         {**FB, "question": "My mother's mother is my ___ (grandmother).", "answers": ["Grandmother"]},
+        {**FB, "question": "I ___ (answer: have never been) to Japan."},
+        {**MC, "answerIndex": 1},
     ],
 )
 def test_malformed_exercise_is_dropped_and_the_others_are_kept(bad):
@@ -128,6 +130,10 @@ def test_prompt_asks_for_a_clue_that_leaves_only_one_option_possible():
 def test_prompt_keeps_the_key_the_options_and_the_explanation_in_agreement():
     assert "must be one of the options" in EXERCISE_TASK
     assert "same word as options[answerIndex]" in EXERCISE_TASK
+
+
+def test_prompt_asks_for_variety_across_the_set():
+    assert "Vary the sentence subjects" in EXERCISE_TASK
 
 
 def test_prompt_forbids_the_answer_in_the_brackets():

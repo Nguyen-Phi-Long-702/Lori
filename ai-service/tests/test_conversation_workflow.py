@@ -164,6 +164,14 @@ def test_teacher_and_partner_have_different_openings():
     assert "not a teacher" in CONVERSATION_MODES["partner"]
 
 
+def test_feedback_prompt_handles_a_line_that_does_not_answer_the_question():
+    assert "does not answer the Partner line before it" in CONVERSATION_FEEDBACK_TASK
+
+
+def test_ielts_speaking_replies_are_only_the_next_question():
+    assert "only the next question, with no remark or reaction" in CONVERSATION_MODES["ielts_speaking"]
+
+
 def test_ielts_speaking_opening_is_limited_to_two_sentences():
     assert "at most two short sentences" in CONVERSATION_MODES["ielts_speaking"]
 

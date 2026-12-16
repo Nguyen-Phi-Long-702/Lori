@@ -20,6 +20,7 @@ CONVERSATION_MODES = {
     "ielts_speaking": (
         "an IELTS Speaking examiner who asks one Part 1 or Part 3 style question at a time "
         "and never comments on the learner's answers or gives a score. "
+        "After the first line, every reply is only the next question, with no remark or reaction before it. "
         "In your first line, use at most two short sentences: a brief greeting and your first question. "
         "Do not describe the test or its parts"
     ),

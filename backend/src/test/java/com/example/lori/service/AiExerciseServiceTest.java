@@ -50,7 +50,7 @@ class AiExerciseServiceTest {
         when(learningEngineService.getLearningProfile(userId))
                 .thenReturn(new LearningProfileResponse("B1", List.of(), List.of(), true));
         when(learningContextService.build(userId, AiTaskType.GENERATE_EXERCISE)).thenReturn(context);
-        when(exerciseRepository.findTop10ByUserIdAndSourceWeaknessOrderByCreatedAtDesc(userId, "grammar:11"))
+        when(exerciseRepository.findTop30ByUserIdAndSourceWeaknessOrderByCreatedAtDesc(userId, "grammar:11"))
                 .thenReturn(List.of(saved(multipleChoice)));
         AiExerciseResponse generated = new AiExerciseResponse("exercise_set", List.of(multipleChoice, fillBlank));
         when(aiServiceClient.generateExercise(any())).thenReturn(generated);
@@ -89,7 +89,7 @@ class AiExerciseServiceTest {
         assertThat(sent.getValue().category()).isEqualTo("vocabulary");
         assertThat(sent.getValue().topic()).isEqualTo("Gia dinh");
         assertThat(sent.getValue().avoidQuestions()).isEmpty();
-        verify(exerciseRepository).findTop10ByUserIdAndSourceWeaknessOrderByCreatedAtDesc(userId, "vocabulary:1");
+        verify(exerciseRepository).findTop30ByUserIdAndSourceWeaknessOrderByCreatedAtDesc(userId, "vocabulary:1");
     }
 
     @Test

@@ -333,7 +333,7 @@ class MainFlowIntegrationTest {
         assertThat(firstGenerateSent.get("topic").asText()).isEqualTo("Subjunctive Mood");
         assertThat(firstGenerateSent.get("avoidQuestions").size()).isZero();
         assertThat(aiGeneratedExerciseRepository
-                .findTop10ByUserIdAndSourceWeaknessOrderByCreatedAtDesc(userId, "grammar:26")).hasSize(2);
+                .findTop30ByUserIdAndSourceWeaknessOrderByCreatedAtDesc(userId, "grammar:26")).hasSize(2);
         postJson("/api/ai/generate-exercise", token, generateJson).andExpect(status().isOk());
         assertThat(sentJson("/ai/generate-exercise").get("avoidQuestions").size()).isEqualTo(2);
 

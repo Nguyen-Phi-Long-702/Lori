@@ -42,7 +42,7 @@ public class AiExerciseService {
 
         String sourceWeakness = request.category() + ":" + request.topicId();
         List<String> earlierQuestions = exerciseRepository
-                .findTop10ByUserIdAndSourceWeaknessOrderByCreatedAtDesc(userId, sourceWeakness).stream()
+                .findTop30ByUserIdAndSourceWeaknessOrderByCreatedAtDesc(userId, sourceWeakness).stream()
                 .map(saved -> saved.getContent().question())
                 .toList();
         AiExerciseResponse generated = aiServiceClient.generateExercise(new ExercisePayload(

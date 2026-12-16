@@ -2,6 +2,7 @@ import json
 
 import pytest
 
+from context.context_builder import VOCABULARY_TASK
 from guardrails.ai_input_sanitizer import InvalidInputError
 from orchestrator import vocabulary_workflow as workflow_module
 from orchestrator.vocabulary_workflow import vocabulary_workflow
@@ -139,3 +140,7 @@ def test_learning_context_is_part_of_the_prompt():
     context = {"weakVocabulary": [{"name": "Du lịch", "correctCount": 1, "incorrectCount": 4, "accuracyPercent": 20}]}
     vocabulary_workflow(provider, {"text": "affect", "learningContext": context})
     assert "Du lịch: 20% correct" in provider.prompts[0]
+
+
+def test_prompt_asks_for_synonyms_that_can_replace_the_word():
+    assert "can replace the learner's word in a sentence" in VOCABULARY_TASK

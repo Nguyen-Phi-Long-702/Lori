@@ -8,6 +8,6 @@ import java.util.UUID;
 
 public interface AiGeneratedExerciseRepository extends JpaRepository<AiGeneratedExercise, UUID> {
 
-    /** 10 bai gan nhat da sinh cho 1 chu de cua 1 user, de dua cho AI tranh lap lai. */
-    List<AiGeneratedExercise> findTop10ByUserIdAndSourceWeaknessOrderByCreatedAtDesc(UUID userId, String sourceWeakness);
+    /** 30 bai gan nhat da sinh cho 1 chu de cua 1 user, de dua cho AI tranh lap lai. */
+    List<AiGeneratedExercise> findTop30ByUserIdAndSourceWeaknessOrderByCreatedAtDesc(UUID userId, String sourceWeakness);
 }

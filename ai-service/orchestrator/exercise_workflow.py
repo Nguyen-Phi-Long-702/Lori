@@ -35,6 +35,10 @@ def _key(text: str) -> str:
     return " ".join(text.lower().split())
 
 
+def _mentions(text: str, phrase: str) -> bool:
+    return re.search(rf"\b{re.escape(_key(phrase))}\b", _key(text)) is not None
+
+
 def _to_exercise(item) -> dict | None:
     if not (isinstance(item, dict) and is_text(item.get("question")) and is_text(item.get("explanation"))):
         return None
@@ -60,6 +64,9 @@ def _multiple_choice(exercise: dict, item: dict) -> dict | None:
         return None
     if not (isinstance(index, int) and not isinstance(index, bool) and 0 <= index < OPTION_COUNT):
         return None
+    # Loi giai khong nhac den dap an dung la khoa va loi giai lech nhau: bo bai, cac bai con lai van dung duoc
+    if not _mentions(exercise["explanation"], options[index]):
+        return None
     return {**exercise, "options": options, "answerIndex": index}
 
 
@@ -70,8 +77,7 @@ def _fill_blank(exercise: dict, item: dict) -> dict | None:
     cleaned = list(dict.fromkeys(answer.strip() for answer in answers if is_text(answer)))[:MAX_ANSWERS]
     if not cleaned:
         return None
-    # Chu trong ngoac trung dap an la lo dap an (LORI-15): bo bai, cac bai con lai van dung duoc
-    answer_keys = {_key(answer) for answer in cleaned}
-    if any(_key(hint) in answer_keys for hint in _BRACKET.findall(exercise["question"])):
+    # Chu trong ngoac co chua dap an la lo dap an (LORI-15): bo bai, cac bai con lai van dung duoc
+    if any(_mentions(hint, answer) for hint in _BRACKET.findall(exercise["question"]) for answer in cleaned):
         return None
     return {**exercise, "question": _BLANK.sub("___", exercise["question"]), "answers": cleaned}
