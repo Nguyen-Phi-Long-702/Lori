@@ -18,5 +18,6 @@ public class ExamResultDetailResponse {
         public String explanation;
         public String imageUrl;
         public String audioUrl;
+        public String passageText;
     }
 }

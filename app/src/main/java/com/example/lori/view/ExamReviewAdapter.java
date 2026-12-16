@@ -75,6 +75,13 @@ public class ExamReviewAdapter extends RecyclerView.Adapter<ExamReviewAdapter.Re
         Context context = holder.itemView.getContext();
         boolean skipped = isBlank(item.yourAnswer);
 
+        //Đoạn văn chỉ hiện ở câu đầu của nhóm: câu liền trước cùng đoạn thì bỏ qua
+        boolean showPassage = !isBlank(item.passageText)
+                && (position == 0 || !item.passageText.equals(items.get(position - 1).passageText));
+        holder.cardPassage.setVisibility(showPassage ? View.VISIBLE : View.GONE);
+        if (showPassage) {
+            holder.tvPassage.setText(item.passageText);
+        }
         //Số câu là vị trí trong danh sách (Backend trả đúng thứ tự làm bài), giống số câu lúc làm bài
         holder.tvQuestion.setText(isBlank(item.questionText)
                 ? context.getString(R.string.exam_review_question_no_text_format, position + 1)
@@ -224,6 +231,8 @@ public class ExamReviewAdapter extends RecyclerView.Adapter<ExamReviewAdapter.Re
 
     //viewholder giữ các thành phần giao diện của một câu
     static class ReviewViewHolder extends RecyclerView.ViewHolder {
+        final MaterialCardView cardPassage;
+        final TextView tvPassage;
         final TextView tvStatus;
         final TextView tvQuestion;
         final ImageView ivImage;
@@ -234,6 +243,8 @@ public class ExamReviewAdapter extends RecyclerView.Adapter<ExamReviewAdapter.Re
 
         ReviewViewHolder(@NonNull View itemView) {
             super(itemView);
+            cardPassage = itemView.findViewById(R.id.cardReviewPassage);
+            tvPassage = itemView.findViewById(R.id.tvReviewPassage);
             tvStatus = itemView.findViewById(R.id.tvReviewStatus);
             tvQuestion = itemView.findViewById(R.id.tvReviewQuestion);
             ivImage = itemView.findViewById(R.id.ivReviewImage);

@@ -8,6 +8,31 @@
     android:orientation="vertical"
     android:paddingBottom="20dp">
 
+    <!-- Đoạn văn của nhóm câu: chỉ hiện ở câu đầu nhóm, ẩn khi câu không có đoạn văn -->
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/cardReviewPassage"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="12dp"
+        android:visibility="gone"
+        app:cardBackgroundColor="?attr/colorSurface"
+        app:cardCornerRadius="14dp"
+        app:cardElevation="0dp"
+        app:strokeColor="?attr/colorOutlineVariant"
+        app:strokeWidth="1dp"
+        tools:visibility="visible">
+
+        <TextView
+            android:id="@+id/tvReviewPassage"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:lineSpacingMultiplier="1.15"
+            android:padding="14dp"
+            android:textColor="?attr/colorOnSurface"
+            android:textSize="14sp"
+            tools:text="(A) In 1901, a group of Greek sponge divers..." />
+    </com.google.android.material.card.MaterialCardView>
+
     <!-- Nhãn Đúng / Sai / Bỏ trống: nền trắng của bg_exam_badge được tô màu bằng backgroundTint trong adapter -->
     <TextView
         android:id="@+id/tvReviewStatus"
