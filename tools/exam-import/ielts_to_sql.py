@@ -59,6 +59,9 @@ def convert_group(builder, section, group):
             heading_letters[m.group(1).lower()] = chr(65 + index)
     summary_numbers = [q["question_order"] for q in questions]
     summary_text = questions[0]["text"] if kind == "summary-completion" else None
+    # Nhom trac nghiem dung chung 1 bo lua chon (vd cau 16-20 noi ten khu voi ban do A-G): moi cau phai mang cau dan cua nhom
+    shared_options = kind == "multiple-choice" and len(questions) > 1 and len(
+        {tuple(strip_prefix(q["options"])) for q in questions}) == 1
 
     for q in questions:
         order = q["question_order"]
@@ -72,7 +75,8 @@ def convert_group(builder, section, group):
                 raise SystemExit(f"Cau {order}: dap an Y/N/NG la '{answer}'")
             builder.add_question(section, order, "MULTIPLE_CHOICE", text, ["YES", "NO", "NOT GIVEN"], letter)
         elif kind == "multiple-choice":
-            builder.add_question(section, order, "MULTIPLE_CHOICE", text, strip_prefix(q["options"]), answer.upper())
+            stem = with_instruction(group, text) if shared_options else text
+            builder.add_question(section, order, "MULTIPLE_CHOICE", stem, strip_prefix(q["options"]), answer.upper())
         elif kind == "matching-headings":
             letter = heading_letters.get(answer.lower())
             if not letter:
@@ -92,7 +96,11 @@ def convert_group(builder, section, group):
             filled = [g for g in q["completion_gaps"] if g["answer"]]
             if len(filled) != 1:
                 raise SystemExit(f"Cau {order}: hang bang phai co dung 1 o can dien, dang co {len(filled)}")
-            cells = [BLANK if g is filled[0] else g["gap_text"] for g in q["completion_gaps"]]
+            gaps = q["completion_gaps"]
+            at = gaps.index(filled[0])
+            cells = [g["gap_text"] for g in gaps[:at]]
+            # O co cho trong gom chu truoc, cho trong, va phan chu con lai cua cung o do
+            cells.append(" ".join([filled[0]["gap_text"], BLANK] + [g["gap_text"] for g in gaps[at + 1:]]))
             row = f"{text}: " + " | ".join(cells)
             builder.add_question(section, order, "FILL_BLANK", with_instruction(group, row), None, filled[0]["answer"])
         elif kind == "summary-completion":
