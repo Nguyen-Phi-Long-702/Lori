@@ -44,6 +44,8 @@ public class MainActivity extends AppCompatActivity {
         NavController navController = navHostFragment.getNavController();
 
         BottomNavigationView bottomNav = findViewById(R.id.bottom_nav);
+        //main đã đệm thanh hệ thống ở trên; chặn BottomNavigationView tự cộng thêm inset đó lần nữa
+        ViewCompat.setOnApplyWindowInsetsListener(bottomNav, (v, insets) -> insets);
         //Đồng bộ bottomnavigationview với navcontroller
         NavigationUI.setupWithNavController(bottomNav, navController);
 
