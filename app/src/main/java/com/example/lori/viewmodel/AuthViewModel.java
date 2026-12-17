@@ -22,6 +22,7 @@ import com.example.lori.data.remote.dto.GoogleLoginRequest;
 import com.example.lori.data.remote.dto.RefreshTokenRequest;
 import com.example.lori.data.local.AppDatabase;
 import com.example.lori.data.sync.SyncManager;
+import com.example.lori.repository.UserRepository;
 import com.example.lori.utils.PremiumManager;
 import com.example.lori.utils.ExpManager;
 import com.example.lori.utils.JwtSubject;
@@ -45,6 +46,7 @@ public class AuthViewModel extends AndroidViewModel {
     private final SessionManager sessionManager;
     private final AuthApi authApi;
     private final NetworkStateManager networkStateManager;
+    private final UserRepository userRepository;
 
     private final MutableLiveData<Boolean> loading = new MutableLiveData<>(false);
     private final MutableLiveData<Boolean> authenticated = new MutableLiveData<>(false);
@@ -72,6 +74,7 @@ public class AuthViewModel extends AndroidViewModel {
         //SessionManager là TokenStore thật: chỉ lần getInstance đầu tiên của RetrofitClient dùng tới nó
         authApi = RetrofitClient.getInstance(application, sessionManager).create(AuthApi.class);
         networkStateManager = NetworkStateManager.getInstance(application);
+        userRepository = new UserRepository(application);
     }
 
     //Đăng nhập bằng email + mật khẩu
@@ -223,7 +226,7 @@ public class AuthViewModel extends AndroidViewModel {
                     //Đăng nhập mới (có thể là tài khoản khác): bỏ mốc EXP của phiên trước để Home không hiện nhầm "+XX EXP"
                     ExpManager.clear(getApplication());
                     //Giữ loading = true: màn hình sắp chuyển sang MainActivity, tránh nút bật lại trong chốc lát
-                    authenticated.setValue(true);
+                    refreshPremiumThenAuthenticate();
                     return;
                 }
                 loading.setValue(false);
@@ -241,6 +244,16 @@ public class AuthViewModel extends AndroidViewModel {
                         ? R.string.auth_error_timeout
                         : R.string.auth_error_network);
             }
+        });
+    }
+
+    //Làm mới cờ Premium trước khi vào MainActivity để Trang chủ không hiện nhãn PREMIUM cho tài khoản đã mua; lỗi thì vẫn vào app (SyncWorker làm mới ở lượt sau)
+    private void refreshPremiumThenAuthenticate() {
+        AccountSupport.observeOnce(userRepository.me(), result -> {
+            if (result.isSuccess() && result.getData() != null) {
+                PremiumManager.setPremium(getApplication(), result.getData().premium);
+            }
+            authenticated.setValue(true);
         });
     }
 

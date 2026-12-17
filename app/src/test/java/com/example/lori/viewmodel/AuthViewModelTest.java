@@ -13,6 +13,7 @@ import android.app.Application;
 import android.os.Handler;
 
 import androidx.arch.core.executor.testing.InstantTaskExecutorRule;
+import androidx.lifecycle.MutableLiveData;
 
 import com.example.lori.R;
 import com.example.lori.data.local.AppDatabase;
@@ -22,7 +23,10 @@ import com.example.lori.data.local.entity.UserProgressLocal;
 import com.example.lori.data.remote.RetrofitClient;
 import com.example.lori.data.remote.api.AuthApi;
 import com.example.lori.data.remote.dto.AuthResponse;
+import com.example.lori.data.remote.dto.UserResponse;
 import com.example.lori.data.sync.SyncManager;
+import com.example.lori.repository.ApiResult;
+import com.example.lori.repository.UserRepository;
 import com.example.lori.utils.ExpManager;
 import com.example.lori.utils.NetworkStateManager;
 import com.example.lori.utils.PremiumManager;
@@ -62,6 +66,8 @@ public class AuthViewModelTest {
     private MockedStatic<PremiumManager> premiumManagerStatic;
     private MockedStatic<ExpManager> expManagerStatic;
     private MockedConstruction<Handler> handlerConstruction;
+    private MockedConstruction<UserRepository> userRepositoryConstruction;
+    private final MutableLiveData<ApiResult<UserResponse>> meResult = new MutableLiveData<>();
     private AuthViewModel viewModel;
 
     @Before
@@ -95,12 +101,17 @@ public class AuthViewModelTest {
         premiumManagerStatic = Mockito.mockStatic(PremiumManager.class);
         expManagerStatic = Mockito.mockStatic(ExpManager.class);
         handlerConstruction = Mockito.mockConstruction(Handler.class);
+        //Mặc định không tải được hồ sơ (ngoại tuyến): đăng nhập vẫn phải vào được app
+        meResult.setValue(ApiResult.offline());
+        userRepositoryConstruction = Mockito.mockConstruction(UserRepository.class,
+                (repository, context) -> when(repository.me()).thenReturn(meResult));
 
         viewModel = new AuthViewModel(application);
     }
 
     @After
     public void tearDown() {
+        userRepositoryConstruction.close();
         handlerConstruction.close();
         expManagerStatic.close();
         premiumManagerStatic.close();
@@ -184,6 +195,26 @@ public class AuthViewModelTest {
         loginWithGoogleAs("user-a");
 
         verify(progressDao, never()).deleteAll();
+    }
+
+    @Test
+    public void login_asPremiumAccount_savesThePremiumFlagBeforeEnteringTheApp() {
+        UserResponse me = new UserResponse();
+        me.premium = true;
+        meResult.setValue(ApiResult.success(me, 200));
+
+        loginWithGoogleAs("user-a");
+
+        premiumManagerStatic.verify(() -> PremiumManager.setPremium(application, true));
+        assertTrue(viewModel.getAuthenticated().getValue());
+    }
+
+    @Test
+    public void login_whenProfileCannotBeLoaded_stillEntersTheAppWithoutSettingPremium() {
+        loginWithGoogleAs("user-a");
+
+        premiumManagerStatic.verify(() -> PremiumManager.setPremium(application, true), never());
+        assertTrue(viewModel.getAuthenticated().getValue());
     }
 
     //Backend trả đăng nhập Google thành công với access token có sub = userId
