@@ -2580,6 +2580,31 @@ Mỗi mã đã được đối chiếu với code/dữ liệu; kết luận và 
 - `L56-16` Đã tắt sao lưu tự động (`allowBackup=false`); muốn bật lại phải viết quy tắc include/exclude và thử khôi phục thật (RR-09).
 - `L56-17` Câu hỏi mở màn của giám khảo IELTS Speaking có thể giống nhau giữa các lần (AI-02).
 - `L56-18` AI-05 không xử lý (cần đổi dữ liệu đầu vào của bước phân tích). Luật prompt ở AI-01, AI-02, AI-04 chỉ giảm khả năng lỗi, không bảo đảm; nội dung do mô hình sinh ra (AI-05, AI-01, AI-04).
-- Lưu ý kiểm chứng `UX-16`: Code `MainActivity.java` và `activity_main.xml` không đệm 2 lần; chưa đo được trực tiếp chiều cao `bottom_nav` qua `uiautomator` trên AVD do chưa có phiên đăng nhập nên không ghi `L56-14`.
-- Lưu ý dữ liệu chưa chạy trên hạ tầng thật: Script `tools/exam-import/ielts_to_sql.py` đã sửa và chạy thử sinh SQL thành công, nhưng việc chạy SQL lên Neon (14 câu) và upload ảnh bản đồ lên Supabase Storage (`ND-03`, `ND-04`), cũng như chạy lại 3 kịch bản AI trên cloud sau khi push/deploy chưa thực hiện trong phiên này.
+- Kiểm chứng `UX-16` đã thực hiện ở mục 57: `bottom_nav` bị đệm thêm `48dp` (đã sửa), nhận định "không đệm 2 lần" trước đây là sai.
+- Phần nạp dữ liệu IELTS (`ND-03`, `ND-04`) lên Neon và Supabase Storage, cùng việc chạy lại kịch bản AI trên cloud, đã thực hiện và ghi ở mục 57.
+
+---
+
+## 57. Xử lý báo cáo kiểm thử hậu xử lý ngày 16/12/2026 (bản `1.5-rc2`)
+
+- Phạm vi: báo cáo `Bao_cao_kiem_thu_Lori_2026-12-16.md` (commit `d4ac9a4`): 1 lỗi `UX-16` và 2 lưu ý `UX-17`, `CN-01` (Việt → Anh). Chỉ đổi Android (`MainActivity`, `activity_main.xml`, `AuthViewModel`, `AuthViewModelTest`); không đổi Backend, AI Service, cơ sở dữ liệu, biến môi trường hay thư viện. Không phát sinh chi phí.
+- Cùng báo cáo đó đã xác nhận các việc còn dang dở ở mục 56.3: `sua_de_ielts_nd03_nd04.sql` chạy trên Neon (`EXIT: 0`), `verify_exam_data.sql` `9/9` kiểm tra `bad_rows = 0`, ảnh bản đồ Terminal 3 trên Supabase trả HTTP `200` (`image/png`, `39043` bytes), kịch bản AI trên cloud (`UX-03`, `AI-03`/`RR-08`, `AI-04`, `AI-01`/`AI-02`) đạt đủ `3/3` lượt hoặc `2/2` ảnh mẫu. Các ca thủ công còn lại trên `emulator-5554` đều đạt.
+
+### 57.1 Kết quả từng hạng mục
+
+| Mã | Có thật? | Cách xử lý | Kết quả kiểm tra |
+|---|---|---|---|
+| UX-16 | Có (`main` đã đệm `systemBars.bottom`, `BottomNavigationView` Material `1.14.0` cộng thêm lần nữa; thuộc tính `paddingBottomSystemWindowInsets="false"` không có tác dụng) | `MainActivity` thay listener inset của `bottom_nav` bằng listener không đệm thêm; xóa thuộc tính vô tác dụng khỏi `activity_main.xml` | `emulator-5554` (`440dpi`, điều hướng 3 nút): `bottom_nav` từ `353px (128,36dp)` còn `221px (80,36dp)`; xem 5 tab, màn ẩn thanh điều hướng, bàn phím ở Tra cứu, xoay ngang: không lỗi |
+| UX-17 | Có (cờ `is_premium` bị đặt `false` khi đăng xuất, chỉ được đặt lại ở bước 3 của `SyncWorker`, sau khi đẩy và kéo tiến độ thành công; `PremiumBadgeView` đọc cờ một lần lúc tạo view; tab `Tôi` không làm mới cờ nên nguyên nhân trong báo cáo chưa chính xác) | `AuthViewModel` gọi `UserRepository.me()` ngay sau đăng nhập, ghi cờ Premium rồi mới báo `authenticated`; lỗi gọi thì vẫn vào app | Premium đăng nhập lại: `2/2` lần đăng xuất/đăng nhập lại không hiện nhãn `PREMIUM` ngay lần vẽ đầu ở Trang chủ, bấm thẻ vào thẳng `AI English Tutor`; Free đăng ký mới: vẫn hiện nhãn `PREMIUM` ở Trang chủ, bấm thẻ hiện hộp thoại `"Cần nâng cấp Premium"`; thêm 2 test `AuthViewModelTest` |
+| CN-01 (Việt → Anh) | Mã đúng, giới hạn của mô hình (`translate_workflow` đã đổi `<` thành chữ trước khi lọc; câu `"Tom được < 80%."` không tự nhiên) | Không đổi mã | Gọi `/api/translate` trên Render với 2 câu tự nhiên, mỗi câu 3 lượt: `"Tom đạt < 80%."` → `"Tom scored less than 80%."` (`3/3` lượt, HTTP `200`); `"Điểm của Tom > 80%."` → `"Tom's score is greater than 80%."` (`3/3` lượt, HTTP `200`); câu gốc `"Tom được < 80%."` → `"Tom was reduced by 80%."` (`3/3` lượt, HTTP `200`) |
+
+### 57.2 Test code (ngày 17/12/2026)
+
+- Android `:app:testDebugUnitTest`: `169` đạt (mốc trước khi sửa: `167`; thêm 2 test cho `AuthViewModel`).
+
+### 57.3 Giới hạn đã biết sau mục này
+
+- `L57-01` Dịch Việt → Anh với dấu so sánh phụ thuộc cách mô hình hiểu câu: câu tự nhiên cho kết quả đúng nhưng câu mơ hồ như `"Tom được < 80%."` có thể bị dịch thành `"Tom was reduced by 80%."` (CN-01).
+- `L57-02` Chỉ đo `bottom_nav` ở chế độ điều hướng 3 nút (như báo cáo); chưa đo điều hướng cử chỉ (UX-16).
+- `L57-03` Nếu `GET /api/users/me` chậm ngay sau khi đăng nhập thành công, màn Đăng nhập giữ trạng thái đang tải tối đa theo timeout `30` giây trước khi vào app (UX-17).
 
