@@ -2,8 +2,11 @@ package com.example.lori.utils;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.graphics.Color;
+import android.view.View;
 
 import androidx.activity.EdgeToEdge;
+import androidx.activity.SystemBarStyle;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.app.AppCompatDelegate;
 import androidx.core.view.WindowInsetsControllerCompat;
@@ -36,9 +39,13 @@ public final class ThemeHelper {
     //Bật EdgeToEdge và đồng bộ màu biểu tượng thanh trạng thái theo giao diện sáng/tối của ứng dụng
     //(EdgeToEdge.enable mặc định đọc uiMode của hệ thống nên giữ biểu tượng tối dù app đang bật giao diện tối)
     public static void enableEdgeToEdge(AppCompatActivity activity) {
-        EdgeToEdge.enable(activity);
         boolean lightStatusBar = activity.getResources().getBoolean(R.bool.lori_light_status_bar);
-        new WindowInsetsControllerCompat(activity.getWindow(), activity.getWindow().getDecorView())
-                .setAppearanceLightStatusBars(lightStatusBar);
+        EdgeToEdge.enable(activity, lightStatusBar
+                ? SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
+                : SystemBarStyle.dark(Color.TRANSPARENT));
+        // AppCompat có thể ghi lại cờ systemUiVisibility khi gắn nội dung trên Android 10.
+        View decor = activity.getWindow().getDecorView();
+        decor.post(() -> new WindowInsetsControllerCompat(activity.getWindow(), decor)
+                .setAppearanceLightStatusBars(lightStatusBar));
     }
 }
