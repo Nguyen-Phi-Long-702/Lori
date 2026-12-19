@@ -52,6 +52,7 @@
                 android:padding="16dp">
 
                 <com.google.android.material.progressindicator.LinearProgressIndicator
+                    style="@style/Widget.Lori.LinearProgressIndicator"
                     android:id="@+id/progressQuiz"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"

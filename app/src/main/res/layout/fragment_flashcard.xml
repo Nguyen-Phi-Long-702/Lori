@@ -47,6 +47,7 @@
         android:paddingBottom="8dp">
 
         <com.google.android.material.progressindicator.LinearProgressIndicator
+            style="@style/Widget.Lori.LinearProgressIndicator"
             android:id="@+id/progressFlashcard"
             android:layout_width="0dp"
             android:layout_height="wrap_content"

@@ -275,14 +275,14 @@
                     android:textSize="13sp" />
 
                 <com.google.android.material.progressindicator.LinearProgressIndicator
+                    style="@style/Widget.Lori.LinearProgressIndicator"
                     android:id="@+id/progressStudy"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="12dp"
                     android:max="100"
                     android:progress="0"
-                    app:trackCornerRadius="4dp"
-                    app:trackStopIndicatorSize="0dp" />
+                    app:trackCornerRadius="4dp" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnStartLearning"

@@ -124,7 +124,8 @@
                         android:layout_gravity="center"
                         android:max="1000"
                         app:indicatorSize="148dp"
-                        app:trackCornerRadius="6dp"
+                        app:indicatorTrackGapSize="0dp"
+                        app:trackCornerRadius="0dp"
                         app:trackThickness="12dp"
                         tools:progress="768" />
 
@@ -345,12 +346,13 @@
                         </LinearLayout>
 
                         <com.google.android.material.progressindicator.LinearProgressIndicator
+                            style="@style/Widget.Lori.LinearProgressIndicator"
                             android:id="@+id/progressSkillListening"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="8dp"
                             android:max="1000"
-                            app:trackCornerRadius="5dp"
+                            app:trackCornerRadius="0dp"
                             app:trackThickness="10dp"
                             tools:progress="770" />
 
@@ -391,12 +393,13 @@
                         </LinearLayout>
 
                         <com.google.android.material.progressindicator.LinearProgressIndicator
+                            style="@style/Widget.Lori.LinearProgressIndicator"
                             android:id="@+id/progressSkillReading"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="8dp"
                             android:max="1000"
-                            app:trackCornerRadius="5dp"
+                            app:trackCornerRadius="0dp"
                             app:trackThickness="10dp"
                             tools:progress="770" />
 

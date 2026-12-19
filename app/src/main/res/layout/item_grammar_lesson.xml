@@ -44,6 +44,7 @@
                 tools:text="Trung cấp" />
 
             <com.google.android.material.progressindicator.LinearProgressIndicator
+                style="@style/Widget.Lori.LinearProgressIndicator"
                 android:id="@+id/progressLesson"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"

@@ -35,4 +35,8 @@
     <style name="Widget.Lori.StateRetryButton" parent="Widget.Material3.Button">
         <item name="android:minWidth">160dp</item>
     </style>
+    <style name="Widget.Lori.LinearProgressIndicator" parent="Widget.Material3.LinearProgressIndicator">
+        <item name="trackStopIndicatorSize">0dp</item>
+        <item name="indicatorTrackGapSize">0dp</item>
+    </style>
 </resources>
