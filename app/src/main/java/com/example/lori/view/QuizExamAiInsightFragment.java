@@ -63,13 +63,23 @@ public class QuizExamAiInsightFragment extends Fragment {
         TextView tvPatterns = view.findViewById(R.id.tvAiInsightPatterns);
         View tvRecommendTitle = view.findViewById(R.id.tvAiInsightRecommendTitle);
         LinearLayout llRecommendations = view.findViewById(R.id.llAiInsightRecommendations);
-        View btnStart = view.findViewById(R.id.btnAiInsightStart);
+        TextView btnStart = view.findViewById(R.id.btnAiInsightStart);
+        boolean fromExam = QuizExamAiInsightViewModel.SOURCE_EXAM.equals(source);
 
         view.findViewById(R.id.btnBackAiInsight).setOnClickListener(v ->
                 Navigation.findNavController(v).navigateUp());
         view.findViewById(R.id.btnAiInsightRetry).setOnClickListener(v -> viewModel.load(source, itemId, resultId));
-        btnStart.setOnClickListener(v ->
-                navigate(R.id.action_quizExamAiInsightFragment_to_aiPersonalizedReviewFragment, null));
+        if (fromExam) {
+            btnStart.setText(R.string.exam_result_review_button);
+            btnStart.setOnClickListener(v -> {
+                Bundle review = new Bundle();
+                review.putString(ExamResultFragment.ARG_RESULT_ID, resultId);
+                navigate(R.id.action_quizExamAiInsightFragment_to_examReviewFragment, review);
+            });
+        } else {
+            btnStart.setOnClickListener(v ->
+                    navigate(R.id.action_quizExamAiInsightFragment_to_aiPersonalizedReviewFragment, null));
+        }
 
         viewModel.getLoading().observe(getViewLifecycleOwner(), loading -> {
             boolean busy = Boolean.TRUE.equals(loading);
@@ -111,7 +121,8 @@ public class QuizExamAiInsightFragment extends Fragment {
             tvPatterns.setVisibility(hasPatterns ? View.VISIBLE : View.GONE);
             tvPatterns.setText(hasPatterns ? "• " + TextUtils.join("\n• ", insight.patterns) : "");
             tvRecommendTitle.setVisibility(hasRecommendations ? View.VISIBLE : View.GONE);
-            btnStart.setVisibility(hasWeak ? View.VISIBLE : View.GONE);
+            boolean canReview = fromExam ? !TextUtils.isEmpty(resultId) : hasWeak;
+            btnStart.setVisibility(canReview ? View.VISIBLE : View.GONE);
 
             llWeak.removeAllViews();
             for (AiInsight.WeakRow row : insight.weakRows) {

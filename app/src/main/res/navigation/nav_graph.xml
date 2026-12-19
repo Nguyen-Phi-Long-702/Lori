@@ -429,6 +429,9 @@
             app:argType="string"
             app:nullable="true" />
         <action
+            android:id="@+id/action_quizExamAiInsightFragment_to_examReviewFragment"
+            app:destination="@id/examReviewFragment" />
+        <action
             android:id="@+id/action_quizExamAiInsightFragment_to_grammarDetailFragment"
             app:destination="@id/grammarDetailFragment"
             app:enterAnim="@anim/nav_fade_in"

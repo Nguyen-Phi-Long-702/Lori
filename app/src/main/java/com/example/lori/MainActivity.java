@@ -70,6 +70,11 @@ public class MainActivity extends AppCompatActivity {
                     || destId == R.id.editProfileFragment
                     || destId == R.id.changePasswordFragment
                     || destId == R.id.quizFragment
+                    || destId == R.id.examResultFragment
+                    || destId == R.id.examReviewFragment
+                    || destId == R.id.quizExamAiInsightFragment
+                    || destId == R.id.aiConversationFeedbackFragment
+                    || destId == R.id.sentenceCheckFragment
                     || destId == R.id.aiChatFragment
                     || destId == R.id.aiConversationChatFragment
                     || destId == R.id.imageLearningFragment

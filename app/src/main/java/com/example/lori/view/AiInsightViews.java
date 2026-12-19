@@ -49,9 +49,12 @@ final class AiInsightViews {
             ((TextView) card.findViewById(R.id.tvRecPriority)).setText(String.valueOf(i + 1));
             ((TextView) card.findViewById(R.id.tvRecTitle)).setText(item.title);
             ((TextView) card.findViewById(R.id.tvRecReason)).setText(item.reason);
-            if (item.lessonId != null) {
+            boolean canOpen = item.lessonId != null && item.lessonId > 0;
+            card.setClickable(canOpen);
+            card.setFocusable(canOpen);
+            card.findViewById(R.id.ivRecChevron).setVisibility(canOpen ? View.VISIBLE : View.GONE);
+            if (canOpen) {
                 int lessonId = item.lessonId;
-                card.findViewById(R.id.ivRecChevron).setVisibility(View.VISIBLE);
                 card.setOnClickListener(v -> onOpenLesson.accept(lessonId));
             }
             container.addView(card);
