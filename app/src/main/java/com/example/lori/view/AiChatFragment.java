@@ -21,6 +21,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.lori.R;
 import com.example.lori.viewmodel.AiChatViewModel;
+import com.example.lori.viewmodel.ChatItem;
 import com.google.android.material.button.MaterialButton;
 
 //Màn Hỏi đáp tự do với AI Tutor (Premium): bong bóng chat, câu trả lời Markdown, bong bóng "đang trả lời"
@@ -74,9 +75,14 @@ public class AiChatFragment extends Fragment {
             return insets;
         });
 
-        //Tin mới (của bạn, của AI hoặc bong bóng "đang trả lời") thì cuộn tới tin cuối; offset 0 để câu trả lời dài hiện từ dòng đầu
+        // Giữ câu hỏi ở đầu vùng đọc khi bong bóng chờ đổi thành câu trả lời dài.
         viewModel.getItems().observe(getViewLifecycleOwner(), items ->
-                adapter.submitList(items, () -> layoutManager.scrollToPositionWithOffset(items.size() - 1, 0)));
+                adapter.submitList(items, () -> {
+                    int last = items.size() - 1;
+                    if (last < 0) return;
+                    int anchor = last > 0 && items.get(last - 1).type == ChatItem.TYPE_USER ? last - 1 : last;
+                    layoutManager.scrollToPositionWithOffset(anchor, 0);
+                }));
 
         viewModel.getSendEnabled().observe(getViewLifecycleOwner(), enabled ->
                 btnSend.setEnabled(Boolean.TRUE.equals(enabled)));

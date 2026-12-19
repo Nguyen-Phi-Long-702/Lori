@@ -78,7 +78,7 @@
                             android:letterSpacing="0.08"
                             android:text="@string/ai_tutor_hero_eyebrow"
                             android:textColor="?attr/colorPrimary"
-                            android:textSize="11sp"
+                            android:textSize="12sp"
                             android:textStyle="bold" />
 
                         <TextView
@@ -105,7 +105,8 @@
                         android:layout_width="72dp"
                         android:layout_height="72dp"
                         android:contentDescription="@null"
-                        android:src="@drawable/ic_feature_chatbot" />
+                        android:src="@drawable/ic_feature_teacher"
+                        app:tint="?attr/colorPrimary" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
@@ -158,7 +159,7 @@
                             android:layout_marginTop="2dp"
                             android:text="@string/ai_tutor_insight_desc"
                             android:textColor="?attr/colorOnSurfaceVariant"
-                            android:textSize="11sp" />
+                            android:textSize="12sp" />
                     </LinearLayout>
 
                     <ImageView
@@ -198,7 +199,8 @@
                             android:layout_width="36dp"
                             android:layout_height="36dp"
                             android:contentDescription="@null"
-                            android:src="@drawable/ic_feature_chatbot" />
+                            android:src="@drawable/ic_ai_chat"
+                            app:tint="?attr/colorPrimary" />
 
                         <TextView
                             android:layout_width="match_parent"
@@ -215,7 +217,7 @@
                             android:layout_marginTop="4dp"
                             android:text="@string/ai_tutor_card_chat_desc"
                             android:textColor="?attr/colorOnSurfaceVariant"
-                            android:textSize="11sp" />
+                            android:textSize="12sp" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
@@ -259,7 +261,7 @@
                             android:layout_marginTop="4dp"
                             android:text="@string/ai_tutor_card_sentence_desc"
                             android:textColor="?attr/colorOnSurfaceVariant"
-                            android:textSize="11sp" />
+                            android:textSize="12sp" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
             </LinearLayout>
@@ -310,7 +312,7 @@
                             android:layout_marginTop="4dp"
                             android:text="@string/ai_tutor_card_practice_desc"
                             android:textColor="?attr/colorOnSurfaceVariant"
-                            android:textSize="11sp" />
+                            android:textSize="12sp" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
@@ -336,7 +338,7 @@
                             android:layout_width="36dp"
                             android:layout_height="36dp"
                             android:contentDescription="@null"
-                            android:src="@drawable/ic_feature_speaking"
+                            android:src="@drawable/ic_feature_partner"
                             app:tint="?attr/colorPrimary" />
 
                         <TextView
@@ -354,7 +356,7 @@
                             android:layout_marginTop="4dp"
                             android:text="@string/ai_tutor_card_conversation_desc"
                             android:textColor="?attr/colorOnSurfaceVariant"
-                            android:textSize="11sp" />
+                            android:textSize="12sp" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
             </LinearLayout>
@@ -406,7 +408,7 @@
                             android:layout_marginTop="4dp"
                             android:text="@string/ai_tutor_card_image_desc"
                             android:textColor="?attr/colorOnSurfaceVariant"
-                            android:textSize="11sp" />
+                            android:textSize="12sp" />
                     </LinearLayout>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>

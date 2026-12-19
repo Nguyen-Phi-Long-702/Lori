@@ -46,7 +46,7 @@ public class ExamListViewModel extends AndroidViewModel {
     private final MediatorLiveData<List<ExamSummaryResponse>> visibleExams = new MediatorLiveData<>();
     //Lỗi của tab đang chọn; null = không lỗi
     private final MediatorLiveData<Integer> errorMessage = new MediatorLiveData<>();
-    //true khi cần hiện hai thẻ "Sắp ra mắt" (IELTS Writing, IELTS Speaking): chỉ ở tab IELTS
+    //true khi cần hiện hai thẻ "Sắp ra mắt" (IELTS Writing, IELTS Speaking): ở tab Tất cả và IELTS
     private final MediatorLiveData<Boolean> showComingSoon = new MediatorLiveData<>();
 
     //Số request đang chạy; loading = true khi còn request chưa xong
@@ -204,6 +204,6 @@ public class ExamListViewModel extends AndroidViewModel {
     public LiveData<List<ExamResultResponse>> getResults() { return results; }
     //Lỗi của tab đang chọn; null = không lỗi
     public LiveData<Integer> getErrorMessage() { return errorMessage; }
-    //true khi cần hiện hai thẻ "Sắp ra mắt" (tab IELTS)
+    //true khi cần hiện hai thẻ "Sắp ra mắt" (tab Tất cả và IELTS)
     public LiveData<Boolean> getShowComingSoon() { return showComingSoon; }
 }

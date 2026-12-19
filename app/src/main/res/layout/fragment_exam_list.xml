@@ -55,6 +55,9 @@
             style="@style/Widget.Material3.Chip.Filter"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            app:chipIcon="@drawable/ic_history"
+            app:chipIconVisible="true"
+            app:chipIconTint="?attr/colorOnSurface"
             android:text="@string/exam_tab_history" />
     </com.google.android.material.chip.ChipGroup>
 
@@ -98,7 +101,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center"
-            android:drawableTop="@drawable/ic_state_empty"
+            app:drawableTopCompat="@drawable/ic_state_empty"
             android:visibility="gone"
             tools:text="Chưa có đề thi nào" />
 

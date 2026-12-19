@@ -18,6 +18,9 @@ import com.example.lori.R;
 import com.example.lori.model.ConversationMode;
 import com.example.lori.viewmodel.AiConversationViewModel;
 
+import java.util.ArrayList;
+import java.util.List;
+
 //Màn chọn tình huống hội thoại luyện tập (Premium). Chọn một tình huống thì bắt đầu buổi mới rồi mở màn chat
 public class AiConversationFragment extends Fragment {
 
@@ -44,9 +47,14 @@ public class AiConversationFragment extends Fragment {
 
         RecyclerView rvModes = view.findViewById(R.id.rvAiConversationModes);
         rvModes.setLayoutManager(new GridLayoutManager(requireContext(), COLUMNS));
-        rvModes.setAdapter(new AiConversationModeAdapter(ConversationMode.ALL, mode -> {
+        AiConversationModeAdapter.OnModeClickListener start = mode -> {
             viewModel.startSession(mode.getId());
             navController.navigate(R.id.action_aiConversationFragment_to_aiConversationChatFragment);
-        }));
+        };
+        List<ConversationMode> modes = new ArrayList<>(ConversationMode.ALL);
+        ConversationMode ielts = ConversationMode.find("ielts_speaking");
+        modes.remove(ielts);
+        rvModes.setAdapter(new AiConversationModeAdapter(modes, start));
+        view.findViewById(R.id.btnIeltsChat).setOnClickListener(v -> start.onModeClick(ielts));
     }
 }

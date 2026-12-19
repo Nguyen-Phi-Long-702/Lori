@@ -11,12 +11,12 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.lori.R;
 
-//Adapter hai thẻ "Sắp ra mắt" (IELTS Writing, IELTS Speaking) ở cuối danh sách đề của tab IELTS
+//Adapter hai thẻ "Sắp ra mắt" (IELTS Writing, IELTS Speaking) ở cuối danh sách đề của tab Tất cả và IELTS
 //Nội dung cố định, không lấy từ Backend; setVisible quyết định có hiện hai thẻ hay không
 public class ExamComingSoonAdapter extends RecyclerView.Adapter<ExamComingSoonAdapter.ComingSoonViewHolder> {
 
     //Ba mảng song song: phần tử i là icon, tên và mô tả của thẻ thứ i
-    private static final int[] ICONS = {R.drawable.ic_feature_writing, R.drawable.ic_feature_speaking};
+    private static final int[] ICONS = {R.drawable.ic_feature_writing, R.drawable.ic_ai_chat};
     private static final int[] TITLES = {
             R.string.exam_coming_soon_writing_title, R.string.exam_coming_soon_speaking_title};
     private static final int[] DESCRIPTIONS = {

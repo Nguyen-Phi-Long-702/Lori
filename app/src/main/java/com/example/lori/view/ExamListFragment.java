@@ -82,7 +82,7 @@ public class ExamListFragment extends Fragment {
                 examTakingLauncher.launch(ExamTakingActivity.newIntent(requireContext(), exam.id)));
         //Bấm một dòng Lịch sử: mở màn Kết quả của lần thi đó
         ExamResultAdapter resultAdapter = new ExamResultAdapter(item -> openResult(item.id));
-        //Hai thẻ "Sắp ra mắt" nối vào cuối danh sách đề; ViewModel quyết định khi nào hiện (tab IELTS)
+        //Hai thẻ "Sắp ra mắt" nối vào cuối danh sách đề; ViewModel quyết định khi nào hiện (tab Tất cả và IELTS)
         ExamComingSoonAdapter comingSoonAdapter = new ExamComingSoonAdapter();
         rvExams.setLayoutManager(new LinearLayoutManager(requireContext()));
         rvExams.setAdapter(new ConcatAdapter(examAdapter, comingSoonAdapter));

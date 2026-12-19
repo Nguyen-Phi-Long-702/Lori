@@ -27,7 +27,7 @@ public class ConversationMode {
             new ConversationMode("partner", R.string.ai_conversation_mode_partner,
                     R.string.ai_conversation_role_partner, R.drawable.ic_feature_partner),
             new ConversationMode("ielts_speaking", R.string.ai_conversation_mode_ielts_speaking,
-                    R.string.ai_conversation_role_ielts_speaking, R.drawable.ic_feature_speaking)));
+                    R.string.ai_conversation_role_ielts_speaking, R.drawable.ic_ai_chat)));
 
     private final String id;
     @StringRes
