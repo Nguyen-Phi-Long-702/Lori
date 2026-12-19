@@ -3,7 +3,7 @@
     <color name="white">#FFFFFFFF</color>
     <color name="premium_badge_gradient_start">#D4A843</color>
     <color name="premium_badge_gradient_end">#F5D580</color>
-    <color name="premium_badge_text">#644B0C</color>
+    <color name="premium_badge_text">#4A3500</color>
     <color name="premium_hero_start">#2D2006</color>
     <color name="premium_hero_center">#5A3F0B</color>
     <color name="premium_hero_end">#8B6914</color>
@@ -62,5 +62,5 @@
     <color name="leaderboard_gold">#E8A33D</color>
     <color name="leaderboard_silver">#5C86A3</color>
     <color name="leaderboard_bronze">#1F9E86</color>
-    <color name="leaderboard_score">#1F9E86</color>
+    <color name="leaderboard_score">#157A67</color>
 </resources>

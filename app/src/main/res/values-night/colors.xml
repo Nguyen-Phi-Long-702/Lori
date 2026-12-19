@@ -35,7 +35,13 @@
     <color name="lori_surface_container_high">#242C40</color>
     <color name="lori_surface_container_highest">#333D57</color>
 
-    <color name="lori_inverse_surface">#EDEFF7</color>
-    <color name="lori_inverse_on_surface">#1B2233</color>
-    <color name="lori_inverse_primary">#1E6FB0</color>
+    <color name="lori_inverse_surface">#123A5C</color>
+    <color name="lori_inverse_on_surface">#EAF2F1</color>
+    <color name="lori_inverse_primary">#8FC4EE</color>
+
+    <color name="quiz_correct_bg">#1F3A2A</color>
+    <color name="quiz_correct_text">#A5D6A7</color>
+    <color name="quiz_incorrect_bg">#4A2222</color>
+    <color name="quiz_incorrect_text">#FFB4AB</color>
+    <color name="leaderboard_score">#34C5A8</color>
 </resources>
