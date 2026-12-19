@@ -12,7 +12,6 @@ import android.graphics.Color;
 import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.appcompat.app.AlertDialog;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
@@ -27,6 +26,7 @@ import com.example.lori.viewmodel.QuizQuestion;
 import com.example.lori.viewmodel.QuizViewModel;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.card.MaterialCardView;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.progressindicator.LinearProgressIndicator;
 
 //Fragment làm bài kiểm tra, dùng chung cho quiz từ vựng (theo chủ đề) và quiz ngữ pháp (theo bài học), phân biệt qua tham số quizType.
@@ -99,7 +99,7 @@ public class QuizFragment extends Fragment {
         confirmExitCallback = new OnBackPressedCallback(true) {
             @Override
             public void handleOnBackPressed() {
-                new AlertDialog.Builder(requireContext())
+                new MaterialAlertDialogBuilder(requireContext())
                         .setTitle(R.string.quiz_exit_title)
                         .setMessage(R.string.quiz_exit_message)
                         .setNegativeButton(R.string.quiz_exit_continue, null)

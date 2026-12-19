@@ -35,6 +35,7 @@ import com.example.lori.viewmodel.ExamQuestionItem;
 import com.example.lori.viewmodel.ExamSubmitError;
 import com.example.lori.viewmodel.ExamTakingViewModel;
 import com.google.android.material.button.MaterialButton;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.progressindicator.LinearProgressIndicator;
 
 import java.util.List;
@@ -245,7 +246,7 @@ public class ExamTakingActivity extends AppCompatActivity {
             finish();
             return;
         }
-        showActiveDialog(new AlertDialog.Builder(this)
+        showActiveDialog(new MaterialAlertDialogBuilder(this)
                 .setTitle(R.string.exam_exit_title)
                 .setMessage(R.string.exam_exit_message)
                 .setNegativeButton(R.string.exam_exit_continue, null)
@@ -326,7 +327,7 @@ public class ExamTakingActivity extends AppCompatActivity {
 
     //Bấm Nộp bài (câu cuối): hỏi lại, kèm số câu đã trả lời để người dùng biết còn bỏ sót bao nhiêu câu
     private void confirmSubmit() {
-        showActiveDialog(new AlertDialog.Builder(this)
+        showActiveDialog(new MaterialAlertDialogBuilder(this)
                 .setTitle(R.string.exam_submit_confirm_title)
                 .setMessage(getString(R.string.exam_submit_confirm_message_format,
                         viewModel.getAnsweredCount(), viewModel.getQuestionCount(), viewModel.getFlaggedCount()))
@@ -341,7 +342,7 @@ public class ExamTakingActivity extends AppCompatActivity {
             dismissActiveDialog();
             return;
         }
-        AlertDialog.Builder builder = new AlertDialog.Builder(this)
+        AlertDialog.Builder builder = new MaterialAlertDialogBuilder(this)
                 .setTitle(R.string.exam_submit_error_title)
                 .setMessage(error.messageRes)
                 .setCancelable(false);
@@ -368,7 +369,7 @@ public class ExamTakingActivity extends AppCompatActivity {
         if (submittingDialog != null || isFinishing() || isDestroyed()) {
             return;
         }
-        submittingDialog = new AlertDialog.Builder(this)
+        submittingDialog = new MaterialAlertDialogBuilder(this)
                 .setView(R.layout.dialog_exam_submitting)
                 .setCancelable(false)
                 .show();

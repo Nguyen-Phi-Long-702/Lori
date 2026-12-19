@@ -13,7 +13,6 @@ import android.widget.TextView;
 import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.appcompat.app.AlertDialog;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.fragment.app.Fragment;
@@ -26,6 +25,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.example.lori.R;
 import com.example.lori.viewmodel.AiConversationViewModel;
 import com.google.android.material.button.MaterialButton;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 //Màn chat của buổi hội thoại luyện tập (Premium): AI đóng vai theo tình huống đã chọn, bong bóng chat giống màn Hỏi đáp
 public class AiConversationChatFragment extends Fragment {
@@ -71,7 +71,7 @@ public class AiConversationChatFragment extends Fragment {
         //Nút mũi tên và nút Back của hệ thống cùng hỏi lại khi buổi hội thoại đã có lượt của người học
         Runnable leave = () -> {
             if (viewModel.hasUserMessage()) {
-                new AlertDialog.Builder(requireContext())
+                new MaterialAlertDialogBuilder(requireContext())
                         .setTitle(R.string.ai_conversation_leave_title)
                         .setMessage(R.string.ai_conversation_leave_message)
                         .setNegativeButton(R.string.ai_conversation_leave_stay, null)

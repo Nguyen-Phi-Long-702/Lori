@@ -15,7 +15,6 @@ import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.appcompat.app.AlertDialog;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
@@ -26,6 +25,7 @@ import com.example.lori.viewmodel.SettingsViewModel;
 import com.example.lori.AuthActivity;
 import com.example.lori.viewmodel.AuthViewModel;
 import com.example.lori.PremiumPurchaseActivity;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.materialswitch.MaterialSwitch;
 
 //Fragment hiển thị màn hình cài đặt ứng dụng
@@ -71,7 +71,7 @@ public class SettingsFragment extends Fragment {
         authViewModel.getLogoutWarning().observe(getViewLifecycleOwner(), warning -> {
             if (Boolean.TRUE.equals(warning)) {
                 authViewModel.consumeLogoutWarning();
-                new AlertDialog.Builder(requireContext())
+                new MaterialAlertDialogBuilder(requireContext())
                         .setTitle(R.string.settings_logout_unsynced_title)
                         .setMessage(R.string.settings_logout_unsynced_message)
                         .setPositiveButton(R.string.settings_logout_unsynced_confirm,
@@ -158,7 +158,7 @@ public class SettingsFragment extends Fragment {
         tvAppVersion.setText(getString(R.string.settings_about_version_format, versionName));
 
         view.findViewById(R.id.rowAbout).setOnClickListener(v ->
-                new AlertDialog.Builder(requireContext())
+                new MaterialAlertDialogBuilder(requireContext())
                         .setTitle(getString(R.string.settings_about_title))
                         .setMessage(getString(R.string.settings_about_version_format, versionName)
                                 + "\n\n" + getString(R.string.settings_about_dialog_message))

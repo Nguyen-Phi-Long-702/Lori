@@ -9,7 +9,6 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.Navigation;
@@ -20,6 +19,7 @@ import com.example.lori.R;
 import com.example.lori.data.local.entity.MyWord;
 import com.example.lori.utils.SpeechHelper;
 import com.example.lori.viewmodel.MyWordsViewModel;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 //Màn "Từ vựng của tôi": danh sách từ đã lưu từ màn Nhận diện ảnh (chỉ xem và nghe, dữ liệu nằm trên máy nên không cần mạng)
 public class MyWordsFragment extends Fragment {
@@ -68,7 +68,7 @@ public class MyWordsFragment extends Fragment {
 
     //Hỏi xác nhận để không xóa nhầm. Xóa xong danh sách tự cập nhật (LiveData từ Room)
     private void confirmDelete(MyWordsViewModel viewModel, MyWord word) {
-        new AlertDialog.Builder(requireContext())
+        new MaterialAlertDialogBuilder(requireContext())
                 .setTitle(R.string.my_words_delete_title)
                 .setMessage(getString(R.string.my_words_delete_message_format, word.word))
                 .setNegativeButton(R.string.my_words_delete_cancel, null)

@@ -13,7 +13,6 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.Navigation;
@@ -24,6 +23,7 @@ import com.example.lori.utils.FormErrorClearer;
 import com.example.lori.viewmodel.AuthViewModel;
 import com.example.lori.viewmodel.ChangePasswordViewModel;
 import com.google.android.material.button.MaterialButton;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.progressindicator.LinearProgressIndicator;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
@@ -100,7 +100,7 @@ public class ChangePasswordFragment extends Fragment {
         authViewModel.getLogoutWarning().observe(getViewLifecycleOwner(), warning -> {
             if (Boolean.TRUE.equals(warning)) {
                 authViewModel.consumeLogoutWarning();
-                new AlertDialog.Builder(requireContext())
+                new MaterialAlertDialogBuilder(requireContext())
                         .setTitle(R.string.settings_logout_unsynced_title)
                         .setMessage(R.string.settings_logout_unsynced_message)
                         .setPositiveButton(R.string.settings_logout_unsynced_confirm,
