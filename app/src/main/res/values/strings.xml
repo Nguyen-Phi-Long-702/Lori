@@ -189,7 +189,7 @@
     <string name="auth_error_too_many_requests">Bạn thao tác quá nhiều lần. Vui lòng đợi vài phút rồi thử lại</string>
     <string name="auth_error_email_taken">Email này đã được đăng ký</string>
     <string name="auth_error_invalid_request">Thông tin chưa hợp lệ, vui lòng kiểm tra lại</string>
-    <string name="auth_error_forbidden">Máy chủ từ chối ứng dụng này. Hãy kiểm tra LORI_API_KEY trong local.properties và chữ ký ứng dụng</string>
+    <string name="auth_error_forbidden">Bạn chưa thể đăng nhập lúc này. Hãy cập nhật ứng dụng rồi thử lại.</string>
     <string name="auth_error_server">Máy chủ đang gặp sự cố. Vui lòng thử lại sau</string>
 
     <!-- Màn Đăng nhập / Đăng ký -->
@@ -215,7 +215,7 @@
     <string name="auth_error_google_failed">Đăng nhập Google không thành công. Vui lòng thử lại</string>
     <string name="auth_error_google_no_account">Thiết bị chưa có tài khoản Google. Hãy thêm tài khoản trong Cài đặt của thiết bị</string>
     <string name="auth_error_google_unavailable">Dịch vụ Google trên máy chưa sẵn sàng. Hãy kiểm tra Google Play services và tài khoản Google, hoặc đăng nhập bằng email</string>
-    <string name="auth_error_google_not_configured">Chưa cấu hình GOOGLE_WEB_CLIENT_ID trong local.properties</string>
+    <string name="auth_error_google_not_configured">Đăng nhập bằng Google hiện chưa khả dụng. Bạn hãy thử đăng nhập bằng email.</string>
     <string name="settings_logout_title">Đăng xuất</string>
     <string name="settings_logout_desc">Thoát khỏi tài khoản trên thiết bị này</string>
     <string name="settings_logout_unsynced_title">Còn tiến độ chưa đồng bộ</string>
@@ -232,7 +232,7 @@
     <string name="change_password_current_label">Mật khẩu hiện tại</string>
     <string name="change_password_new_label">Mật khẩu mới</string>
     <string name="change_password_button">Đổi mật khẩu</string>
-    <string name="change_password_done">Đã đổi mật khẩu. Hãy đăng nhập lại bằng mật khẩu mới</string>
+    <string name="change_password_done">Đã đổi mật khẩu. Bạn hãy đăng nhập lại bằng mật khẩu mới để đồng bộ tiến độ.</string>
     <string name="change_password_error_wrong_current">Mật khẩu hiện tại không đúng</string>
     <string name="change_password_error_no_password">Tài khoản này đăng nhập bằng Google nên chưa có mật khẩu. Hãy dùng \"Quên mật khẩu\" ở màn Đăng nhập để tạo mật khẩu</string>
 
@@ -290,7 +290,7 @@
     <string name="premium_success_item_image">✓ Nhận diện ảnh AI</string>
     <string name="premium_success_button">Bắt đầu khám phá →</string>
     <string name="premium_error_session_expired">Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại</string>
-    <string name="premium_error_forbidden">Máy chủ từ chối giao dịch. Chức năng mua thử có thể đang bị tắt</string>
+    <string name="premium_error_forbidden">Hiện chưa thể kích hoạt gói Premium. Bạn vui lòng thử lại sau.</string>
     <string name="premium_error_already_lifetime">Bạn đã có Premium vĩnh viễn</string>
 
     <!-- Màn Đề thi -->
@@ -621,4 +621,6 @@
     <string name="ai_conversation_feedback_phrases">Cụm từ hữu ích</string>
     <string name="ai_conversation_feedback_better_format">→ %1$s</string>
     <string name="ai_conversation_done_button">Xong →</string>
+    <string name="home_loading">Đang tải tiến độ học tập…</string>
+    <string name="grammar_loading">Đang tải bài học…</string>
 </resources>

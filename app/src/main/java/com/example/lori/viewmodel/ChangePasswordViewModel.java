@@ -9,6 +9,9 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
 import com.example.lori.R;
+import com.example.lori.data.local.SessionManager;
+import com.example.lori.data.sync.SyncManager;
+import com.example.lori.utils.PremiumManager;
 import com.example.lori.repository.ApiResult;
 import com.example.lori.repository.UserRepository;
 import com.example.lori.utils.PasswordRules;
@@ -65,6 +68,10 @@ public class ChangePasswordViewModel extends AndroidViewModel {
         AccountSupport.observeOnce(userRepository.changePassword(currentPassword, newPassword), result -> {
             loading.setValue(false);
             if (result.isSuccess()) {
+                // Token đã bị thu hồi. Giữ tiến độ chờ đồng bộ khi đăng nhập lại cùng tài khoản.
+                SessionManager.getInstance(getApplication()).clear();
+                SyncManager.cancel(getApplication());
+                PremiumManager.setPremium(getApplication(), false);
                 changed.setValue(true);
             } else if (isBadRequest(result, WRONG_CURRENT_PASSWORD)) {
                 currentError.setValue(R.string.change_password_error_wrong_current);
