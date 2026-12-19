@@ -9,6 +9,7 @@ import com.example.lori.entity.UserProgress;
 import com.example.lori.repository.RefreshTokenRepository;
 import com.example.lori.repository.UserProgressRepository;
 import com.example.lori.repository.UserRepository;
+import com.example.lori.repository.SubscriptionRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -34,7 +35,7 @@ class UserServiceTest {
     private final PasswordEncoder passwordEncoder = mock(PasswordEncoder.class);
     private final ExpService expService = mock(ExpService.class);
     private final StreakService streakService = mock(StreakService.class);
-    private final UserService service = new UserService(userRepository, userProgressRepository,
+    private final UserService service = new UserService(mock(SubscriptionRepository.class), userRepository, userProgressRepository,
             refreshTokenRepository, passwordEncoder, expService, streakService);
     private final UUID userId = UUID.randomUUID();
 
@@ -69,7 +70,7 @@ class UserServiceTest {
 
         assertThat(response).isEqualTo(new UserResponse(userId, "linh@example.com", "Linh",
                 "https://example.com/a.png", true, Instant.parse("2099-01-01T00:00:00Z"),
-                Instant.parse("2026-11-01T00:00:00Z")));
+                Instant.parse("2026-11-01T00:00:00Z"), null));
     }
 
     @Test

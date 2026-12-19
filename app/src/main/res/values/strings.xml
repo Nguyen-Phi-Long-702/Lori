@@ -622,4 +622,5 @@
     <string name="ai_conversation_done_button">Xong →</string>
     <string name="home_loading">Đang tải tiến độ học tập…</string>
     <string name="grammar_loading">Đang tải bài học…</string>
+    <string name="settings_premium_expiry">%1$s · Hết hạn %2$s</string>
 </resources>

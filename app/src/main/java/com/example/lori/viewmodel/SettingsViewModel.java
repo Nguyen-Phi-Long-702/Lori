@@ -11,6 +11,13 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
 import java.io.File;
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
+import java.util.TimeZone;
+
+import com.example.lori.R;
+import com.example.lori.data.remote.dto.UserResponse;
+import com.example.lori.repository.UserRepository;
 import java.util.Locale;
 import com.example.lori.data.reminder.ReminderManager;
 import com.example.lori.utils.PremiumManager;
@@ -96,7 +103,7 @@ public class SettingsViewModel extends AndroidViewModel {
         if (bytes < 1024) return bytes + " B";
         int exponent = (int) (Math.log(bytes) / Math.log(1024));
         String unit = "KMGT".charAt(exponent - 1) + "B";
-        return String.format(Locale.getDefault(), "%.1f %s", bytes / Math.pow(1024, exponent), unit);
+        return String.format(Locale.forLanguageTag("vi-VN"), "%.1f %s", bytes / Math.pow(1024, exponent), unit);
     }
 
     //Lấy tên phiên bản hiện tại của ứng dụng
@@ -113,6 +120,50 @@ public class SettingsViewModel extends AndroidViewModel {
     //Trạng thái Premium đã biết trên máy (được cập nhật khi mua và mỗi lần SyncWorker chạy)
     public boolean isPremium() {
         return PremiumManager.isPremium(getApplication());
+    }
+
+    private final MutableLiveData<String> premiumStatus = new MutableLiveData<>();
+
+    public LiveData<String> getPremiumStatus() {
+        return premiumStatus;
+    }
+
+    public void refreshPremiumStatus() {
+        Application app = getApplication();
+        if (!isPremium()) {
+            premiumStatus.setValue(app.getString(R.string.settings_premium_row_status));
+            return;
+        }
+        if (premiumStatus.getValue() == null) {
+            premiumStatus.setValue(app.getString(R.string.settings_premium_row_status_active));
+        }
+        AccountSupport.observeOnce(new UserRepository(app).me(), result -> {
+            UserResponse user = result.getData();
+            if (!result.isSuccess() || user == null) return;
+            PremiumManager.setPremium(app, user.premium);
+            premiumStatus.setValue(formatPremium(user));
+        });
+    }
+
+    private String formatPremium(UserResponse user) {
+        Application app = getApplication();
+        if (!user.premium) return app.getString(R.string.settings_premium_row_status);
+        if ("LIFETIME".equals(user.premiumPlanType) || user.premiumExpiresAt == null) {
+            return app.getString(R.string.premium_plan_lifetime_name);
+        }
+        int plan = "MONTHLY".equals(user.premiumPlanType) ? R.string.premium_plan_monthly_name
+                : "YEARLY".equals(user.premiumPlanType) ? R.string.premium_plan_yearly_name
+                : R.string.settings_premium_row_status_active;
+        String label = app.getString(plan);
+        // Backend trả Instant UTC, hiển thị ngày theo múi giờ trên thiết bị (kể cả API 24).
+        SimpleDateFormat utc = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", Locale.ROOT);
+        utc.setTimeZone(TimeZone.getTimeZone("UTC"));
+        try {
+            String date = new SimpleDateFormat("dd/MM/yyyy", Locale.ROOT).format(utc.parse(user.premiumExpiresAt));
+            return app.getString(R.string.settings_premium_expiry, label, date);
+        } catch (ParseException ignored) {
+            return label;
+        }
     }
 
     public LiveData<String> getCacheSizeLabel() {

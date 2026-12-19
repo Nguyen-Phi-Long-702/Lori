@@ -8,5 +8,6 @@ public class UserResponse {
     public String avatarUrl;
     public boolean premium;
     public String premiumExpiresAt;
+    public String premiumPlanType;
     public String createdAt;
 }

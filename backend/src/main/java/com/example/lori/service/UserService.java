@@ -10,6 +10,7 @@ import com.example.lori.exception.ApiException;
 import com.example.lori.repository.RefreshTokenRepository;
 import com.example.lori.repository.UserProgressRepository;
 import com.example.lori.repository.UserRepository;
+import com.example.lori.repository.SubscriptionRepository;
 import com.example.lori.util.InputSanitizerUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -31,6 +32,7 @@ public class UserService {
     private static final String TYPE_VOCAB_QUIZ = "vocab_quiz_topic";
     private static final String TYPE_GRAMMAR_QUIZ = "grammar_quiz_lesson";
 
+    private final SubscriptionRepository subscriptionRepository;
     private final UserRepository userRepository;
     private final UserProgressRepository userProgressRepository;
     private final RefreshTokenRepository refreshTokenRepository;
@@ -110,15 +112,23 @@ public class UserService {
                 .orElseThrow(() -> new ApiException(HttpStatus.UNAUTHORIZED, "User not found"));
     }
 
-    private static UserResponse toResponse(User user) {
+    private UserResponse toResponse(User user) {
+        Instant now = Instant.now();
+        boolean premium = user.isPremiumActive(now);
+        String plan = null;
+        if (premium) {
+            plan = user.getPremiumExpiresAt() == null ? "LIFETIME"
+                    : subscriptionRepository.currentPlan(user.getId(), now).orElse(null);
+        }
         // premium = con hieu luc ngay luc nay, khop PremiumAspect (cot is_premium chi duoc ha khi job het han chay)
         return new UserResponse(
                 user.getId(),
                 user.getEmail(),
                 user.getDisplayName(),
                 user.getAvatarUrl(),
-                user.isPremiumActive(Instant.now()),
+                premium,
                 user.getPremiumExpiresAt(),
-                user.getCreatedAt());
+                user.getCreatedAt(),
+                plan);
     }
 }

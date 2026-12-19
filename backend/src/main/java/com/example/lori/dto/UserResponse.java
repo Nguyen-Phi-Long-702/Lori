@@ -11,5 +11,6 @@ public record UserResponse(
         String avatarUrl,
         boolean premium,
         Instant premiumExpiresAt,
-        Instant createdAt) {
+        Instant createdAt,
+        String premiumPlanType) {
 }

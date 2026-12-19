@@ -20,7 +20,6 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.example.lori.R;
 import com.example.lori.PremiumPurchaseActivity;
 import com.example.lori.viewmodel.ProfileViewModel;
-import com.google.android.material.button.MaterialButton;
 import com.google.android.material.card.MaterialCardView;
 
 //Fragment hiển thị màn hình hồ sơ người dùng: avatar và lịch streak học tập
@@ -47,7 +46,7 @@ public class ProfileFragment extends Fragment {
         TextView tvGreeting = view.findViewById(R.id.tvProfileGreeting);
         RecyclerView rvStreakGrid = view.findViewById(R.id.rvStreakGrid);
         MaterialCardView cardPremiumBanner = view.findViewById(R.id.cardPremiumBanner);
-        MaterialButton btnOpenSettings = view.findViewById(R.id.btnOpenSettings);
+        View btnOpenSettings = view.findViewById(R.id.btnOpenSettings);
 
         rvStreakGrid.setLayoutManager(new GridLayoutManager(requireContext(), 6));
         streakAdapter = new StreakDayAdapter();
@@ -92,7 +91,8 @@ public class ProfileFragment extends Fragment {
     @Override
     public void onResume() {
         super.onResume();
-        requireView().findViewById(R.id.cardPremiumBanner)
-                .setVisibility(viewModel.isPremium() ? View.GONE : View.VISIBLE);
+        boolean premium = viewModel.isPremium();
+        requireView().findViewById(R.id.cardPremiumBanner).setVisibility(premium ? View.GONE : View.VISIBLE);
+        requireView().findViewById(R.id.profilePremiumBadge).setVisibility(premium ? View.VISIBLE : View.GONE);
     }
 }

@@ -194,6 +194,9 @@ class MainFlowIntegrationTest {
                 .andExpect(jsonPath("$.paymentMethod").value("MOCK"))
                 .andExpect(jsonPath("$.status").value("ACTIVE"));
         getWithToken("/api/users/me", token)
+                .andExpect(jsonPath("$.premiumPlanType").value("MONTHLY"))
+                .andExpect(jsonPath("$.premiumExpiresAt").isNotEmpty());
+        getWithToken("/api/users/me", token)
                 .andExpect(jsonPath("$.premium").value(true));
 
         // 4. de thi: danh sach, chi tiet (khong lo dap an), bat dau

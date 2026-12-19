@@ -35,7 +35,7 @@ public class SettingsFragment extends Fragment {
             new ActivityResultContracts.RequestPermission(), granted -> {
                 viewModel.setNotificationEnabled(granted);
                 if (!granted) {
-                    ((MaterialSwitch) requireView().findViewById(R.id.switchNotification)).setChecked(false);
+                    syncSwitches(requireView());
                     Toast.makeText(requireContext(), R.string.settings_notification_permission_denied, Toast.LENGTH_SHORT).show();
                 }
             });
@@ -88,8 +88,28 @@ public class SettingsFragment extends Fragment {
             }
         });
 
-        //Chỉ gắn sự kiện đổi công tắc ở đây, trạng thái hiển thị ban đầu và đồng bộ lại xử lý trong onResume()
+        viewModel.getPremiumStatus().observe(getViewLifecycleOwner(), status -> {
+            TextView label = view.findViewById(R.id.tvPremiumStatus);
+            label.setText(status);
+            boolean premium = viewModel.isPremium();
+            view.findViewById(R.id.rowPremium).setClickable(!premium);
+            view.findViewById(R.id.tvPremiumChevron).setVisibility(premium ? View.GONE : View.VISIBLE);
+        });
+        setupCacheRow(view);
+        setupAboutRow(view);
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        viewModel.refreshPremiumStatus();
+        syncSwitches(requireView());
+    }
+
+    private void syncSwitches(View view) {
         MaterialSwitch switchNotification = view.findViewById(R.id.switchNotification);
+        switchNotification.setOnCheckedChangeListener(null);
+        switchNotification.setChecked(viewModel.isNotificationEnabled());
         switchNotification.setOnCheckedChangeListener((buttonView, isChecked) -> {
             boolean needPermission = isChecked && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
                     && ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.POST_NOTIFICATIONS)
@@ -103,39 +123,16 @@ public class SettingsFragment extends Fragment {
         });
 
         MaterialSwitch switchSound = view.findViewById(R.id.switchSound);
+        switchSound.setOnCheckedChangeListener(null);
+        switchSound.setChecked(viewModel.isSoundEnabled());
         switchSound.setOnCheckedChangeListener((buttonView, isChecked) ->
                 viewModel.setSoundEnabled(isChecked));
 
         MaterialSwitch switchDarkMode = view.findViewById(R.id.switchDarkMode);
+        switchDarkMode.setOnCheckedChangeListener(null);
+        switchDarkMode.setChecked(viewModel.isDarkModeEnabled());
         switchDarkMode.setOnCheckedChangeListener((buttonView, isChecked) ->
                 viewModel.setDarkModeEnabled(isChecked));
-
-        setupCacheRow(view);
-        setupAboutRow(view);
-    }
-
-    @Override
-    public void onResume() {
-        super.onResume();
-        //Đồng bộ lại đúng trạng thái 3 công tắc mỗi khi màn hình được hiển thị lại
-        MaterialSwitch switchNotification = requireView().findViewById(R.id.switchNotification);
-        switchNotification.setChecked(viewModel.isNotificationEnabled());
-
-        MaterialSwitch switchSound = requireView().findViewById(R.id.switchSound);
-        switchSound.setChecked(viewModel.isSoundEnabled());
-
-        MaterialSwitch switchDarkMode = requireView().findViewById(R.id.switchDarkMode);
-        switchDarkMode.setChecked(viewModel.isDarkModeEnabled());
-
-        //Cập nhật trạng thái gói mỗi khi quay lại màn này (vd vừa mua xong ở PremiumPurchaseActivity)
-        //Đã Premium thì dòng chỉ để xem trạng thái: không mở lại màn chọn gói
-        boolean premium = viewModel.isPremium();
-        TextView tvPremiumStatus = requireView().findViewById(R.id.tvPremiumStatus);
-        tvPremiumStatus.setText(premium
-                ? R.string.settings_premium_row_status_active
-                : R.string.settings_premium_row_status);
-        requireView().findViewById(R.id.rowPremium).setClickable(!premium);
-        requireView().findViewById(R.id.tvPremiumChevron).setVisibility(premium ? View.INVISIBLE : View.VISIBLE);
     }
 
     //Hiển thị dung lượng bộ nhớ đệm hiện tại và cho phép xóa
