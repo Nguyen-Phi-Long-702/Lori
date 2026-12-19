@@ -65,3 +65,13 @@ def test_text_with_an_attack_pattern_never_reaches_the_provider():
 def test_empty_or_truncated_reply_is_a_provider_error(provider):
     with pytest.raises(ProviderError):
         translate_workflow(provider, PAYLOAD)
+
+
+@pytest.mark.parametrize("text", ["?!@#$", "12345", "80%"])
+def test_text_without_letters_is_returned_as_is_without_calling_the_provider(text):
+    provider = SpyProvider()
+
+    result = translate_workflow(provider, {**PAYLOAD, "text": text})
+
+    assert result == {"type": "translation", "translatedText": text}
+    assert provider.prompts == []

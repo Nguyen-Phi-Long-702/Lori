@@ -16,6 +16,9 @@ def translate_workflow(provider: AiProvider, payload: dict) -> dict:
     # Thu tu bat buoc: sanitize_input truoc, build_translate_prompt sau (xem docstring build_prompt)
     words = _COMPARISON_WORDS[payload["sourceLang"]]
     text = sanitize_input(_COMPARISON.sub(lambda m: f" {words[m.group(1)]} ", payload["text"]))
+    # Khong co chu cai (chi dau cau, so, ky hieu) thi khong co gi de dich: tra nguyen van, khong goi LLM
+    if not any(ch.isalpha() for ch in text):
+        return {"type": "translation", "translatedText": text}
     reply = provider.generate(build_translate_prompt(text, payload["sourceLang"], payload["targetLang"]))
     # Ban dich bi cat ngang con te hon khong co ban dich
     if not reply.text.strip() or reply.truncated:
