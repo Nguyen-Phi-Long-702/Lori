@@ -13,12 +13,12 @@ import androidx.lifecycle.MutableLiveData;
 import java.io.File;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
+import java.util.Locale;
 import java.util.TimeZone;
 
 import com.example.lori.R;
 import com.example.lori.data.remote.dto.UserResponse;
 import com.example.lori.repository.UserRepository;
-import java.util.Locale;
 import com.example.lori.data.reminder.ReminderManager;
 import com.example.lori.utils.PremiumManager;
 import com.example.lori.utils.SoundPreference;
@@ -134,7 +134,8 @@ public class SettingsViewModel extends AndroidViewModel {
             premiumStatus.setValue(app.getString(R.string.settings_premium_row_status));
             return;
         }
-        if (premiumStatus.getValue() == null) {
+        if (premiumStatus.getValue() == null
+                || app.getString(R.string.settings_premium_row_status).equals(premiumStatus.getValue())) {
             premiumStatus.setValue(app.getString(R.string.settings_premium_row_status_active));
         }
         AccountSupport.observeOnce(new UserRepository(app).me(), result -> {

@@ -11,11 +11,11 @@
     <string name="home_words_label">Từ vựng</string>
     <string name="home_lessons_label">Bài ngữ pháp</string>
     <string name="home_progress_title">Bắt đầu hành trình học tập của bạn</string>
-    <string name="home_progress_subtitle">Chưa có tiến độ — hãy học bài đầu tiên!</string>
+    <string name="home_progress_subtitle">Chọn bài đầu tiên để bắt đầu.</string>
     <string name="home_progress_title_started">Tiếp tục học</string>
-    <string name="home_progress_subtitle_format">%1$d%% tiến độ — học tiếp nào!</string>
-    <string name="home_cta_button">Bắt đầu học ngay&#160;→</string>
-    <string name="home_cta_button_started">Chọn bài học tiếp&#160;→</string>
+    <string name="home_progress_subtitle_format">Bạn đã hoàn thành %1$d%% nội dung học.</string>
+    <string name="home_cta_button">Bắt đầu học</string>
+    <string name="home_cta_button_started">Chọn bài tiếp theo</string>
 
     <string name="home_exp_label">Tổng EXP</string>
     <string name="home_exp_format">⭐ %1$s</string>
@@ -32,22 +32,22 @@
     <string name="splash_tagline">Học tiếng Anh mỗi ngày</string>
 
     <string name="onboarding_skip">Bỏ qua</string>
-    <string name="onboarding_next">Tiếp tục →</string>
-    <string name="onboarding_start">Bắt đầu →</string>
+    <string name="onboarding_next">Tiếp tục</string>
+    <string name="onboarding_start">Bắt đầu</string>
     <string name="onboarding_title_1">67 chủ đề từ vựng</string>
-    <string name="onboarding_desc_1">Flashcard lật, phát âm chuẩn, học theo chủ đề gần gũi đời sống — mọi lúc, kể cả khi không có mạng.</string>
+    <string name="onboarding_desc_1">Học từ qua thẻ và nghe cách phát âm theo từng chủ đề, kể cả khi không có mạng.</string>
     <string name="onboarding_title_2">Từ điển 118.000+ từ</string>
     <string name="onboarding_desc_2">Tra cứu tức thời, hoàn toàn offline. Không cần chờ mạng, không giới hạn số lần tra.</string>
     <string name="onboarding_title_3">Premium: Đề thi &amp; AI Tutor</string>
-    <string name="onboarding_desc_3">Nâng cấp Premium để luyện đề TOEIC/IELTS, học cùng AI English Tutor cá nhân hóa, nhận diện ảnh.</string>
+    <string name="onboarding_desc_3">Nâng cấp Premium để luyện đề TOEIC/IELTS, học cùng AI English Tutor cá nhân&#160;hóa, nhận diện ảnh.</string>
     <string name="onboarding_title_4">Dữ liệu của bạn được bảo vệ</string>
     <string name="onboarding_desc_4">Dữ liệu học tập luôn được bảo vệ. Không chia sẻ thông tin ngoài ý muốn của bạn.</string>
 
     <string name="topic_word_count_format">%1$d từ</string>
     <string name="topic_quiz_done">✓ Đã làm quiz</string>
 
-    <string name="flashcard_tap_hint_front">Chạm để xem nghĩa</string>
-    <string name="flashcard_tap_hint_back">Chạm để lật lại</string>
+    <string name="flashcard_tap_hint_front">Chạm để xem nghĩa · Vuốt để đổi thẻ</string>
+    <string name="flashcard_tap_hint_back">Chạm để lật lại · Vuốt để đổi thẻ</string>
     <string name="flashcard_position_format">%1$d/%2$d</string>
     <string name="flashcard_view_detail_button">Xem chi tiết từ</string>
 
@@ -84,7 +84,7 @@
 
     <string name="profile_greeting">Chào bạn!</string>
     <string name="profile_greeting_name_format">Chào %1$s!</string>
-    <string name="profile_stat_current_streak">Streak</string>
+    <string name="profile_stat_current_streak">Chuỗi ngày</string>
     <string name="profile_stat_best_streak">Kỷ lục</string>
     <string name="profile_premium_title">Nâng cấp Premium</string>
     <string name="profile_premium_desc">Mở khóa đề thi, AI English Tutor, nhận diện ảnh</string>
@@ -113,16 +113,16 @@
     <string name="settings_sound_title">Âm thanh &amp; phát âm</string>
     <string name="settings_sound_desc">Đọc to từ vựng khi bấm nút loa</string>
     <string name="settings_dark_mode_title">Giao diện tối</string>
-    <string name="settings_dark_mode_desc">Dark mode</string>
+    <string name="settings_dark_mode_desc">Dùng nền tối cho các màn hình</string>
     <string name="settings_clear_cache_title">Xóa bộ nhớ đệm</string>
     <string name="settings_clear_cache_desc_format">%1$s đã sử dụng</string>
     <string name="settings_clear_cache_done">Đã xóa bộ nhớ đệm</string>
     <string name="settings_about_title">Về ứng dụng</string>
     <string name="settings_about_version_format">Phiên bản %1$s</string>
-    <string name="settings_about_dialog_message">Lori — Ứng dụng học tiếng Anh, tra cứu từ điển và luyện thi TOEIC/IELTS.</string>
+    <string name="settings_about_dialog_message">Lori giúp bạn học tiếng Anh, tra cứu từ điển và luyện thi TOEIC, IELTS.</string>
     <string name="settings_dialog_close">Đóng</string>
     <string name="premium_badge_label">PREMIUM</string>
-    <string name="premium_prompt_upgrade_button">Nâng cấp Premium →</string>
+    <string name="premium_prompt_upgrade_button">Nâng cấp Premium</string>
     <string name="premium_prompt_later_button">Để sau</string>
     <string name="premium_prompt_desc_format">Nâng cấp Premium để mở khóa %1$s và nhiều tính năng khác.</string>
     <string name="premium_prompt_default_feature">tính năng này</string>
@@ -132,7 +132,7 @@
     <string name="quiz_title_grammar">Kiểm tra ngữ pháp</string>
     <string name="quiz_position_format">Câu %1$d/%2$d · %3$s</string>
     <string name="quiz_option_format">%1$s. %2$s</string>
-    <string name="quiz_next_button">Câu tiếp theo →</string>
+    <string name="quiz_next_button">Câu tiếp theo</string>
     <string name="quiz_score_format">%1$d/%2$d</string>
     <string name="quiz_result_subtitle_format">%1$s · %2$s</string>
     <string name="quiz_correct_label_format">Đúng: %1$d</string>
@@ -141,7 +141,7 @@
     <string name="quiz_ai_insight_desc">AI sẽ chỉ ra điểm mạnh, điểm yếu và gợi ý ôn tập riêng cho bạn</string>
     <string name="quiz_ai_insight_feature_name">phân tích AI chi tiết</string>
     <string name="quiz_finish_button">Quay lại</string>
-    <string name="quiz_start_button">Làm bài kiểm tra →</string>
+    <string name="quiz_start_button">Làm bài kiểm tra</string>
     <string name="quiz_explanation_format">Giải thích: %1$s</string>
     <string name="quiz_exit_title">Thoát bài kiểm tra?</string>
     <string name="quiz_exit_message">Kết quả chưa được lưu.</string>
@@ -224,7 +224,7 @@
     <string name="settings_logout_unsynced_cancel">Ở lại</string>
 
     <!-- Chỉnh sửa hồ sơ -->
-    <string name="edit_profile_email_label">Email (không đổi được)</string>
+    <string name="edit_profile_email_label">Email</string>
     <string name="edit_profile_save_button">Lưu thay đổi</string>
     <string name="edit_profile_saved">Đã lưu hồ sơ</string>
 
@@ -239,7 +239,7 @@
     <!-- Quên mật khẩu -->
     <string name="forgot_password_link">Quên mật khẩu?</string>
     <string name="forgot_password_title">Quên mật khẩu</string>
-    <string name="forgot_password_intro">Nhập email đã đăng ký, mình sẽ gửi mã 6 chữ số để bạn đặt mật khẩu mới</string>
+    <string name="forgot_password_intro">Nhập email đã đăng ký để nhận mã gồm 6 chữ số và đặt lại mật khẩu.</string>
     <string name="forgot_password_send_button">Gửi mã</string>
     <string name="forgot_password_resend_button">Gửi lại mã</string>
     <string name="forgot_password_code_sent">Nếu email đã đăng ký, mã 6 chữ số đã được gửi và có hiệu lực 10 phút. Hãy kiểm tra cả thư rác</string>
@@ -263,9 +263,9 @@
     <string name="premium_features_header">TÍNH NĂNG PREMIUM BAO GỒM</string>
     <string name="premium_feature_toeic">Đề thi TOEIC đầy đủ (7 parts)</string>
     <string name="premium_feature_ielts">Đề thi IELTS Academic (Listening, Reading)</string>
-    <string name="premium_feature_ai_tutor">AI English Tutor — hỏi đáp, phân tích câu, ôn tập cá nhân hóa</string>
+    <string name="premium_feature_ai_tutor">Hỏi đáp, phân tích câu và ôn tập cùng AI English Tutor</string>
     <string name="premium_feature_exercises">Bài tập &amp; lộ trình ôn luyện do AI tạo riêng cho bạn</string>
-    <string name="premium_feature_image">Nhận diện ảnh → từ tiếng Anh + IPA</string>
+    <string name="premium_feature_image">Học từ và phiên âm qua hình ảnh</string>
     <string name="premium_plans_header">CHỌN GÓI</string>
     <string name="premium_plan_monthly_name">Gói Tháng</string>
     <string name="premium_plan_monthly_price">49.000</string>
@@ -278,17 +278,17 @@
     <string name="premium_plan_lifetime_name">Vĩnh viễn</string>
     <string name="premium_plan_lifetime_price">999.000</string>
     <string name="premium_plan_lifetime_unit">đ / một lần</string>
-    <string name="premium_plan_lifetime_save">Mua một lần, dùng mãi mãi</string>
-    <string name="premium_pay_button_format">Thanh toán %1$sđ →</string>
+    <string name="premium_plan_lifetime_save">Mua một lần, dùng trọn đời</string>
+    <string name="premium_pay_button_format">Thanh toán %1$sđ</string>
     <string name="premium_pay_processing">Đang xử lý…</string>
     <string name="premium_demo_note">Bản demo: không phát sinh giao dịch tiền thật.</string>
     <string name="premium_offline_note">Cần kết nối Internet để mua gói</string>
     <string name="premium_success_title">Chào mừng Premium!</string>
     <string name="premium_success_desc">Bạn đã nâng cấp thành công. Tất cả tính năng cao cấp đã được mở khóa.</string>
     <string name="premium_success_item_exam">✓ Đề thi TOEIC / IELTS</string>
-    <string name="premium_success_item_ai">✓ AI English Tutor cá nhân hóa</string>
+    <string name="premium_success_item_ai">✓ AI English Tutor cá nhân&#160;hóa</string>
     <string name="premium_success_item_image">✓ Nhận diện ảnh AI</string>
-    <string name="premium_success_button">Bắt đầu khám phá →</string>
+    <string name="premium_success_button">Bắt đầu khám phá</string>
     <string name="premium_error_session_expired">Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại</string>
     <string name="premium_error_forbidden">Hiện chưa thể kích hoạt gói Premium. Bạn vui lòng thử lại sau.</string>
     <string name="premium_error_already_lifetime">Bạn đã có Premium vĩnh viễn</string>
@@ -298,18 +298,18 @@
     <string name="exam_filter_all">Tất cả</string>
     <string name="exam_filter_toeic">TOEIC</string>
     <string name="exam_filter_ielts">IELTS</string>
-    <string name="exam_tab_history">🕘 Lịch sử</string>
+    <string name="exam_tab_history">Lịch sử</string>
     <string name="exam_meta_questions_format">%1$d câu</string>
     <string name="exam_meta_duration_format">%1$d phút</string>
     <string name="exam_difficulty_easy">Dễ</string>
     <string name="exam_difficulty_medium">Trung bình</string>
     <string name="exam_difficulty_hard">Khó</string>
-    <string name="exam_start_button">Bắt đầu làm bài →</string>
+    <string name="exam_start_button">Bắt đầu làm bài</string>
     <string name="exam_empty_exams">Chưa có đề thi nào</string>
     <string name="exam_empty_history">Bạn chưa làm đề thi nào</string>
     <string name="exam_retry_button">Thử lại</string>
     <string name="exam_locked_title">Nâng cấp Premium để mở khóa toàn bộ đề thi</string>
-    <string name="exam_locked_desc">Đề đầy đủ TOEIC · IELTS Academic (Listening, Reading) — không giới hạn số lần làm</string>
+    <string name="exam_locked_desc">Luyện nghe và đọc với đề TOEIC, IELTS Academic. Bạn có thể làm lại mỗi đề nhiều lần.</string>
     <string name="exam_locked_button">Mở khóa để làm bài</string>
     <string name="exam_premium_feature_name">đề thi TOEIC / IELTS</string>
     <string name="exam_result_meta_format">%1$s · %2$d/%3$d câu đúng · ⏱ %4$d phút</string>
@@ -321,7 +321,7 @@
     <string name="exam_timer_format">%1$02d:%2$02d</string>
     <string name="exam_flag_button">Đánh dấu</string>
     <string name="exam_unflag_button">Bỏ đánh dấu</string>
-    <string name="exam_next_button">Câu tiếp theo →</string>
+    <string name="exam_next_button">Câu tiếp theo</string>
     <string name="exam_submit_button">Nộp bài</string>
     <string name="exam_time_up_toast">Đã hết giờ làm bài, đang tự động nộp bài…</string>
     <string name="exam_submit_confirm_title">Nộp bài?</string>
@@ -465,25 +465,25 @@
     <!-- Màn AI Tutor Home -->
     <string name="nav_label_ai_tutor_home">AI English Tutor</string>
     <string name="ai_tutor_hero_eyebrow">AI ENGLISH TUTOR</string>
-    <string name="ai_tutor_hero_title">Trợ lý học tập cá nhân hóa</string>
-    <string name="ai_tutor_hero_desc">Không chỉ là chatbot — AI hiểu điểm yếu của bạn, tạo bài tập riêng và đồng hành cùng bạn học tiếng Anh.</string>
+    <string name="ai_tutor_hero_title">Trợ lý học tiếng Anh</string>
+    <string name="ai_tutor_hero_desc">Hỏi về một câu khó hoặc luyện thêm những phần bạn hay nhầm.</string>
     <string name="ai_tutor_card_chat_title">Hỏi đáp tự do</string>
     <string name="ai_tutor_card_chat_desc">Hỏi bất cứ điều gì về ngữ pháp, từ vựng, cách dùng</string>
     <string name="ai_tutor_card_sentence_title">Phân tích câu</string>
-    <string name="ai_tutor_card_sentence_desc">Nhập câu — AI tìm lỗi và giải thích chi tiết</string>
-    <string name="ai_tutor_card_practice_title">Luyện tập cá nhân hóa</string>
+    <string name="ai_tutor_card_sentence_desc">Tìm lỗi và xem cách sửa từng câu</string>
+    <string name="ai_tutor_card_practice_title">Bài tập cho bạn</string>
     <string name="ai_tutor_card_practice_desc">Ôn đúng điểm yếu của bạn, cập nhật mỗi ngày</string>
     <string name="ai_tutor_card_conversation_title">Hội thoại</string>
     <string name="ai_tutor_card_conversation_desc">Luyện phản xạ qua tình huống thực tế</string>
     <string name="ai_tutor_card_image_title">Nhận diện ảnh</string>
-    <string name="ai_tutor_card_image_desc">Chụp vật xung quanh — học từ vựng theo ngữ cảnh thật</string>
+    <string name="ai_tutor_card_image_desc">Chụp ảnh đồ vật để học từ mới</string>
 
     <!-- Màn Hỏi đáp với AI Tutor -->
     <string name="nav_label_ai_chat">Trợ lý AI</string>
     <string name="ai_chat_title">Trợ lý AI</string>
     <string name="ai_chat_subtitle">Hỗ trợ học tiếng Anh</string>
-    <string name="ai_chat_welcome">Xin chào! Mình là trợ lý học tiếng Anh của Lori. Hỏi mình bất cứ điều gì về từ vựng, ngữ pháp hoặc cách phát âm nhé! 👋</string>
-    <string name="ai_chat_input_hint">Nhập câu hỏi về tiếng Anh...</string>
+    <string name="ai_chat_welcome">Chào bạn! Bạn muốn hỏi về từ vựng, ngữ pháp hay cách phát âm?</string>
+    <string name="ai_chat_input_hint">Nhập câu hỏi về tiếng Anh…</string>
     <string name="ai_chat_truncated_note">Câu trả lời đã được rút gọn vì quá dài</string>
     <string name="cd_ai_chat_send">Gửi</string>
 
@@ -521,7 +521,7 @@
     <string name="ai_review_empty">Chưa có điểm yếu nào cần ôn. Hãy làm thêm các bài kiểm tra từ vựng hoặc ngữ pháp để AI hiểu bạn hơn.</string>
     <string name="ai_review_topics_title">CHỦ ĐỀ CẦN ÔN (BẤM ĐỂ LUYỆN)</string>
     <string name="ai_recommend_title">ĐỀ XUẤT ÔN TẬP</string>
-    <string name="ai_review_start_button">Bắt đầu ôn tập →</string>
+    <string name="ai_review_start_button">Bắt đầu ôn tập</string>
     <string name="ai_weak_wrong_format">Sai %1$d/%2$d</string>
 
     <!-- Phân tích AI sau Quiz/Exam (Tuần 13 Ngày 7) -->
@@ -531,14 +531,14 @@
     <string name="ai_insight_patterns_title">KIỂU LỖI HAY GẶP</string>
     <string name="ai_insight_no_weak">Bạn không sai câu nào lần này, nên chưa có điểm yếu để phân tích. Hãy thử thêm bài khác nhé!</string>
     <string name="ai_insight_no_data">Chưa có câu nào được trả lời nên chưa đủ dữ liệu để phân tích. Hãy làm bài rồi quay lại nhé!</string>
-    <string name="ai_insight_start_button">Bắt đầu ôn tập ngay →</string>
+    <string name="ai_insight_start_button">Bắt đầu ôn tập</string>
     <string name="ai_error_not_found">Chưa tìm thấy kết quả để phân tích. Hãy thử lại sau ít phút</string>
 
     <!-- Hồ sơ năng lực (Tuần 13 Ngày 7) -->
     <string name="nav_label_learning_insight">Hồ sơ năng lực</string>
     <string name="ai_tutor_insight_title">Hồ sơ năng lực của bạn</string>
     <string name="ai_tutor_insight_desc">Trình độ ước tính · Xem điểm mạnh/yếu</string>
-    <string name="learning_insight_level_caption">TRÌNH ĐỘ ƯỚC TÍNH</string>
+    <string name="learning_insight_level_caption">TRÌNH ĐỘ\nƯỚC TÍNH</string>
     <string name="learning_insight_level_unknown">–</string>
     <string name="learning_insight_level_caption_unknown">CHƯA ĐỦ DỮ LIỆU</string>
     <string name="learning_insight_strengths_title">ĐIỂM MẠNH</string>
@@ -546,7 +546,7 @@
     <string name="learning_insight_no_strengths">Chưa có chủ đề nào đạt mức thành thạo. Hãy làm thêm các bài kiểm tra nhé!</string>
     <string name="learning_insight_no_weaknesses">Chưa phát hiện điểm yếu nào. Cứ tiếp tục phát huy nhé!</string>
     <string name="learning_insight_accuracy_format">%1$d%%</string>
-    <string name="learning_insight_review_button">Ôn theo điểm yếu ngay →</string>
+    <string name="learning_insight_review_button">Ôn phần cần cải thiện</string>
 
     <!-- Màn Nhận diện ảnh (Tuần 14 Ngày 3-4) -->
     <string name="image_error_prepare">Không mở được ảnh này. Hãy thử ảnh khác</string>
@@ -554,7 +554,7 @@
     <string name="image_confidence_format">%1$d%%</string>
     <string name="nav_label_image_learning">Nhận diện ảnh</string>
     <string name="image_feature_name">Nhận diện ảnh AI</string>
-    <string name="image_capture_hint">Đưa vật cần học vào khung hình rồi bấm chụp, hoặc chọn ảnh có sẵn</string>
+    <string name="image_capture_hint">Chụp ảnh vật bạn muốn học hoặc chọn ảnh từ thư viện.</string>
     <string name="image_camera_permission_needed">Cần quyền camera để chụp ảnh. Bạn vẫn có thể chọn ảnh từ thư viện</string>
     <string name="image_camera_unavailable">Không dùng được camera. Hãy chọn ảnh từ thư viện</string>
     <string name="image_error_capture">Không chụp được ảnh. Vui lòng thử lại</string>
@@ -588,10 +588,10 @@
     <string name="ai_conversation_mode_restaurant">Nhà hàng</string>
     <string name="ai_conversation_mode_airport">Sân bay</string>
     <string name="ai_conversation_mode_interview">Phỏng vấn xin việc</string>
-    <string name="ai_conversation_mode_daily">Trò chuyện hàng ngày</string>
+    <string name="ai_conversation_mode_daily">Trò chuyện hằng ngày</string>
     <string name="ai_conversation_mode_teacher">Giáo viên tiếng Anh</string>
     <string name="ai_conversation_mode_partner">Bạn luyện hội thoại</string>
-    <string name="ai_conversation_mode_ielts_speaking">IELTS Speaking</string>
+    <string name="ai_conversation_mode_ielts_speaking">IELTS Speaking qua tin nhắn</string>
     <string name="ai_conversation_role_restaurant">AI đóng vai nhân viên phục vụ</string>
     <string name="ai_conversation_role_airport">AI đóng vai nhân viên sân bay</string>
     <string name="ai_conversation_role_interview">AI đóng vai nhà tuyển dụng</string>
@@ -604,7 +604,7 @@
     <string name="nav_label_ai_conversation">Hội thoại luyện tập</string>
     <string name="nav_label_ai_conversation_chat">Hội thoại</string>
     <string name="ai_conversation_pick_label">Chọn tình huống</string>
-    <string name="ai_conversation_input_hint">Nhập câu trả lời tiếng Anh...</string>
+    <string name="ai_conversation_input_hint">Nhập câu trả lời tiếng Anh…</string>
     <string name="ai_conversation_full">Buổi hội thoại đã đủ dài. Hãy kết thúc buổi để xem nhận xét.</string>
 
     <!-- Hội thoại luyện tập (Tuần 14): nút kết thúc và màn nhận xét -->
@@ -618,8 +618,8 @@
     <string name="ai_conversation_feedback_vocabulary">Từ vựng</string>
     <string name="ai_conversation_feedback_naturalness">Diễn đạt tự nhiên hơn</string>
     <string name="ai_conversation_feedback_phrases">Cụm từ hữu ích</string>
-    <string name="ai_conversation_feedback_better_format">→ %1$s</string>
-    <string name="ai_conversation_done_button">Xong →</string>
+    <string name="ai_conversation_feedback_better_format">Gợi ý: %1$s</string>
+    <string name="ai_conversation_done_button">Xong</string>
     <string name="home_loading">Đang tải tiến độ học tập…</string>
     <string name="grammar_loading">Đang tải bài học…</string>
     <string name="settings_premium_expiry">%1$s · Hết hạn %2$s</string>
