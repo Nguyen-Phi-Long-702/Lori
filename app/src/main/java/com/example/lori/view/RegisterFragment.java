@@ -18,6 +18,7 @@ import androidx.navigation.Navigation;
 import com.example.lori.AuthActivity;
 import com.example.lori.R;
 import com.example.lori.viewmodel.AuthViewModel;
+import com.example.lori.utils.FormErrorClearer;
 import com.example.lori.utils.GoogleSignInHelper;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.progressindicator.LinearProgressIndicator;
@@ -57,6 +58,10 @@ public class RegisterFragment extends Fragment {
         MaterialButton btnGoogle = view.findViewById(R.id.btnGoogle);
         btnGoogle.setOnClickListener(v -> startGoogleSignIn());
 
+        FormErrorClearer.attach(layoutName);
+        FormErrorClearer.attach(layoutEmail);
+        FormErrorClearer.attach(layoutPassword);
+        FormErrorClearer.attach(layoutConfirmPassword);
         Runnable submit = () -> {
             hideKeyboard(view);
             viewModel.register(textOf(etName), textOf(etEmail),

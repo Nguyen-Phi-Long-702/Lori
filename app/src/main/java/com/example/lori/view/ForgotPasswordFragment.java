@@ -17,6 +17,7 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.Navigation;
 
 import com.example.lori.R;
+import com.example.lori.utils.FormErrorClearer;
 import com.example.lori.viewmodel.ForgotPasswordViewModel;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.progressindicator.LinearProgressIndicator;
@@ -53,6 +54,10 @@ public class ForgotPasswordFragment extends Fragment {
         TextInputEditText etConfirm = view.findViewById(R.id.etForgotConfirmPassword);
         MaterialButton btnReset = view.findViewById(R.id.btnForgotReset);
 
+        FormErrorClearer.attach(layoutEmail);
+        FormErrorClearer.attach(layoutCode);
+        FormErrorClearer.attach(layoutNew);
+        FormErrorClearer.attach(layoutConfirm);
         view.findViewById(R.id.btnBackForgotPassword)
                 .setOnClickListener(v -> Navigation.findNavController(v).navigateUp());
 

@@ -17,6 +17,7 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.Navigation;
 
 import com.example.lori.R;
+import com.example.lori.utils.FormErrorClearer;
 import com.example.lori.viewmodel.EditProfileViewModel;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.progressindicator.LinearProgressIndicator;
@@ -49,6 +50,7 @@ public class EditProfileFragment extends Fragment {
         LinearProgressIndicator progress = view.findViewById(R.id.progressEditProfile);
         btnSave = view.findViewById(R.id.btnEditProfileSave);
 
+        FormErrorClearer.attach(layoutName);
         view.findViewById(R.id.btnBackEditProfile)
                 .setOnClickListener(v -> Navigation.findNavController(v).navigateUp());
 

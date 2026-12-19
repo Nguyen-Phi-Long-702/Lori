@@ -9,6 +9,7 @@
         <item name="boxBackgroundColor">?attr/colorSurface</item>
         <item name="hintEnabled">false</item>
         <item name="errorContentDescription">@string/cd_input_error</item>
+        <item name="errorIconDrawable">@null</item>
     </style>
 
     <!-- Trạng thái trống: icon (drawableTop) phía trên, câu giải thích căn giữa bên dưới -->

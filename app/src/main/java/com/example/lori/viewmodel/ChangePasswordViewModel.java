@@ -66,24 +66,25 @@ public class ChangePasswordViewModel extends AndroidViewModel {
             loading.setValue(false);
             if (result.isSuccess()) {
                 changed.setValue(true);
+            } else if (isBadRequest(result, WRONG_CURRENT_PASSWORD)) {
+                currentError.setValue(R.string.change_password_error_wrong_current);
             } else {
                 formError.setValue(errorOf(result));
             }
         });
     }
 
+    private static boolean isBadRequest(ApiResult<?> result, String messagePrefix) {
+        String message = result.getErrorMessage();
+        return result.getStatus() == ApiResult.Status.HTTP_ERROR && result.getHttpCode() == 400
+                && message != null && message.startsWith(messagePrefix);
+    }
+
     @StringRes
     private static int errorOf(ApiResult<?> result) {
-        String message = result.getErrorMessage();
-        if (result.getStatus() == ApiResult.Status.HTTP_ERROR && result.getHttpCode() == 400 && message != null) {
-            if (message.startsWith(WRONG_CURRENT_PASSWORD)) {
-                return R.string.change_password_error_wrong_current;
-            }
-            if (message.startsWith(NO_PASSWORD_YET)) {
-                return R.string.change_password_error_no_password;
-            }
-        }
-        return AccountSupport.errorOf(result);
+        return isBadRequest(result, NO_PASSWORD_YET)
+                ? R.string.change_password_error_no_password
+                : AccountSupport.errorOf(result);
     }
 
     public LiveData<Boolean> getLoading() { return loading; }

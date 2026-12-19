@@ -88,7 +88,7 @@ public class ChangePasswordViewModelTest {
         viewModel.changePassword("sai", "moi123456", "moi123456");
 
         assertFalse(viewModel.getChanged().getValue());
-        assertEquals(Integer.valueOf(R.string.change_password_error_wrong_current), viewModel.getFormError().getValue());
+        assertEquals(Integer.valueOf(R.string.change_password_error_wrong_current), viewModel.getCurrentError().getValue());
     }
 
     @Test

@@ -20,6 +20,7 @@ import androidx.navigation.Navigation;
 
 import com.example.lori.AuthActivity;
 import com.example.lori.R;
+import com.example.lori.utils.FormErrorClearer;
 import com.example.lori.viewmodel.AuthViewModel;
 import com.example.lori.viewmodel.ChangePasswordViewModel;
 import com.google.android.material.button.MaterialButton;
@@ -55,6 +56,9 @@ public class ChangePasswordFragment extends Fragment {
         LinearProgressIndicator progress = view.findViewById(R.id.progressChangePassword);
         MaterialButton btnChange = view.findViewById(R.id.btnChangePassword);
 
+        FormErrorClearer.attach(layoutCurrent);
+        FormErrorClearer.attach(layoutNew);
+        FormErrorClearer.attach(layoutConfirm);
         view.findViewById(R.id.btnBackChangePassword)
                 .setOnClickListener(v -> Navigation.findNavController(v).navigateUp());
 
