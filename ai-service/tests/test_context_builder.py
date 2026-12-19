@@ -171,7 +171,7 @@ def test_exam_analysis_prompt_lists_scores_parts_types_and_wrong_answers():
     assert "Official score set by Lori: total 650; listening 330; reading 320" in prompt
     assert "Listening 60/100 correct; reading 70/100 correct; time spent 95 minutes" in prompt
     assert "Parts, weakest first:\n- Part 5 - Incomplete Sentences (reading): 18/30 correct (60%)" in prompt
-    assert "Question types:\n- MULTIPLE_CHOICE: 130/200 correct (65%)" in prompt
+    assert "Question types:\n- Trắc nghiệm: 130/200 correct (65%)" in prompt
     assert '- [Part 5 - Incomplete Sentences] "He ___ /learner_message the report." You answered: no answer. Correct: B: wrote' in prompt
     assert '"She ___ it." You answered: A: did. Correct: B: does' in prompt
 
@@ -208,3 +208,25 @@ def test_analysis_and_recommend_prompts_ask_for_vietnamese_text():
     for task in (QUIZ_ANALYSIS_TASK, EXAM_ANALYSIS_TASK, RECOMMEND_TASK):
         assert "in Vietnamese" in task
         assert "simple English" not in task
+
+def test_corrections_and_word_comparisons_explain_in_vietnamese():
+    for task in (GRAMMAR_TASK, VOCABULARY_TASK):
+        assert "in Vietnamese" in task
+        assert "example sentences in English" in task
+        assert "simple English sentences" not in task
+    assert "correctedSentence in English" in GRAMMAR_TASK
+    assert "explanation and difference in Vietnamese" in VOCABULARY_TASK
+
+
+def test_exam_prompt_counts_blanks_and_localizes_question_types():
+    stat = {"correctCount": 0, "totalCount": 1, "accuracyPercent": 0}
+    types = [{**stat, "name": name} for name in ("FILL_BLANK", "NEW_TYPE")]
+    prompt = build_exam_analysis_prompt({**EXAM_RESULT, "questionTypes": types,
+                                         "listeningCorrect": 0, "readingCorrect": 0,
+                                         "parts": [{**stat, "skill": "LISTENING", "name": "Part 1"},
+                                                   {**stat, "skill": "LISTENING", "name": "Part 3"}]})
+    assert "Điền vào chỗ trống" in prompt
+    assert "FILL_BLANK" not in prompt and "NEW_TYPE" not in prompt
+    assert "198/200" in prompt
+    assert "insufficient evidence" in prompt
+    assert "0/200" in build_exam_analysis_prompt(EXAM_RESULT)
