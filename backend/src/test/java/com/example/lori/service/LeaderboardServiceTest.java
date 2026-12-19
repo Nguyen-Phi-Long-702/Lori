@@ -112,6 +112,7 @@ class LeaderboardServiceTest {
         User minh = user("Minh", null);
         Set<ZSetOperations.TypedTuple<String>> tuples = new LinkedHashSet<>(List.of(
                 tuple(lan, 120.4), tuple(minh, 99.6)));
+        when(zSetOps.count("leaderboard:global", 120.5, Double.POSITIVE_INFINITY)).thenReturn(6L);
         when(zSetOps.reverseRangeWithScores("leaderboard:global", 6, 8)).thenReturn(tuples);
         when(userRepository.findAllById(any())).thenReturn(List.of(lan, minh));
 
@@ -139,13 +140,33 @@ class LeaderboardServiceTest {
                 new LeaderboardEntryResponse(3, "Hoa", null, 0L));
     }
 
+    @Test
+    void tiedScoresAcrossPagesShareRankAndLeaveGaps() {
+        User a = user("A", null);
+        User b = user("B", null);
+        User c = user("C", null);
+        User d = user("D", null);
+        String key = "leaderboard:global";
+        when(zSetOps.reverseRangeWithScores(key, 4, 7)).thenReturn(new LinkedHashSet<>(List.of(
+                tuple(a, 151.0), tuple(b, 136.0), tuple(c, 136.0), tuple(d, 136.0))));
+        when(userRepository.findAllById(any())).thenReturn(List.of(a, b, c, d));
+        when(zSetOps.count(key, 151.5, Double.POSITIVE_INFINITY)).thenReturn(3L);
+        when(zSetOps.reverseRank(key, a.getId().toString())).thenReturn(4L);
+        when(zSetOps.score(key, a.getId().toString())).thenReturn(151.0);
+
+        assertThat(service.getTopN(LeaderboardPeriod.GLOBAL, 1, 4))
+                .extracting(LeaderboardEntryResponse::rank).containsExactly(4, 6, 6, 6);
+        assertThat(service.getUserRank(LeaderboardPeriod.GLOBAL, a.getId()))
+                .isEqualTo(new LeaderboardMeResponse(4, 151L, 5));
+    }
+
     // ===== getUserRank =====
 
     @Test
     void userWithoutScoreHasNoRank() {
         when(zSetOps.reverseRank("leaderboard:global", userId.toString())).thenReturn(null);
 
-        assertThat(service.getUserRank(LeaderboardPeriod.GLOBAL, userId)).isEqualTo(new LeaderboardMeResponse(null, 0L));
+        assertThat(service.getUserRank(LeaderboardPeriod.GLOBAL, userId)).isEqualTo(new LeaderboardMeResponse(null, 0L, null));
     }
 
     @Test
@@ -153,7 +174,7 @@ class LeaderboardServiceTest {
         when(zSetOps.reverseRank("leaderboard:weekly", userId.toString())).thenReturn(0L);
         when(zSetOps.score("leaderboard:weekly", userId.toString())).thenReturn(150.4);
 
-        assertThat(service.getUserRank(LeaderboardPeriod.WEEKLY, userId)).isEqualTo(new LeaderboardMeResponse(1, 150L));
+        assertThat(service.getUserRank(LeaderboardPeriod.WEEKLY, userId)).isEqualTo(new LeaderboardMeResponse(1, 150L, 1));
     }
 
     @Test
@@ -161,7 +182,7 @@ class LeaderboardServiceTest {
         when(zSetOps.reverseRank("leaderboard:monthly", userId.toString())).thenReturn(3L);
         when(zSetOps.score("leaderboard:monthly", userId.toString())).thenReturn(null);
 
-        assertThat(service.getUserRank(LeaderboardPeriod.MONTHLY, userId)).isEqualTo(new LeaderboardMeResponse(4, 0L));
+        assertThat(service.getUserRank(LeaderboardPeriod.MONTHLY, userId)).isEqualTo(new LeaderboardMeResponse(4, 0L, 4));
     }
 
     // ===== seedGlobalFromDatabase =====

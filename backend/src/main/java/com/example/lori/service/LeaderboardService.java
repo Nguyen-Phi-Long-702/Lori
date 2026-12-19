@@ -87,14 +87,23 @@ public class LeaderboardService {
                 .collect(Collectors.toMap(User::getId, Function.identity()));
 
         List<LeaderboardEntryResponse> entries = new ArrayList<>();
-        long rank = start;
+        long position = start;
+        long rank = 0;
+        long previousScore = 0;
         for (ZSetOperations.TypedTuple<String> tuple : tuples) {
-            rank++;
+            position++;
+            long score = tuple.getScore() == null ? 0L : Math.round(tuple.getScore());
+            // Chỉ đầu trang có thể tiếp tục nhóm đồng điểm của trang trước.
+            if (position == start + 1 && start > 0) {
+                rank = rankForScore(period, score);
+            } else if (position == 1 || score != previousScore) {
+                rank = position;
+            }
+            previousScore = score;
             User user = users.get(UUID.fromString(tuple.getValue()));
             if (user == null) {
                 continue;
             }
-            long score = tuple.getScore() == null ? 0L : Math.round(tuple.getScore());
             entries.add(new LeaderboardEntryResponse((int) rank, user.getDisplayName(), user.getAvatarUrl(), score));
         }
         return entries;
@@ -105,10 +114,18 @@ public class LeaderboardService {
         String member = userId.toString();
         Long rank = redisTemplate.opsForZSet().reverseRank(period.getRedisKey(), member);
         if (rank == null) {
-            return new LeaderboardMeResponse(null, 0L);
+            return new LeaderboardMeResponse(null, 0L, null);
         }
         Double score = redisTemplate.opsForZSet().score(period.getRedisKey(), member);
-        return new LeaderboardMeResponse(rank.intValue() + 1, score == null ? 0L : Math.round(score));
+        int position = rank.intValue() + 1;
+        int sharedRank = score == null ? position : rankForScore(period, Math.round(score));
+        return new LeaderboardMeResponse(sharedRank, score == null ? 0L : Math.round(score), position);
+    }
+
+    // EXP hiển thị làm tròn. Hạng bằng 1 cộng số người có EXP hiển thị cao hơn.
+    private int rankForScore(LeaderboardPeriod period, long score) {
+        Long higher = redisTemplate.opsForZSet().count(period.getRedisKey(), score + 0.5, Double.POSITIVE_INFINITY);
+        return Math.toIntExact(higher + 1);
     }
 
     // ===== Nap lai bang toan thoi gian tu DB =====

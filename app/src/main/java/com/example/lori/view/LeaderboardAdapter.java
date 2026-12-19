@@ -25,7 +25,8 @@ public class LeaderboardAdapter extends ListAdapter<LeaderboardEntryResponse, Le
                 @Override
                 public boolean areItemsTheSame(@NonNull LeaderboardEntryResponse oldItem,
                                                @NonNull LeaderboardEntryResponse newItem) {
-                    return oldItem.rank == newItem.rank;
+                    return oldItem.rank == newItem.rank && Objects.equals(oldItem.displayName, newItem.displayName)
+                    && Objects.equals(oldItem.avatarUrl, newItem.avatarUrl);
                 }
 
                 @Override

@@ -63,4 +63,10 @@
     <color name="leaderboard_silver">#5C86A3</color>
     <color name="leaderboard_bronze">#1F9E86</color>
     <color name="leaderboard_score">#157A67</color>
+    <color name="leaderboard_on_bar">#061522</color>
+    <color name="avatar_teal">#11665C</color>
+    <color name="avatar_blue">#26568C</color>
+    <color name="avatar_purple">#73488A</color>
+    <color name="avatar_rust">#91412E</color>
+    <color name="avatar_berry">#923962</color>
 </resources>

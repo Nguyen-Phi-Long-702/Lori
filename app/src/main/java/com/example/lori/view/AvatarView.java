@@ -1,6 +1,7 @@
 package com.example.lori.view;
 
 import android.content.Context;
+import android.content.res.ColorStateList;
 import android.graphics.drawable.Drawable;
 import android.util.AttributeSet;
 import android.util.TypedValue;
@@ -27,6 +28,9 @@ public class AvatarView extends FrameLayout {
 
     //Cỡ chữ cái đầu so với chiều cao avatar
     private static final float INITIAL_TEXT_RATIO = 0.42f;
+
+    private static final int[] INITIAL_COLORS = {R.color.avatar_teal, R.color.avatar_blue,
+            R.color.avatar_purple, R.color.avatar_rust, R.color.avatar_berry};
 
     private final TextView tvInitial;
     private final ImageView ivPhoto;
@@ -63,6 +67,8 @@ public class AvatarView extends FrameLayout {
         Glide.with(getContext()).clear(ivPhoto);
         ivPhoto.setImageDrawable(null);
         ivPhoto.setVisibility(INVISIBLE);
+        int index = Math.floorMod(Objects.hashCode(displayName), INITIAL_COLORS.length);
+        tvInitial.setBackgroundTintList(ColorStateList.valueOf(getContext().getColor(INITIAL_COLORS[index])));
         tvInitial.setText(initialOf(displayName));
         tvInitial.setVisibility(VISIBLE);
 

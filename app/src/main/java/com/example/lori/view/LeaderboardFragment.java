@@ -140,8 +140,10 @@ public class LeaderboardFragment extends Fragment {
             render();
         });
         //Sau khi danh sách cập nhật xong, kiểm tra lại: nếu chưa đủ dài để cuộn thì tải tiếp trang kế
-        viewModel.getRows().observe(getViewLifecycleOwner(), rows ->
-                rowsAdapter.submitList(rows, () -> rvLeaderboard.post(this::loadMoreIfNeeded)));
+        viewModel.getRows().observe(getViewLifecycleOwner(), rows -> {
+            rowsAdapter.submitList(rows, () -> rvLeaderboard.post(this::loadMoreIfNeeded));
+            bindMe();
+        });
         viewModel.getLoading().observe(getViewLifecycleOwner(), loading -> render());
         viewModel.getErrorMessage().observe(getViewLifecycleOwner(), error -> render());
         viewModel.getLoadingMore().observe(getViewLifecycleOwner(), loadingMore -> updateFooter());
@@ -224,7 +226,11 @@ public class LeaderboardFragment extends Fragment {
     //Thẻ "Vị trí của tôi": hạng + điểm từ API hạng, tên + avatar từ hồ sơ (chưa tải được thì hiện "Bạn")
     private void bindMe() {
         LeaderboardMeResponse me = viewModel.getMyRank().getValue();
-        if (me == null) {
+        List<LeaderboardEntryResponse> podium = viewModel.getPodium().getValue();
+        List<LeaderboardEntryResponse> rows = viewModel.getRows().getValue();
+        int loaded = (podium == null ? 0 : podium.size()) + (rows == null ? 0 : rows.size());
+        Integer position = me == null ? null : (me.position != null ? me.position : me.rank);
+        if (me == null || (position != null && position <= loaded)) {
             //Đang đổi bảng: ẩn thẻ và bỏ điểm cũ để lần hiện sau đếm từ 0 thay vì từ điểm của bảng trước
             if (scoreAnimator != null) {
                 scoreAnimator.cancel();

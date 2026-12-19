@@ -7,13 +7,13 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
 
-import androidx.annotation.ColorRes;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.lori.R;
+import com.example.lori.utils.ExpFormatter;
 import com.example.lori.data.remote.dto.LeaderboardEntryResponse;
 
 import java.util.ArrayList;
@@ -41,11 +41,14 @@ public class LeaderboardPodiumAdapter extends RecyclerView.Adapter<LeaderboardPo
     @Override
     public void onBindViewHolder(@NonNull PodiumViewHolder holder, int position) {
         bindSlot(holder.slotFirst, holder.avatarFirst, holder.tvNameFirst, holder.tvBarFirst,
-                entryAt(0), R.color.leaderboard_gold);
+                holder.tvScoreFirst,
+                entryAt(0));
         bindSlot(holder.slotSecond, holder.avatarSecond, holder.tvNameSecond, holder.tvBarSecond,
-                entryAt(1), R.color.leaderboard_silver);
+                holder.tvScoreSecond,
+                entryAt(1));
         bindSlot(holder.slotThird, holder.avatarThird, holder.tvNameThird, holder.tvBarThird,
-                entryAt(2), R.color.leaderboard_bronze);
+                holder.tvScoreThird,
+                entryAt(2));
     }
 
     @Override
@@ -60,7 +63,7 @@ public class LeaderboardPodiumAdapter extends RecyclerView.Adapter<LeaderboardPo
 
     //Chưa đủ 3 người thì ô còn thiếu để invisible, giữ nguyên vị trí các ô còn lại
     private static void bindSlot(View slot, AvatarView avatar, TextView tvName, TextView tvBar,
-                                 @Nullable LeaderboardEntryResponse entry, @ColorRes int barColor) {
+                                 TextView tvScore, @Nullable LeaderboardEntryResponse entry) {
         if (entry == null) {
             slot.setVisibility(View.INVISIBLE);
             return;
@@ -69,7 +72,10 @@ public class LeaderboardPodiumAdapter extends RecyclerView.Adapter<LeaderboardPo
         Context context = slot.getContext();
         avatar.bind(entry.displayName, entry.avatarUrl);
         tvName.setText(entry.displayName);
+        tvScore.setText(context.getString(R.string.leaderboard_score_format, ExpFormatter.format(entry.score)));
         tvBar.setText(String.valueOf(entry.rank));
+        int barColor = entry.rank == 1 ? R.color.leaderboard_gold
+                : entry.rank == 2 ? R.color.leaderboard_silver : R.color.leaderboard_bronze;
         //Nền cột là shape màu trắng, tô màu theo hạng
         tvBar.setBackgroundTintList(ColorStateList.valueOf(ContextCompat.getColor(context, barColor)));
     }
@@ -85,6 +91,9 @@ public class LeaderboardPodiumAdapter extends RecyclerView.Adapter<LeaderboardPo
         final TextView tvNameFirst;
         final TextView tvNameSecond;
         final TextView tvNameThird;
+        final TextView tvScoreFirst;
+        final TextView tvScoreSecond;
+        final TextView tvScoreThird;
         final TextView tvBarFirst;
         final TextView tvBarSecond;
         final TextView tvBarThird;
@@ -100,6 +109,9 @@ public class LeaderboardPodiumAdapter extends RecyclerView.Adapter<LeaderboardPo
             tvNameFirst = itemView.findViewById(R.id.tvNameFirst);
             tvNameSecond = itemView.findViewById(R.id.tvNameSecond);
             tvNameThird = itemView.findViewById(R.id.tvNameThird);
+            tvScoreFirst = itemView.findViewById(R.id.tvPodiumScoreFirst);
+            tvScoreSecond = itemView.findViewById(R.id.tvPodiumScoreSecond);
+            tvScoreThird = itemView.findViewById(R.id.tvPodiumScoreThird);
             tvBarFirst = itemView.findViewById(R.id.tvBarFirst);
             tvBarSecond = itemView.findViewById(R.id.tvBarSecond);
             tvBarThird = itemView.findViewById(R.id.tvBarThird);

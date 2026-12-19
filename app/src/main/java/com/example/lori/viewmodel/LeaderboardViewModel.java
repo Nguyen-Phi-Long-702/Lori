@@ -172,14 +172,14 @@ public class LeaderboardViewModel extends AndroidViewModel {
         }
     }
 
-    //Chỉ lấy các dòng có hạng lớn hơn dòng cuối đã tải: điểm đổi giữa hai lần tải trang có thể làm lặp dòng
+    // Trang kế có thể bắt đầu bằng những người cùng hạng với người cuối trang trước.
     private void appendNewRows(List<LeaderboardEntryResponse> body) {
         if (body == null) {
             return;
         }
         int lastRank = loaded.isEmpty() ? 0 : loaded.get(loaded.size() - 1).rank;
         for (LeaderboardEntryResponse entry : body) {
-            if (entry.rank > lastRank) {
+            if (entry.rank >= lastRank) {
                 loaded.add(entry);
             }
         }

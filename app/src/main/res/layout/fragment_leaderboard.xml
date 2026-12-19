@@ -220,7 +220,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:minWidth="44dp"
-            android:textColor="?attr/colorPrimaryInverse"
+            android:textColor="?attr/colorOnSurfaceInverse"
             android:textSize="14sp"
             android:textStyle="bold"
             tools:text="#34" />

@@ -40,6 +40,16 @@
             tools:text="Hùng" />
 
         <TextView
+            android:id="@+id/tvPodiumScoreSecond"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:textColor="@color/leaderboard_score"
+            android:textSize="12sp"
+            android:textStyle="bold"
+            tools:text="151 EXP" />
+
+        <TextView
             android:id="@+id/tvBarSecond"
             android:layout_width="match_parent"
             android:layout_height="56dp"
@@ -47,7 +57,7 @@
             android:background="@drawable/bg_leaderboard_podium_bar"
             android:gravity="center_horizontal"
             android:paddingTop="8dp"
-            android:textColor="@color/white"
+            android:textColor="@color/leaderboard_on_bar"
             android:textSize="14sp"
             android:textStyle="bold"
             tools:text="2" />
@@ -82,6 +92,16 @@
             tools:text="Linh Chi" />
 
         <TextView
+            android:id="@+id/tvPodiumScoreFirst"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:textColor="@color/leaderboard_score"
+            android:textSize="12sp"
+            android:textStyle="bold"
+            tools:text="151 EXP" />
+
+        <TextView
             android:id="@+id/tvBarFirst"
             android:layout_width="match_parent"
             android:layout_height="78dp"
@@ -89,7 +109,7 @@
             android:background="@drawable/bg_leaderboard_podium_bar"
             android:gravity="center_horizontal"
             android:paddingTop="8dp"
-            android:textColor="@color/white"
+            android:textColor="@color/leaderboard_on_bar"
             android:textSize="14sp"
             android:textStyle="bold"
             tools:text="1" />
@@ -124,6 +144,16 @@
             tools:text="Trang" />
 
         <TextView
+            android:id="@+id/tvPodiumScoreThird"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:textColor="@color/leaderboard_score"
+            android:textSize="12sp"
+            android:textStyle="bold"
+            tools:text="151 EXP" />
+
+        <TextView
             android:id="@+id/tvBarThird"
             android:layout_width="match_parent"
             android:layout_height="40dp"
@@ -131,7 +161,7 @@
             android:background="@drawable/bg_leaderboard_podium_bar"
             android:gravity="center_horizontal"
             android:paddingTop="8dp"
-            android:textColor="@color/white"
+            android:textColor="@color/leaderboard_on_bar"
             android:textSize="14sp"
             android:textStyle="bold"
             tools:text="3" />
