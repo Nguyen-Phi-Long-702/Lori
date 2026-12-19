@@ -60,9 +60,6 @@ android {
     androidResources {
         noCompress += "db"
     }
-    androidResources {
-        noCompress += "db"
-    }
     buildFeatures {
         buildConfig = true
     }

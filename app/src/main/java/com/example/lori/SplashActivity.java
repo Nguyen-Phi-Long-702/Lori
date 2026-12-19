@@ -24,6 +24,8 @@ public class SplashActivity extends AppCompatActivity {
 
     private static final long ANIM_DURATION_MS = 600L;
     private static final long HOLD_AFTER_ANIM_MS = 500L;
+    private final Handler handler = new Handler(Looper.getMainLooper());
+    private final Runnable navigate = this::navigateNext;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -56,9 +58,15 @@ public class SplashActivity extends AppCompatActivity {
                 .alpha(1f)
                 .setDuration(ANIM_DURATION_MS)
                 .setInterpolator(new OvershootInterpolator())
-                .withEndAction(() -> new Handler(Looper.getMainLooper())
-                        .postDelayed(this::navigateNext, HOLD_AFTER_ANIM_MS))
+                .withEndAction(() -> handler.postDelayed(navigate, HOLD_AFTER_ANIM_MS))
                 .start();
+    }
+
+    @Override
+    protected void onDestroy() {
+        findViewById(R.id.imgLogo).animate().cancel();
+        handler.removeCallbacks(navigate);
+        super.onDestroy();
     }
 
     //Chọn màn hình tiếp theo: lần đầu -> giới thiệu; đã có phiên đăng nhập -> vào thẳng app; còn lại -> Đăng nhập
