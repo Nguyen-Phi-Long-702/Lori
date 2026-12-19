@@ -74,7 +74,18 @@ public class FlashcardFragment extends Fragment {
         });
 
         viewModel.loadTopic(topicId);
-        viewModel.getWords().observe(getViewLifecycleOwner(), this::onWordsChanged);
+        View quiz = view.findViewById(R.id.btnFlashcardQuiz);
+        quiz.setOnClickListener(v -> {
+            Bundle args = new Bundle();
+            args.putString("quizType", "vocab");
+            args.putInt("itemId", topicId);
+            args.putString("itemTitle", topicName);
+            Navigation.findNavController(v).navigate(R.id.action_flashcardFragment_to_quizFragment, args);
+        });
+        viewModel.getWords().observe(getViewLifecycleOwner(), words -> {
+            quiz.setEnabled(words != null && !words.isEmpty());
+            onWordsChanged(words);
+        });
         viewModel.getCurrentIndex().observe(getViewLifecycleOwner(), this::updateProgress);
 
         //Mở màn hình chi tiết của từ đang được chọn

@@ -86,8 +86,12 @@ public class DictionaryFragment extends Fragment {
 
         //Chuyển sang màn dịch thuật khi người dùng bấm subtab tương ứng
         Chip chipSubtabTranslate = view.findViewById(R.id.chipSubtabTranslate);
-        chipSubtabTranslate.setOnClickListener(v ->
-                Navigation.findNavController(view).navigate(R.id.action_dictionaryFragment_to_translateFragment));
+        chipSubtabTranslate.setOnClickListener(v -> {
+            requireContext().getSystemService(android.view.inputmethod.InputMethodManager.class)
+                    .hideSoftInputFromWindow(etSearch.getWindowToken(), 0);
+            etSearch.clearFocus();
+            Navigation.findNavController(view).navigate(R.id.action_dictionaryFragment_to_translateFragment);
+        });
     }
 
     //Trì hoãn tìm kiếm 300ms sau lần gõ cuối cùng, tránh query liên tục theo từng ký tự

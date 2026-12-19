@@ -52,6 +52,9 @@
             android:name="topicName"
             app:argType="string" />
         <action
+            android:id="@+id/action_flashcardFragment_to_quizFragment"
+            app:destination="@id/quizFragment" />
+        <action
             android:id="@+id/action_flashcardFragment_to_wordDetailFragment"
             app:destination="@id/wordDetailFragment"
             app:enterAnim="@anim/nav_fade_in"

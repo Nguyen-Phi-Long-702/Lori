@@ -71,12 +71,27 @@
         android:layout_height="0dp"
         android:layout_weight="1" />
 
-    <com.google.android.material.button.MaterialButton
-        style="@style/Widget.Material3.Button.OutlinedButton"
-        android:id="@+id/btnViewDetail"
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_margin="16dp"
-        android:text="@string/flashcard_view_detail_button" />
+        android:gravity="center_vertical"
+        android:padding="12dp">
 
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnViewDetail"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/flashcard_view_detail_button" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnFlashcardQuiz"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:layout_weight="1"
+            android:enabled="false"
+            android:text="@string/quiz_start_button" />
+    </LinearLayout>
 </LinearLayout>
