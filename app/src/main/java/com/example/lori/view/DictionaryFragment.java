@@ -23,6 +23,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.lori.R;
+import com.example.lori.utils.ExpFormatter;
 import com.example.lori.data.local.entity.DictionaryDefinition;
 import com.example.lori.data.local.entity.DictionaryWord;
 import com.example.lori.viewmodel.DictionaryViewModel;
@@ -56,6 +57,9 @@ public class DictionaryFragment extends Fragment {
 
         viewModel = new ViewModelProvider(this).get(DictionaryViewModel.class);
 
+        TextView banner = view.findViewById(R.id.tvDictionaryCount);
+        viewModel.getWordCount().observe(getViewLifecycleOwner(), count ->
+                banner.setText(getString(R.string.dictionary_info_banner, ExpFormatter.format(count))));
         etSearch = view.findViewById(R.id.etDictionarySearch);
         btnClear = view.findViewById(R.id.btnDictionaryClear);
         tvEmpty = view.findViewById(R.id.tvDictionaryEmpty);
@@ -134,6 +138,20 @@ public class DictionaryFragment extends Fragment {
         viewModel.consumeWordDetail();
     }
 
+    private String partOfSpeech(String pos) {
+        if (pos == null) return getString(R.string.dictionary_other);
+        return switch (pos) {
+            case "N" -> getString(R.string.dictionary_noun);
+            case "V" -> getString(R.string.dictionary_verb);
+            case "A" -> getString(R.string.dictionary_adjective);
+            case "D" -> getString(R.string.dictionary_adverb);
+            case "E" -> getString(R.string.dictionary_preposition);
+            case "P" -> getString(R.string.dictionary_pronoun);
+            case "C" -> getString(R.string.dictionary_conjunction);
+            default -> getString(R.string.dictionary_other);
+        };
+    }
+
     //Ghép toàn bộ định nghĩa, ví dụ, đồng nghĩa, trái nghĩa thành 1 chuỗi nhiều dòng để hiển thị trong ô nghĩa của WordDetailFragment (màn này chỉ có 1 TextView nghĩa)
     private String buildMeaningText(DictionaryWordDetail detail) {
         List<DictionaryDefinition> definitions = detail.definitions;
@@ -145,7 +163,7 @@ public class DictionaryFragment extends Fragment {
         for (int i = 0; i < definitions.size(); i++) {
             DictionaryDefinition def = definitions.get(i);
             if (i > 0) sb.append("\n\n");
-            sb.append(getString(R.string.dictionary_definition_line_format, i + 1, def.pos, def.definition));
+            sb.append(getString(R.string.dictionary_definition_line_format, i + 1, partOfSpeech(def.pos), def.definition));
             if (def.example != null && !def.example.trim().isEmpty()) {
                 sb.append("\n").append(getString(R.string.dictionary_example_line_format, def.example));
             }

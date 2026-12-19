@@ -72,6 +72,7 @@ final class DictionaryPatch {
             for (String[] row : OFFENSIVE_LABELS) {
                 addLabel(db, row[0], row[1]);
             }
+            addDefinition(db, "brat", "N", "Đứa trẻ hư, nhóc con nghịch ngợm.");
             removeWord(db, MISSPELLED_WORD);
             removeOrphanDefinitions(db);
             fixContent(db);
@@ -82,6 +83,8 @@ final class DictionaryPatch {
             cleanPhoneticDefinitions(db);
             removeWordsWithoutMeaning(db);
             fixPronunciations(db);
+            db.execSQL("UPDATE topic_words SET pronunciation = replace(replace(pronunciation, char(39), 'ˈ'), '’', 'ˈ') "
+                    + "WHERE instr(pronunciation, char(39)) > 0 OR instr(pronunciation, '’') > 0");
             stripLessonHeading(db);
             db.setTransactionSuccessful();
         } catch (SQLException e) {
@@ -163,6 +166,12 @@ final class DictionaryPatch {
 
     //Ví dụ 63 đúng ngữ pháp nên không đánh dấu sai; bỏ chữ "(Câu sai)" ở đầu nghĩa vì giao diện đã có nhãn "Câu sai"
     private static void fixGrammarExamples(SupportSQLiteDatabase db) {
+        // Giữ câu ví dụ có bản dịch bên dưới, bỏ bản lặp trong phần lý thuyết.
+        db.execSQL("UPDATE grammar_lessons SET content_html = replace(content_html, "
+                + "'chân lý: <em>The sun rises in the east.</em>', 'chân lý.') "
+                + "WHERE id = 1 AND instr(content_html, '<em>The sun rises in the east.</em>') > 0 "
+                + "AND EXISTS (SELECT 1 FROM grammar_examples WHERE lesson_id = 1 "
+                + "AND sentence_en = 'The sun rises in the east.')");
         db.execSQL("UPDATE grammar_examples SET is_correct = 1, sentence_vi = 'Cô ấy tìm kiếm em trai mình.' "
                 + "WHERE id = 63 AND is_correct = 0");
         db.execSQL("UPDATE grammar_examples SET sentence_vi = substr(sentence_vi, 11) "

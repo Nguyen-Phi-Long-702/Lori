@@ -31,6 +31,7 @@
     </com.google.android.material.chip.ChipGroup>
 
     <TextView
+        android:id="@+id/tvDictionaryCount"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginStart="16dp"
@@ -38,7 +39,7 @@
         android:layout_marginTop="10dp"
         android:textSize="12sp"
         android:textColor="?attr/colorOnSurfaceVariant"
-        android:text="@string/dictionary_info_banner" />
+        android:text="@string/dictionary_offline" />
 
     <LinearLayout
         android:layout_width="match_parent"

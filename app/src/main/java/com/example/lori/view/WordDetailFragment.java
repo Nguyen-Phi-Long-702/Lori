@@ -54,7 +54,8 @@ public class WordDetailFragment extends Fragment {
 
         tvWord.setText(word);
         tvMeaning.setText(meaning);
-        tvTopic.setText(getString(R.string.word_detail_topic_label_format, topicName));
+        tvTopic.setText(topicId == NO_TOPIC ? topicName
+                : getString(R.string.word_detail_topic_label_format, topicName));
 
         //Chỉ hiển thị phần phát âm khi dữ liệu có giá trị
         if (pronunciation != null && !pronunciation.trim().isEmpty()) {

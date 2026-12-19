@@ -1,5 +1,6 @@
 package com.example.lori.data.local.dao;
 
+import androidx.lifecycle.LiveData;
 import androidx.room.Dao;
 import androidx.room.Insert;
 import androidx.room.Query;
@@ -15,6 +16,9 @@ import java.util.List;
 
 @Dao
 public interface DictionaryDao {
+    @Query("SELECT COUNT(*) FROM words WHERE lang_code = 'en'")
+    LiveData<Integer> countEnglishWords();
+
     //Lưu danh sách từ vựng vào db
     @Insert
     void insertWords(List<DictionaryWord> words);

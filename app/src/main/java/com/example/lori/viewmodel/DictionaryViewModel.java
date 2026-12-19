@@ -67,6 +67,7 @@ public class DictionaryViewModel extends AndroidViewModel {
         wordDetail.setValue(null);
     }
 
+    public LiveData<Integer> getWordCount() { return db.dictionaryDao().countEnglishWords(); }
     public LiveData<List<DictionaryWord>> getSearchResults() { return searchResults; }
     public LiveData<DictionaryWordDetail> getWordDetail() { return wordDetail; }
 
