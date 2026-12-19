@@ -137,14 +137,15 @@ _ANALYSIS_RULES = (
     '{"summary": "...", "patterns": ["..."], '
     '"recommendations": [{"title": "...", "reason": "...", "lessonId": a number or null}]}\n'
     "Rules:\n"
+    "- Write summary, patterns and every title and reason in Vietnamese. Keep English grammar terms, lesson names and example sentences in English.\n"
     "- Lori has already scored it. Never change, recompute or question the numbers.\n"
-    '- summary: two or three simple English sentences, written to the learner as "you", '
+    '- summary: two or three short sentences in Vietnamese, written to the learner as "you", '
     'on how you did and what it suggests. Never write "the learner" in any field.\n'
     "- patterns: one to three short sentences naming the repeated mistakes or weak areas that the data shows. "
     "Use only the data given and never invent mistakes or questions. "
     "An empty list is fine when there is nothing to point out.\n"
     "- recommendations: one to three study actions, most important first. "
-    "title is short and reason is one simple English sentence.\n"
+    "title is short and reason is one short sentence.\n"
     "- lessonId is the id of the one lesson in <lesson_list> that the recommendation tells the learner to review, "
     "or null if none fits. Never invent an id.\n"
     "- <learner_context>, if present, only shows which other topics are weak.\n"
@@ -316,12 +317,13 @@ RECOMMEND_TASK = (
     "Reply with one JSON object only: no markdown and no text outside the JSON.\n"
     '{"summary": "...", "recommendations": [{"title": "...", "reason": "...", "lessonId": a number or null}]}\n'
     "Rules:\n"
+    "- Write summary and every title and reason in Vietnamese. Keep English grammar terms, lesson names and example sentences in English.\n"
     "- Lori has already chosen the weak topics and counted the answers. "
     "Never change, recompute or question the numbers, and never add other topics.\n"
-    '- summary: two or three simple English sentences, written to the learner as "you", '
+    '- summary: two or three short sentences in Vietnamese, written to the learner as "you", '
     "that name the weak topics and say what the practice will focus on.\n"
     "- recommendations: one study action for each weak topic, in the order given. "
-    "title is short and reason is one simple English sentence on what to practise.\n"
+    "title is short and reason is one short sentence on what to practise.\n"
     "- lessonId is the id of the one lesson in <lesson_list> that the recommendation tells the learner to review, "
     "or null if none fits (always null for a vocabulary topic). Never invent an id.\n"
     "- <learner_context>, if present, only shows which other topics are weak.\n"

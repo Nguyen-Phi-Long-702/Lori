@@ -4,6 +4,7 @@ from context.context_builder import (
     EXAM_ANALYSIS_TASK,
     GRAMMAR_TASK,
     QUIZ_ANALYSIS_TASK,
+    RECOMMEND_TASK,
     VOCABULARY_TASK,
     build_exam_analysis_prompt,
     build_grammar_prompt,
@@ -201,3 +202,9 @@ def test_analysis_prompts_address_the_learner_as_you():
     for task in (QUIZ_ANALYSIS_TASK, EXAM_ANALYSIS_TASK):
         assert 'written to the learner as "you"' in task
         assert 'Never write "the learner"' in task
+
+
+def test_analysis_and_recommend_prompts_ask_for_vietnamese_text():
+    for task in (QUIZ_ANALYSIS_TASK, EXAM_ANALYSIS_TASK, RECOMMEND_TASK):
+        assert "in Vietnamese" in task
+        assert "simple English" not in task
