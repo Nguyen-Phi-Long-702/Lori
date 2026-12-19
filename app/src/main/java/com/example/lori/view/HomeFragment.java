@@ -83,16 +83,17 @@ public class HomeFragment extends Fragment {
         TextView tvProgressSubtitle = view.findViewById(R.id.tvProgressSubtitle);
         MaterialButton btnStartLearning = view.findViewById(R.id.btnStartLearning);
         View cardAiTutor = view.findViewById(R.id.cardAiTutor);
+        View layoutProgress = view.findViewById(R.id.layoutProgress);
 
         //Quan sát số lượng chủ đề và cập nhật giao diện khi dữ liệu thay đổi
         viewModel.getTopicCount().observe(getViewLifecycleOwner(),
-                count -> tvTopicCount.setText(String.valueOf(count)));
+                count -> tvTopicCount.setText(ExpFormatter.format(count)));
         //Quan sát số lượng từ vựng và cập nhật giao diện khi dữ liệu thay đổi
         viewModel.getWordCount().observe(getViewLifecycleOwner(),
-                count -> tvWordCount.setText(String.valueOf(count)));
+                count -> tvWordCount.setText(ExpFormatter.format(count)));
         //Quan sát số lượng bài học ngữ pháp và cập nhật giao diện khi dữ liệu thay đổi
         viewModel.getLessonCount().observe(getViewLifecycleOwner(),
-                count -> tvLessonCount.setText(String.valueOf(count)));
+                count -> tvLessonCount.setText(ExpFormatter.format(count)));
         //Quan sát tổng EXP, cấp độ và streak lấy từ Backend
         viewModel.getStats().observe(getViewLifecycleOwner(), stats -> {
             tvTotalExp.setText(getString(R.string.home_exp_format, ExpFormatter.format(stats.totalExp)));
@@ -108,6 +109,7 @@ public class HomeFragment extends Fragment {
         });
         //Đã có mục hoàn thành thì thẻ chuyển sang "Tiếp tục học" kèm % tiến độ
         viewModel.getStudyPercent().observe(getViewLifecycleOwner(), percent -> {
+            layoutProgress.setVisibility(View.VISIBLE);
             boolean started = percent != null && percent > 0;
             tvProgressTitle.setText(started ? R.string.home_progress_title_started : R.string.home_progress_title);
             tvProgressSubtitle.setText(started

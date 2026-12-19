@@ -127,11 +127,16 @@
 
                     <TextView
                         android:id="@+id/tvTopicCount"
-                        android:layout_width="wrap_content"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:gravity="center"
+                        android:maxLines="1"
                         android:text="@string/home_count_placeholder"
-                        android:textSize="22sp"
-                        android:textStyle="bold" />
+                        android:textStyle="bold"
+                        app:autoSizeMaxTextSize="22sp"
+                        app:autoSizeMinTextSize="12sp"
+                        app:autoSizeStepGranularity="1sp"
+                        app:autoSizeTextType="uniform" />
 
                     <TextView
                         android:layout_width="wrap_content"
@@ -159,11 +164,16 @@
 
                     <TextView
                         android:id="@+id/tvWordCount"
-                        android:layout_width="wrap_content"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:gravity="center"
+                        android:maxLines="1"
                         android:text="@string/home_count_placeholder"
-                        android:textSize="22sp"
-                        android:textStyle="bold" />
+                        android:textStyle="bold"
+                        app:autoSizeMaxTextSize="22sp"
+                        app:autoSizeMinTextSize="12sp"
+                        app:autoSizeStepGranularity="1sp"
+                        app:autoSizeTextType="uniform" />
 
                     <TextView
                         android:layout_width="wrap_content"
@@ -191,11 +201,16 @@
 
                     <TextView
                         android:id="@+id/tvLessonCount"
-                        android:layout_width="wrap_content"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:gravity="center"
+                        android:maxLines="1"
                         android:text="@string/home_count_placeholder"
-                        android:textSize="22sp"
-                        android:textStyle="bold" />
+                        android:textStyle="bold"
+                        app:autoSizeMaxTextSize="22sp"
+                        app:autoSizeMinTextSize="12sp"
+                        app:autoSizeStepGranularity="1sp"
+                        app:autoSizeTextType="uniform" />
 
                     <TextView
                         android:layout_width="wrap_content"
@@ -216,10 +231,12 @@
             app:cardElevation="2dp">
 
             <LinearLayout
+                android:id="@+id/layoutProgress"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:padding="18dp">
+                android:padding="18dp"
+                android:visibility="invisible">
 
                 <TextView
                     android:id="@+id/tvProgressTitle"
