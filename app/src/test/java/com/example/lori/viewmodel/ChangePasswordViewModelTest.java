@@ -16,6 +16,9 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
 import com.example.lori.R;
+import com.example.lori.data.local.SessionManager;
+import com.example.lori.data.sync.SyncManager;
+import com.example.lori.utils.PremiumManager;
 import com.example.lori.repository.ApiResult;
 import com.example.lori.repository.UserRepository;
 
@@ -24,6 +27,7 @@ import org.junit.Before;
 import org.junit.Rule;
 import org.junit.Test;
 import org.mockito.MockedConstruction;
+import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 
 public class ChangePasswordViewModelTest {
@@ -74,8 +78,18 @@ public class ChangePasswordViewModelTest {
     public void success_marksChanged() {
         when(userRepository.changePassword("cu123456", "moi123456")).thenReturn(live(ApiResult.success(null, 204)));
 
-        viewModel.changePassword("cu123456", "moi123456", "moi123456");
+        Application application = viewModel.getApplication();
+        SessionManager session = mock(SessionManager.class);
+        try (MockedStatic<SessionManager> sessions = Mockito.mockStatic(SessionManager.class);
+             MockedStatic<SyncManager> sync = Mockito.mockStatic(SyncManager.class);
+             MockedStatic<PremiumManager> premium = Mockito.mockStatic(PremiumManager.class)) {
+            sessions.when(() -> SessionManager.getInstance(application)).thenReturn(session);
+            viewModel.changePassword("cu123456", "moi123456", "moi123456");
 
+            verify(session).clear();
+            sync.verify(() -> SyncManager.cancel(application));
+            premium.verify(() -> PremiumManager.setPremium(application, false));
+        }
         assertTrue(viewModel.getChanged().getValue());
         assertFalse(viewModel.getLoading().getValue());
     }

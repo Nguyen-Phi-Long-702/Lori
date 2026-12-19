@@ -11,6 +11,7 @@ import android.view.inputmethod.InputMethodManager;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
@@ -56,8 +57,15 @@ public class ChangePasswordFragment extends Fragment {
         FormErrorClearer.attach(layoutCurrent);
         FormErrorClearer.attach(layoutNew);
         FormErrorClearer.attach(layoutConfirm);
-        view.findViewById(R.id.btnBackChangePassword)
-                .setOnClickListener(v -> Navigation.findNavController(v).navigateUp());
+        View back = view.findViewById(R.id.btnBackChangePassword);
+        back.setOnClickListener(v -> Navigation.findNavController(v).navigateUp());
+        OnBackPressedCallback pendingChange = new OnBackPressedCallback(false) {
+            @Override
+            public void handleOnBackPressed() {
+                // Đợi kết quả đổi mật khẩu để không rời màn trước khi xóa phiên.
+            }
+        };
+        requireActivity().getOnBackPressedDispatcher().addCallback(getViewLifecycleOwner(), pendingChange);
 
         Runnable submit = () -> {
             hideKeyboard(view);
@@ -86,6 +94,8 @@ public class ChangePasswordFragment extends Fragment {
             boolean busy = Boolean.TRUE.equals(loading);
             progress.setVisibility(busy ? View.VISIBLE : View.INVISIBLE);
             btnChange.setEnabled(!busy);
+            back.setEnabled(!busy);
+            pendingChange.setEnabled(busy);
         });
         viewModel.getChanged().observe(getViewLifecycleOwner(), changed -> {
             if (Boolean.TRUE.equals(changed)) {
