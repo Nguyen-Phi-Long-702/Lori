@@ -2608,3 +2608,47 @@ Mỗi mã đã được đối chiếu với code/dữ liệu; kết luận và 
 - `L57-02` Chỉ đo `bottom_nav` ở chế độ điều hướng 3 nút (như báo cáo); chưa đo điều hướng cử chỉ (UX-16).
 - `L57-03` Nếu `GET /api/users/me` chậm ngay sau khi đăng nhập thành công, màn Đăng nhập giữ trạng thái đang tải tối đa theo timeout `30` giây trước khi vào app (UX-17).
 
+---
+
+## 58. Xử lý báo cáo kiểm thử ngày 18/12/2026 (bản `1.5-rc2`)
+
+- Phạm vi: báo cáo `Bao_cao_kiem_thu_Lori_2026-12-18.md` (commit `fd8d285`): `BUG-01..07`, `AI-01..03`, `UI-01..06`, `DATA-01`, `ARCH-01..03`. Đổi Android (`app/`) và AI Service (`ai-service/`); không đổi Backend, biến môi trường hay thư viện. Không phát sinh chi phí.
+
+### 58.1 Kết quả từng hạng mục
+
+| Mã | Có thật? | Cách xử lý | Kết quả kiểm tra |
+|---|---|---|---|
+| BUG-01 | Có (`?!@#$` qua `sanitize_input` còn nguyên rồi vào mô hình; lời dặn hệ thống chỉ cho hỗ trợ học tiếng Anh nên mô hình từ chối) | `translate_workflow` trả nguyên văn khi văn bản không có chữ cái, không gọi mô hình | 3 test mới (`?!@#$`, `12345`, `80%`): đỏ trước khi sửa, xanh sau khi sửa (`12 passed`) |
+| BUG-02 | Không (Mock/Test Entitlement là chủ ý của kế hoạch mục 13.3, đã ghi ở mục 47.8) | Không đổi | |
+| BUG-03 | Đúng hành vi, có chủ đích (L54-01 / RR-06) | Không đổi | |
+| BUG-04 | Có (chữ mặc định hiện tới khi `studyPercent` phát giá trị) | Khối tiến độ ẩn (`invisible`) tới khi `studyPercent` phát | Chưa kiểm tra bằng mắt trên máy ảo; unit test `169/169` đạt |
+| BUG-05 | Không (nút trong UI mẫu nhảy tới `ai-personalized-review`; tô tab Trang chủ là quyết định LORI-09) | Không đổi | |
+| AI-01 | Có (prompt yêu cầu "simple English", UI mẫu tiếng Việt) | Prompt phân tích quiz, phân tích đề thi và gợi ý ôn tập yêu cầu tiếng Việt, giữ thuật ngữ và tên bài tiếng Anh | Test mới đỏ trước khi sửa (`1 failed, 20 passed`), xanh sau khi sửa; chưa thử trên cloud (chờ deploy sau push) |
+| UI-01 | Có (`values-night` đặt `lori_inverse_surface` trắng; báo cáo thiếu `item_exam_review.xml`) | `values-night` dùng lại ba màu inverse của giao diện sáng | Chưa kiểm tra bằng mắt trên máy ảo; unit test `169/169` đạt |
+| UI-02 | Một phần (badge quiz thiếu màu tối: có; hộp thoại xám: có theo báo cáo 18/12/2026) | Thêm 4 màu `quiz_*` ở `values-night`; hộp thoại dùng `MaterialAlertDialogBuilder` | Còn `0` kết quả `new AlertDialog.Builder`; unit test `169/169` đạt; chưa kiểm tra bằng mắt trên máy ảo |
+| UI-03 | Một phần (số thiếu dấu chấm, gãy dòng, mũi tên rớt dòng: có; chip Ngữ pháp tràn: không, đã cuộn ngang được) | `ExpFormatter.format` cho 3 số đếm, `autoSize` cho 3 ô số, `&#160;` trước mũi tên nút | Chưa kiểm tra bằng mắt trên máy ảo; unit test `169/169` đạt |
+| UI-04 | Một phần (`leaderboard_score`, `premium_badge_text` thiếu tương phản; `leaderboard_gold`, `exam_badge_toeic`, `lori_outline` là nền hoặc viền, không phải chữ) | `leaderboard_score` `#157A67` (sáng) và `#34C5A8` (tối), `premium_badge_text` `#4A3500` | Tương phản `5.23:1`, `6.43:1`, `5.27:1` |
+| UI-05 | Không (danh sách `hideBottomNav` là thiết kế LORI-09) | Không đổi | |
+| UI-06 | Không phải lỗi mã (bục Top 3 theo UI mẫu); `Smoke Test 2` là dữ liệu | Không đổi mã | Chưa dọn dữ liệu live (thao tác thủ công trên Neon/Upstash ở mục 9) |
+| BUG-06 | Có (`reportProgress` truyền vị trí chưa kẹp) | Kẹp vị trí không vượt độ dài | Chưa kiểm tra trực tiếp trên máy ảo; unit test `169/169` đạt |
+| BUG-07 | Có (3 ý) | `FormErrorClearer` gắn vào 5 màn; `errorIconDrawable` đặt `@null` trong `Widget.Lori.TextInputLayout`; lỗi sai mật khẩu hiện tại đặt vào `currentError` ở `ChangePasswordViewModel` | `ChangePasswordViewModelTest` cập nhật (đỏ trước khi sửa, xanh sau khi sửa) |
+| DATA-01 | Có, nhưng số liệu báo cáo lệch (1 nghĩa chứa `{{`, không phải 11; 46 nghĩa có mã phiên âm dính vào, không phải 196) | `DictionaryPatch` thêm 4 bước: gỡ mã phiên âm cuối nghĩa, bỏ từ không nghĩa, bỏ IPA cụt và điền IPA cho từ vựng chủ đề từ bảng `pronunciations`, bỏ `<h2>` đầu bài ngữ pháp; thêm nghĩa cho `should` (kèm sửa `check_patch.py` để không coi nghĩa `.` là đã có nghĩa) | `python tools/dictionary-check/check_patch.py`: `OK` (`145` dòng `DictionaryPatchData.java`, `30` `CONTENT_FIXES`, `4` `WRONG_CARDS`, còn lại `24`); chưa kiểm tra trên máy ảo |
+| AI-02 | Một phần (lỗi camera bất đồng bộ: có; "Sắp ra mắt", 7 thẻ hội thoại: theo kế hoạch và quyết định Tuần 14) | Quan sát `CameraState` của camera đã bind, hiện `image_camera_unavailable` khi có lỗi | Chưa kiểm tra trực tiếp trên máy ảo; unit test `169/169` đạt |
+| AI-03 | Không (4 ý đều theo UI mẫu hoặc thiết kế) | Không đổi | |
+| ARCH-01..03 | Không sửa (rủi ro thấp; bỏ bảng `chat_messages` cần tăng version DB và migration) | Không đổi | |
+
+### 58.2 Test code (ngày 19/12/2026)
+
+- Android `:app:testDebugUnitTest`: `169` đạt (mốc trước khi sửa: `169`; chỉ sửa 1 test của `ChangePasswordViewModel`).
+- AI Service `pytest`: `529` đạt (mốc trước khi sửa: `525`; thêm 3 test cho `translate_workflow`, thêm 1 test cho `context_builder`).
+
+### 58.3 Giới hạn đã biết sau mục này
+
+- `L58-01` Văn bản có chữ cái nhưng vô nghĩa (ví dụ `asdfgh`) vẫn đi vào mô hình và có thể bị từ chối bằng tiếng Anh (BUG-01).
+- `L58-02` Sau khi lỗi form đã bị xóa khi gõ lại, xoay màn hình có thể làm lỗi cũ hiện lại vì ViewModel còn giữ giá trị lỗi (BUG-07).
+- `L58-03` Còn `736` từ vựng theo chủ đề không có IPA (cụm từ hoặc từ điển không có IPA); đây **thay thế** nhận định L56-01 ("không có nguồn IPA"): bảng `pronunciations` của từ điển là nguồn IPA dùng được cho `1004` từ.
+- `L58-04` Chỉ dẫn "trả lời tiếng Việt" trong prompt không phải ràng buộc cứng, mô hình đôi khi vẫn trả lời tiếng Anh (AI-01).
+- `L58-05` `43` mục từ không nghĩa bị xóa khỏi từ điển thay vì viết nghĩa mới, trừ `should` (DATA-01).
+- `L58-06` Camera: lỗi `ERROR_CAMERA_DISABLED` chưa tái hiện được trên máy ảo; kiểm tra bằng đọc mã và luồng camera bình thường (AI-02).
+- `L58-07` Chưa kiểm tra bằng thao tác thật: tương phản các thẻ ở chế độ tối ngoài các màn đã liệt kê; `63` chữ nhỏ hơn `12sp` giữ nguyên theo cỡ chữ của UI mẫu (UI-04).
+
