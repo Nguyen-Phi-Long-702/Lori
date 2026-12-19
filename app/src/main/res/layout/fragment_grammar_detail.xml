@@ -56,6 +56,14 @@
                 android:textColor="?attr/colorOnSurface"
                 tools:text="Thì hiện tại hoàn thành" />
 
+            <ProgressBar
+                android:id="@+id/grammarLoading"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginVertical="24dp"
+                android:contentDescription="@string/grammar_loading" />
+
             <WebView
                 android:id="@+id/webViewGrammarContent"
                 android:layout_width="match_parent"

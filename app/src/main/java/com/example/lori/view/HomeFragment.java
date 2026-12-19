@@ -109,6 +109,8 @@ public class HomeFragment extends Fragment {
         });
         //Đã có mục hoàn thành thì thẻ chuyển sang "Tiếp tục học" kèm % tiến độ
         viewModel.getStudyPercent().observe(getViewLifecycleOwner(), percent -> {
+            view.findViewById(R.id.homeLoading).setVisibility(View.GONE);
+            view.findViewById(R.id.homeCounts).setVisibility(View.VISIBLE);
             layoutProgress.setVisibility(View.VISIBLE);
             boolean started = percent != null && percent > 0;
             tvProgressTitle.setText(started ? R.string.home_progress_title_started : R.string.home_progress_title);

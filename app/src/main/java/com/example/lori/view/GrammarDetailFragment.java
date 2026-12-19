@@ -73,9 +73,11 @@ public class GrammarDetailFragment extends Fragment {
         });
         webViewContent.setBackgroundColor(Color.TRANSPARENT);
         //Ẩn ví dụ và nút cho tới khi lý thuyết hiện xong, để nội dung tải trễ không đẩy nút xuống
+        View loading = view.findViewById(R.id.grammarLoading);
         webViewContent.setWebViewClient(new WebViewClient() {
             @Override
             public void onPageFinished(WebView view, String url) {
+                loading.setVisibility(View.GONE);
                 llAfterContent.setVisibility(View.VISIBLE);
             }
         });
@@ -90,6 +92,12 @@ public class GrammarDetailFragment extends Fragment {
             viewModel.markLessonCompleted();
             Navigation.findNavController(v).navigateUp();
         });
+    }
+
+    @Override
+    public void onDestroyView() {
+        webViewContent.setWebViewClient(null);
+        super.onDestroyView();
     }
 
     //Hiển thị tiêu đề, thông tin cấp độ và nạp nội dung html của bài học vào webview
