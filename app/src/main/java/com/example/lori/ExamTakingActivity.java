@@ -303,7 +303,9 @@ public class ExamTakingActivity extends AppCompatActivity {
             boolean isWarning = Boolean.TRUE.equals(warning);
             tvTimer.setBackgroundTintList(ColorStateList.valueOf(
                     color(isWarning ? R.color.lori_error : R.color.lori_inverse_surface)));
-            tvTimer.setTextColor(color(isWarning ? R.color.lori_on_error : R.color.lori_inverse_on_surface));
+            int timerColor = color(isWarning ? R.color.lori_on_error : R.color.lori_inverse_on_surface);
+            tvTimer.setTextColor(timerColor);
+            androidx.core.widget.TextViewCompat.setCompoundDrawableTintList(tvTimer, ColorStateList.valueOf(timerColor));
         });
         //Hết giờ: ViewModel tự nộp bài, ở đây chỉ báo cho người dùng biết
         viewModel.getTimeUp().observe(this, timeUp -> {

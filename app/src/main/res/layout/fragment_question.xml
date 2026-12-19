@@ -25,19 +25,6 @@
             tools:text="Part 3 - Conversation 1 (Q41-43)" />
 
 
-        <!-- Số câu theo đánh số của đề IELTS, vd "Question 37 · Reading"; chỉ hiện ở đề IELTS -->
-        <TextView
-            android:id="@+id/tvIeltsQuestionNumber"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
-            android:textColor="?attr/colorOnSurfaceVariant"
-            android:textSize="12sp"
-            android:textStyle="bold"
-            android:visibility="gone"
-            tools:text="Question 37 · Reading"
-            tools:visibility="visible" />
-
         <!-- Hướng dẫn của Part (đề TOEIC): chỉ hiện ở câu đầu tiên của mỗi Part -->
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/cardPartDirections"

@@ -60,7 +60,7 @@ public class ExamListViewModel extends AndroidViewModel {
         errorMessage.addSource(examsError, value -> updateErrorMessage());
         errorMessage.addSource(resultsError, value -> updateErrorMessage());
         errorMessage.addSource(selectedTab, value -> updateErrorMessage());
-        showComingSoon.addSource(selectedTab, tab -> showComingSoon.setValue(TAB_IELTS.equals(tab)));
+        showComingSoon.addSource(selectedTab, tab -> showComingSoon.setValue(TAB_ALL.equals(tab) || TAB_IELTS.equals(tab)));
     }
 
     //Chọn chip. Dữ liệu đã tải sẵn nên chỉ đổi cách hiển thị, không gọi lại mạng

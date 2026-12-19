@@ -97,6 +97,10 @@ public class QuestionFragment extends Fragment {
         TextView tvSection = view.findViewById(R.id.tvQuestionSection);
         TextView tvQuestionText = view.findViewById(R.id.tvQuestionText);
 
+        // IELTS dùng tiêu đề ở trình phát hoặc thẻ hướng dẫn nếu đã có.
+        boolean hasHeader = item.ielts != null && (item.ielts.firstOfSection
+                || (item.audioUrl != null && !item.audioUrl.isEmpty()));
+        tvSection.setVisibility(hasHeader ? View.GONE : View.VISIBLE);
         tvSection.setText(item.sectionTitle);
         bindPartDirections(view);
         bindIeltsInfo(view);
@@ -139,20 +143,13 @@ public class QuestionFragment extends Fragment {
         view.findViewById(R.id.cardPartDirections).setVisibility(View.VISIBLE);
     }
 
-    //Đề IELTS: mọi câu hiện số câu theo đề ("Question 37 · Reading"); câu đầu tiên của mỗi section còn hiện khung giới thiệu section
-    //Khung giới thiệu dùng chung khung hướng dẫn Part của TOEIC (cardPartDirections); một câu chỉ thuộc một loại đề nên hai cách hiện không bao giờ trùng nhau
+    // Số câu chung hiển thị trên thanh tiêu đề. Chỉ giới thiệu ở đầu mỗi section.
     private void bindIeltsInfo(@NonNull View view) {
         ExamQuestionItem.IeltsInfo ielts = item.ielts;
         if (ielts == null) {
             return;
         }
         boolean listening = ExamTakingViewModel.SKILL_LISTENING.equals(ielts.skill);
-
-        TextView tvIeltsQuestionNumber = view.findViewById(R.id.tvIeltsQuestionNumber);
-        tvIeltsQuestionNumber.setText(getString(R.string.exam_ielts_question_number_format,
-                ielts.questionNumber,
-                getString(listening ? R.string.exam_skill_listening : R.string.exam_skill_reading)));
-        tvIeltsQuestionNumber.setVisibility(View.VISIBLE);
 
         if (!ielts.firstOfSection) {
             return;
@@ -162,7 +159,7 @@ public class QuestionFragment extends Fragment {
         int directions;
         if (listening) {
             tvPartTitle.setText(getString(R.string.exam_ielts_listening_title_format,
-                    ielts.sectionNumber, ielts.firstQuestionNumber, ielts.lastQuestionNumber));
+                    ielts.firstQuestionNumber, ielts.lastQuestionNumber));
             //Chỉ có mô tả cho Section 1-4; đề có nhiều hơn 4 section thì chỉ hiện tên section
             directions = ielts.sectionNumber >= 1 && ielts.sectionNumber <= IELTS_LISTENING_DIRECTIONS.length
                     ? IELTS_LISTENING_DIRECTIONS[ielts.sectionNumber - 1] : 0;

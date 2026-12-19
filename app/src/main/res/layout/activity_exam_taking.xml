@@ -39,8 +39,6 @@
                 android:id="@+id/tvExamTakingTitle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:ellipsize="end"
-                android:maxLines="1"
                 android:textColor="?attr/colorPrimary"
                 android:textSize="11sp"
                 android:textStyle="bold"
@@ -73,14 +71,16 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="8dp"
             android:background="@drawable/bg_exam_timer"
-            android:paddingStart="14dp"
+            android:paddingStart="10dp"
             android:paddingTop="6dp"
-            android:paddingEnd="14dp"
+            android:paddingEnd="10dp"
             android:paddingBottom="6dp"
             android:textSize="13sp"
             android:textStyle="bold"
             android:visibility="gone"
-            tools:text="⏱ 14:12"
+            android:drawablePadding="4dp"
+            app:drawableStartCompat="@drawable/ic_exam_timer"
+            tools:text="14:12"
             tools:visibility="visible" />
     </LinearLayout>
 
@@ -195,6 +195,7 @@
                 </LinearLayout>
 
                 <com.google.android.material.progressindicator.LinearProgressIndicator
+                    style="@style/Widget.Lori.LinearProgressIndicator"
                     android:id="@+id/progressAudio"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
