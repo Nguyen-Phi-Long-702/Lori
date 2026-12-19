@@ -147,7 +147,7 @@
                         android:maxWidth="96dp"
                         android:text="@string/learning_insight_level_caption"
                         android:textColor="?attr/colorOnSurfaceVariant"
-                        android:textSize="10sp"
+                        android:textSize="12sp"
                         android:textStyle="bold" />
                 </LinearLayout>
             </FrameLayout>
@@ -159,7 +159,7 @@
                 android:letterSpacing="0.05"
                 android:text="@string/learning_insight_strengths_title"
                 android:textColor="?attr/colorSecondary"
-                android:textSize="11sp"
+                android:textSize="12sp"
                 android:textStyle="bold" />
 
             <!-- Mỗi điểm mạnh một chip (item_ai_strength_chip) -->
@@ -186,7 +186,7 @@
                 android:letterSpacing="0.05"
                 android:text="@string/learning_insight_weaknesses_title"
                 android:textColor="?attr/colorSecondary"
-                android:textSize="11sp"
+                android:textSize="12sp"
                 android:textStyle="bold" />
 
             <!-- Mỗi điểm yếu một dòng (item_ai_weak_row), do LearningInsightFragment thêm vào -->

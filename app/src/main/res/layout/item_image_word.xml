@@ -70,7 +70,7 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="8dp"
             android:textColor="@color/exam_question_answered"
-            android:textSize="11sp"
+            android:textSize="12sp"
             android:textStyle="bold"
             tools:text="97%" />
 

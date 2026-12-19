@@ -89,7 +89,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="32dp"
-        android:drawableTop="@drawable/ic_state_search_off"
+        app:drawableTopCompat="@drawable/ic_state_search_off"
         android:visibility="gone"
         tools:text="Không tìm thấy kết quả cho &quot;xyz&quot;"
         tools:visibility="visible" />

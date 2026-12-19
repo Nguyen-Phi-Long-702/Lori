@@ -68,7 +68,7 @@
                         android:letterSpacing="0.08"
                         android:text="@string/ai_insight_overview_title"
                         android:textColor="?attr/colorPrimary"
-                        android:textSize="11sp"
+                        android:textSize="12sp"
                         android:textStyle="bold" />
 
                     <TextView

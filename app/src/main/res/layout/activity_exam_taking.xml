@@ -40,7 +40,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:textColor="?attr/colorPrimary"
-                android:textSize="11sp"
+                android:textSize="12sp"
                 android:textStyle="bold"
                 tools:text="TOEIC Practice Test 1" />
 
@@ -190,7 +190,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginStart="8dp"
                         android:textColor="?attr/colorOnSurfaceInverse"
-                        android:textSize="11sp"
+                        android:textSize="12sp"
                         tools:text="0:42 / 1:15" />
                 </LinearLayout>
 

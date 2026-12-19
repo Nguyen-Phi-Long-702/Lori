@@ -80,7 +80,7 @@
                 android:layout_marginBottom="14dp"
                 android:gravity="end"
                 android:textColor="?attr/colorOnSurfaceVariant"
-                android:textSize="11sp"
+                android:textSize="12sp"
                 tools:text="0/1000 ký tự" />
 
             <com.google.android.material.button.MaterialButton
@@ -175,7 +175,7 @@
                             android:letterSpacing="0.05"
                             android:text="@string/ai_sentence_original_label"
                             android:textColor="?attr/colorOnSurfaceVariant"
-                            android:textSize="10sp"
+                            android:textSize="12sp"
                             android:textStyle="bold" />
 
                         <TextView
@@ -211,7 +211,7 @@
                             android:letterSpacing="0.05"
                             android:text="@string/ai_sentence_corrected_label"
                             android:textColor="?attr/colorOnSurfaceVariant"
-                            android:textSize="10sp"
+                            android:textSize="12sp"
                             android:textStyle="bold" />
 
                         <TextView
@@ -235,7 +235,7 @@
                     android:letterSpacing="0.05"
                     android:text="@string/ai_sentence_explanation_title"
                     android:textColor="?attr/colorSecondary"
-                    android:textSize="11sp"
+                    android:textSize="12sp"
                     android:textStyle="bold"
                     android:visibility="gone" />
 
@@ -277,7 +277,7 @@
                                 android:letterSpacing="0.05"
                                 android:text="@string/ai_sentence_related_label"
                                 android:textColor="?attr/colorOnSurfaceVariant"
-                                android:textSize="10sp"
+                                android:textSize="12sp"
                                 android:textStyle="bold" />
 
                             <TextView

@@ -204,7 +204,7 @@
                         android:layout_marginTop="16dp"
                         android:letterSpacing="0.05"
                         android:textColor="?attr/colorSecondary"
-                        android:textSize="11sp"
+                        android:textSize="12sp"
                         android:textStyle="bold"
                         tools:text="3 VẬT THỂ NHẬN DIỆN ĐƯỢC" />
 
@@ -223,7 +223,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="16dp"
-                        android:drawableTop="@drawable/ic_state_search_off"
+                        app:drawableTopCompat="@drawable/ic_state_search_off"
                         android:text="@string/image_result_empty"
                         android:visibility="gone" />
 
@@ -257,7 +257,7 @@
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
                                 android:textColor="?attr/colorSecondary"
-                                android:textSize="11sp"
+                                android:textSize="12sp"
                                 android:textStyle="bold"
                                 tools:text="Ví dụ câu do AI tạo cho &quot;monitor&quot;" />
 

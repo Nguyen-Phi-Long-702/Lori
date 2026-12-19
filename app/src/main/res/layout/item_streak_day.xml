@@ -8,6 +8,6 @@
     android:background="@drawable/bg_streak_day"
     android:gravity="center"
     android:textColor="@color/text_streak_day"
-    android:textSize="10sp"
+    android:textSize="12sp"
     android:textStyle="bold"
     tools:text="✓" />

@@ -132,7 +132,7 @@
                         android:letterSpacing="0.08"
                         android:text="@string/ai_insight_overview_title"
                         android:textColor="?attr/colorPrimary"
-                        android:textSize="11sp"
+                        android:textSize="12sp"
                         android:textStyle="bold" />
 
                     <TextView
@@ -168,7 +168,7 @@
                 android:letterSpacing="0.05"
                 android:text="@string/ai_insight_weak_title"
                 android:textColor="?attr/colorSecondary"
-                android:textSize="11sp"
+                android:textSize="12sp"
                 android:textStyle="bold" />
 
             <!-- Mỗi chỗ yếu một dòng (item_ai_weak_row), do QuizExamAiInsightFragment thêm vào -->
@@ -186,7 +186,7 @@
                 android:letterSpacing="0.05"
                 android:text="@string/ai_insight_patterns_title"
                 android:textColor="?attr/colorSecondary"
-                android:textSize="11sp"
+                android:textSize="12sp"
                 android:textStyle="bold" />
 
             <TextView
@@ -207,7 +207,7 @@
                 android:letterSpacing="0.05"
                 android:text="@string/ai_recommend_title"
                 android:textColor="?attr/colorSecondary"
-                android:textSize="11sp"
+                android:textSize="12sp"
                 android:textStyle="bold" />
 
             <!-- Mỗi đề xuất một thẻ (item_ai_recommendation) -->

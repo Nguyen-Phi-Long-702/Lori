@@ -126,7 +126,7 @@
                         android:letterSpacing="0.08"
                         android:text="@string/ai_review_eyebrow"
                         android:textColor="?attr/colorPrimary"
-                        android:textSize="11sp"
+                        android:textSize="12sp"
                         android:textStyle="bold" />
 
                     <TextView
@@ -147,7 +147,7 @@
                 style="@style/Widget.Lori.StateEmpty"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:drawableTop="@drawable/ic_state_empty"
+                app:drawableTopCompat="@drawable/ic_state_empty"
                 android:text="@string/ai_review_empty"
                 android:visibility="gone" />
 
@@ -159,7 +159,7 @@
                 android:letterSpacing="0.05"
                 android:text="@string/ai_review_topics_title"
                 android:textColor="?attr/colorSecondary"
-                android:textSize="11sp"
+                android:textSize="12sp"
                 android:textStyle="bold" />
 
             <!-- Mỗi chủ đề yếu một dòng (item_ai_weak_row), do AiPersonalizedReviewFragment thêm vào -->
@@ -177,7 +177,7 @@
                 android:letterSpacing="0.05"
                 android:text="@string/ai_recommend_title"
                 android:textColor="?attr/colorSecondary"
-                android:textSize="11sp"
+                android:textSize="12sp"
                 android:textStyle="bold" />
 
             <!-- Mỗi đề xuất một thẻ (item_ai_recommendation) -->

@@ -34,7 +34,7 @@
             android:layout_marginTop="6dp"
             android:text="@string/ai_chat_truncated_note"
             android:textColor="?attr/colorOnSurfaceVariant"
-            android:textSize="11sp"
+            android:textSize="12sp"
             android:textStyle="italic"
             android:visibility="gone" />
     </LinearLayout>

@@ -234,7 +234,7 @@
                         android:layout_marginStart="5dp"
                         android:layout_marginEnd="14dp"
                         android:text="@string/profile_streak_legend_off"
-                        android:textSize="11sp"
+                        android:textSize="12sp"
                         android:textColor="?attr/colorOnSurfaceVariant" />
 
                     <View
@@ -247,7 +247,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginStart="5dp"
                         android:text="@string/profile_streak_legend_on"
-                        android:textSize="11sp"
+                        android:textSize="12sp"
                         android:textColor="?attr/colorOnSurfaceVariant" />
 
                 </LinearLayout>

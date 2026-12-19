@@ -27,7 +27,7 @@
             android:text="@string/auth_eyebrow"
             android:textAllCaps="true"
             android:textColor="?attr/colorPrimary"
-            android:textSize="11sp"
+            android:textSize="12sp"
             android:textStyle="bold" />
 
         <TextView
@@ -196,7 +196,7 @@
                 android:layout_marginHorizontal="10dp"
                 android:text="@string/auth_or_divider"
                 android:textColor="?attr/colorOnSurfaceVariant"
-                android:textSize="11sp"
+                android:textSize="12sp"
                 android:textStyle="bold" />
 
             <View
