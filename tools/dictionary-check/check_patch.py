@@ -39,9 +39,11 @@ for word, pos, meaning in rows:
     if count != 1:
         errors.append(f"{word}: có {count} mục trong words (cần đúng 1)")
         continue
+    # Nghĩa "." bị DictionaryPatch gỡ nên không tính là đã có nghĩa
     has_definition = db.execute(
         "SELECT COUNT(*) FROM word_definitions wd JOIN words w ON w.id=wd.word_id "
-        "WHERE w.lang_code='en' AND w.word=?", (word,)).fetchone()[0]
+        "JOIN definitions d ON d.id=wd.definition_id "
+        "WHERE w.lang_code='en' AND w.word=? AND d.definition<>'.'", (word,)).fetchone()[0]
     if has_definition:
         errors.append(f"{word}: DB đã có nghĩa, bản vá sẽ thêm nghĩa thừa")
 

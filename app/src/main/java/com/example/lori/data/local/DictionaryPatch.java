@@ -11,6 +11,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 //Sửa dữ liệu của dictionary.db đóng sẵn trong APK. Chạy ở mỗi lần mở DB nên mỗi bước tự kiểm tra, chạy lại không tạo dòng trùng
@@ -52,6 +53,10 @@ final class DictionaryPatch {
     //Mã đánh dấu wiki còn sót trong nghĩa, ví dụ [[Mỹ><thgt]] hoặc [[|]] (ND-08)
     private static final Pattern WIKI_MARKUP = Pattern.compile("\\[\\[[^\\[\\]]*\\]\\]");
 
+    //Mã phiên âm dính ở cuối nghĩa tiếng Việt, ví dụ "giuồm ghiện ỗn['brætis]." (DATA-01). Phải có ký tự IPA trong ngoặc và nằm ở cuối nghĩa, nên ngoặc hợp lệ như "[điện toán]" hay IPA trong nghĩa tiếng Anh không bị đụng tới
+    private static final Pattern PHONETIC_AT_END =
+            Pattern.compile("\\s*\\[+[^\\[\\]]*[ʌəɑæɪʊɔɜːˈˌŋʃʒθð'][^\\[\\]]*\\]+(\\.?)$");
+
     private DictionaryPatch() {
     }
 
@@ -74,6 +79,10 @@ final class DictionaryPatch {
             removeDuplicateCards(db);
             fixGrammarExamples(db);
             cleanDefinitions(db);
+            cleanPhoneticDefinitions(db);
+            removeWordsWithoutMeaning(db);
+            fixPronunciations(db);
+            stripLessonHeading(db);
             db.setTransactionSuccessful();
         } catch (SQLException e) {
             //Dữ liệu từ điển chỉ là phần bổ sung: lỗi ở đây không được làm app không mở được
@@ -185,6 +194,61 @@ final class DictionaryPatch {
         db.execSQL("DELETE FROM word_definitions WHERE definition_id IN (SELECT id FROM definitions WHERE definition = '.') "
                 + "AND EXISTS (SELECT 1 FROM word_definitions o JOIN definitions od ON od.id = o.definition_id "
                 + "WHERE o.word_id = word_definitions.word_id AND od.definition <> '.')");
+    }
+
+    //Gỡ mã phiên âm cuối nghĩa; nghĩa chỉ còn dấu phẩy đầu câu (brat, box-wallah) thì bỏ liên kết với từ. Chỉ chạy khi nghĩa mẫu 139776 còn mã phiên âm, để không quét cả bảng definitions ở mỗi lần mở DB
+    private static void cleanPhoneticDefinitions(SupportSQLiteDatabase db) {
+        if (firstLong(db, "SELECT 1 FROM definitions WHERE id = 139776 AND instr(definition, 'brætis') > 0") < 0) {
+            return;
+        }
+        List<Long> ids = new ArrayList<>();
+        List<String> texts = new ArrayList<>();
+        try (Cursor cursor = db.query("SELECT id, definition FROM definitions WHERE definition LIKE '%[%'")) {
+            while (cursor.moveToNext()) {
+                ids.add(cursor.getLong(0));
+                texts.add(cursor.getString(1));
+            }
+        }
+        for (int i = 0; i < ids.size(); i++) {
+            Matcher matcher = PHONETIC_AT_END.matcher(texts.get(i));
+            if (!matcher.find()) {
+                continue;
+            }
+            String cleaned = matcher.replaceAll("$1").trim();
+            db.execSQL("UPDATE definitions SET definition = ? WHERE id = ?", new Object[]{cleaned, ids.get(i)});
+            if (cleaned.startsWith(",")) {
+                db.execSQL("DELETE FROM word_definitions WHERE definition_id = ?", new Object[]{ids.get(i)});
+            }
+        }
+    }
+
+    //Mục từ tiếng Anh không còn nghĩa nào (từ không có nghĩa, và từ chỉ có nghĩa ".") hiện tên trống trơn trong danh sách tra cứu nên bỏ. Chỉ chạy khi "teqball" còn trong từ điển
+    private static void removeWordsWithoutMeaning(SupportSQLiteDatabase db) {
+        if (firstLong(db, "SELECT 1 FROM words WHERE lang_code = 'en' AND word = 'teqball'") < 0) {
+            return;
+        }
+        db.execSQL("DELETE FROM word_definitions WHERE definition_id IN (SELECT id FROM definitions WHERE definition = '.')");
+        db.execSQL("DELETE FROM words WHERE lang_code = 'en' AND NOT EXISTS "
+                + "(SELECT 1 FROM word_definitions wd WHERE wd.word_id = words.id)");
+    }
+
+    //Bỏ phiên âm bị cắt mất phần đầu (bắt đầu bằng "." hoặc "/."), rồi điền IPA còn thiếu cho từ vựng theo chủ đề từ chính bảng pronunciations. Chỉ chạy khi dòng mẫu 220008 (adolescent) còn phiên âm cụt
+    private static void fixPronunciations(SupportSQLiteDatabase db) {
+        if (firstLong(db, "SELECT 1 FROM pronunciations WHERE id = 220008 AND ipa LIKE '/.%'") < 0) {
+            return;
+        }
+        db.execSQL("DELETE FROM pronunciations WHERE ipa LIKE '/.%' OR ipa LIKE '.%'");
+        String ipaOfWord = "(SELECT p.ipa FROM words w JOIN pronunciations p ON p.word_id = w.id "
+                + "WHERE w.lang_code = 'en' AND w.word = lower(trim(topic_words.word)) AND p.ipa LIKE '/%' "
+                + "ORDER BY p.id LIMIT 1)";
+        db.execSQL("UPDATE topic_words SET pronunciation = " + ipaOfWord
+                + " WHERE (pronunciation IS NULL OR trim(pronunciation) = '') AND " + ipaOfWord + " IS NOT NULL");
+    }
+
+    //Bài ngữ pháp mở đầu bằng thẻ h2 lặp lại tiêu đề đã có ở đầu màn hình (UI mẫu chỉ có tiêu đề tiếng Việt); bỏ thẻ đó. Chạy lại không đổi gì vì nội dung không còn bắt đầu bằng "<h2>"
+    private static void stripLessonHeading(SupportSQLiteDatabase db) {
+        db.execSQL("UPDATE grammar_lessons SET content_html = substr(content_html, instr(content_html, '</h2>') + 5) "
+                + "WHERE content_html LIKE '<h2>%'");
     }
 
     //Giá trị cột đầu của dòng đầu tiên; -1 nếu không có dòng nào

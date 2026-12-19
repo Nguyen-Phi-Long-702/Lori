@@ -153,7 +153,9 @@ final class DictionaryPatchData {
             {"nics", "N", "Viết tắt của tên Nicholas."},
             {"ol.", "N", "Viết tắt của tên Oliver."},
             {"wm.", "N", "Viết tắt của tên William."},
-            {"aug.", "X", "Viết tắt của August: tháng Tám."}
+            {"aug.", "X", "Viết tắt của August: tháng Tám."},
+            //Từ thông dụng chỉ có nghĩa "." trong dữ liệu gốc
+            {"should", "V", "Nên, phải (dùng để khuyên bảo hoặc nói điều đáng làm)."}
     };
 
     //{bảng, id, cột, giá trị cũ, giá trị mới}: sửa lỗi nội dung đã biết. Chỉ ghi khi cột còn đúng giá trị cũ (null là cột đang trống)
