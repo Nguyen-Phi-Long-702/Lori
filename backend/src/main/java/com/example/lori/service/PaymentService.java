@@ -23,7 +23,7 @@ public class PaymentService {
     private final boolean mockEnabled;
 
     public PaymentService(SubscriptionService subscriptionService,
-                          @Value("${app.payment.mock-enabled}") boolean mockEnabled) {
+                          @Value("${app.payment.mock-enabled:false}") boolean mockEnabled) {
         this.subscriptionService = subscriptionService;
         this.mockEnabled = mockEnabled;
     }

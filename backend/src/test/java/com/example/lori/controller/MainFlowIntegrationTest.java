@@ -58,6 +58,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  */
 @Testcontainers
 @SpringBootTest(properties = {
+        "app.payment.mock-enabled=true",
         "app.jwt.secret=test-jwt-secret-for-integration-test-0123456789",
         "app.security.api-key=test-api-key",
         "app.security.app-signature=test-app-signature",
