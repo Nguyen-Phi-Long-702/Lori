@@ -17,7 +17,9 @@ import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
+import androidx.camera.core.Camera;
 import androidx.camera.core.CameraSelector;
+import androidx.camera.core.CameraState;
 import androidx.camera.core.ImageCapture;
 import androidx.camera.core.ImageCaptureException;
 import androidx.camera.core.Preview;
@@ -308,9 +310,16 @@ public class ImageLearningFragment extends Fragment {
                 preview.setSurfaceProvider(previewView.getSurfaceProvider());
                 imageCapture = new ImageCapture.Builder().build();
                 cameraProvider.unbindAll();
-                cameraProvider.bindToLifecycle(getViewLifecycleOwner(), CameraSelector.DEFAULT_BACK_CAMERA,
-                        preview, imageCapture);
-                tvCameraHint.setVisibility(View.GONE);
+                Camera camera = cameraProvider.bindToLifecycle(getViewLifecycleOwner(),
+                        CameraSelector.DEFAULT_BACK_CAMERA, preview, imageCapture);
+                //Camera bị khóa hoặc đang bị app khác dùng báo lỗi bất đồng bộ qua CameraState, không ném ngoại lệ
+                camera.getCameraInfo().getCameraState().observe(getViewLifecycleOwner(), state -> {
+                    if (state.getError() != null) {
+                        showCameraHint(R.string.image_camera_unavailable);
+                    } else if (state.getType() == CameraState.Type.OPEN) {
+                        tvCameraHint.setVisibility(View.GONE);
+                    }
+                });
             } catch (Exception e) {
                 //Máy không có camera sau (vd máy ảo) hoặc camera đang bị app khác dùng
                 imageCapture = null;

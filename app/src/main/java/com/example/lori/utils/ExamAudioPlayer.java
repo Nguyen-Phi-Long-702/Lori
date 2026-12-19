@@ -180,7 +180,10 @@ public class ExamAudioPlayer {
         return duration > 0L ? duration : 0L;
     }
 
+    //Phát hết file thì ExoPlayer có thể báo vị trí nhỉnh hơn độ dài (0:25 / 0:24), nên kẹp vị trí không vượt độ dài
     private void reportProgress() {
-        listener.onProgress(getPositionMs(), getDurationMs());
+        long duration = getDurationMs();
+        long position = getPositionMs();
+        listener.onProgress(duration > 0L ? Math.min(position, duration) : position, duration);
     }
 }
