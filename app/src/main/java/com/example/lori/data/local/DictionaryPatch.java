@@ -1,6 +1,7 @@
 package com.example.lori.data.local;
 
 import android.content.ContentValues;
+import android.content.res.Resources;
 import android.database.Cursor;
 import android.database.SQLException;
 import android.database.sqlite.SQLiteDatabase;
@@ -9,14 +10,22 @@ import android.util.Log;
 import androidx.annotation.NonNull;
 import androidx.sqlite.db.SupportSQLiteDatabase;
 
+import com.example.lori.R;
+import com.google.gson.Gson;
+import com.google.gson.JsonParseException;
+
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-//Sửa dữ liệu của dictionary.db đóng sẵn trong APK. Chạy ở mỗi lần mở DB nên mỗi bước tự kiểm tra, chạy lại không tạo dòng trùng
+//Sửa dữ liệu của dictionary.db đóng sẵn trong APK. Tăng PATCH_VERSION khi thay đổi bản vá.
 final class DictionaryPatch {
 
+    private static final int PATCH_VERSION = 1;
     private static final String TAG = "DictionaryPatch";
 
     //{từ, từ loại, nghĩa}: các từ cơ bản đóng gói thiếu nghĩa (L20-09)
@@ -42,9 +51,6 @@ final class DictionaryPatch {
     //Mục gõ sai chính tả, đã có mục đúng đứng cạnh (L20-03)
     private static final String MISSPELLED_WORD = "apple-cheecked";
 
-    //word_id của 153 dòng word_definitions trong dictionary.db đóng gói không còn mục từ cha trong words (LORI-1210-03)
-    private static final String ORPHAN_WORD_IDS = "63649, 278072, 278314, 278403, 325334, 326126";
-
     //{nhãn, nghĩa đang thiếu nhãn}: nghĩa xúc phạm đang hiện như nghĩa thường (LORI-03). Nhãn theo khuôn các nghĩa đã gắn nhãn trong dữ liệu
     private static final String[][] OFFENSIVE_LABELS = {
             {"(xúc phạm, xúc phạm dân tộc, từ lóng) ", "Người Mỹ bản địa hành động và/hoặc suy nghĩ như người da trắng."}
@@ -60,7 +66,8 @@ final class DictionaryPatch {
     private DictionaryPatch() {
     }
 
-    static void apply(@NonNull SupportSQLiteDatabase db) {
+    static void apply(@NonNull SupportSQLiteDatabase db, @NonNull Resources resources) {
+        if (firstLong(db, "SELECT MAX(version) FROM dictionary_patch") >= PATCH_VERSION) return;
         db.beginTransaction();
         try {
             for (String[] row : MISSING_DEFINITIONS) {
@@ -75,7 +82,10 @@ final class DictionaryPatch {
             addDefinition(db, "brat", "N", "Đứa trẻ hư, nhóc con nghịch ngợm.");
             removeWord(db, MISSPELLED_WORD);
             removeOrphanDefinitions(db);
-            fixContent(db);
+            try (InputStreamReader input = new InputStreamReader(
+                    resources.openRawResource(R.raw.dictionary_content_fixes), StandardCharsets.UTF_8)) {
+                fixContent(db, new Gson().fromJson(input, String[][].class));
+            }
             removeWrongCards(db);
             removeDuplicateCards(db);
             fixGrammarExamples(db);
@@ -86,8 +96,9 @@ final class DictionaryPatch {
             db.execSQL("UPDATE topic_words SET pronunciation = replace(replace(pronunciation, char(39), 'ˈ'), '’', 'ˈ') "
                     + "WHERE instr(pronunciation, char(39)) > 0 OR instr(pronunciation, '’') > 0");
             stripLessonHeading(db);
+            db.execSQL("INSERT OR IGNORE INTO dictionary_patch (version) VALUES (?)", new Object[]{PATCH_VERSION});
             db.setTransactionSuccessful();
-        } catch (SQLException e) {
+        } catch (SQLException | IOException | JsonParseException e) {
             //Dữ liệu từ điển chỉ là phần bổ sung: lỗi ở đây không được làm app không mở được
             Log.w(TAG, "Không áp dụng được bản vá từ điển", e);
         } finally {
@@ -133,25 +144,35 @@ final class DictionaryPatch {
         db.execSQL("DELETE FROM words WHERE id = ?", new Object[]{wordId});
     }
 
-    //Chỉ xóa liên kết nghĩa của các word_id đã biết mà words vẫn chưa có; dòng trong definitions giữ nguyên
     private static void removeOrphanDefinitions(SupportSQLiteDatabase db) {
-        db.execSQL("DELETE FROM word_definitions WHERE word_id IN (" + ORPHAN_WORD_IDS + ") "
-                + "AND word_id NOT IN (SELECT id FROM words)");
+        db.execSQL("DELETE FROM word_definitions WHERE NOT EXISTS "
+                + "(SELECT 1 FROM words WHERE id = word_definitions.word_id)");
     }
 
     //Chỉ ghi đè khi cột còn đúng giá trị cũ nên chạy lại không ghi đè nội dung đã sửa
-    private static void fixContent(SupportSQLiteDatabase db) {
-        for (String[] row : DictionaryPatchData.CONTENT_FIXES) {
-            db.execSQL("UPDATE " + row[0] + " SET " + row[2] + " = ? WHERE id = ? AND " + row[2] + " IS ?",
-                    new Object[]{row[4], Long.valueOf(row[1]), row[3]});
+    private static void fixContent(SupportSQLiteDatabase db, String[][] fixes) {
+        //Mỗi dòng gồm bảng, khóa nội dung, cột, giá trị cũ và giá trị mới.
+        for (String[] row : fixes) {
+            String key = row[1] == null ? row[2] : switch (row[0]) {
+                case "grammar_examples" -> "sentence_en";
+                case "grammar_quizzes" -> "question";
+                case "topic_words" -> "word";
+                case "vocab_quizzes" -> "CASE correct_answer WHEN 'A' THEN option_a WHEN 'B' THEN option_b "
+                        + "WHEN 'C' THEN option_c WHEN 'D' THEN option_d END";
+                default -> throw new IllegalArgumentException(row[0]);
+            };
+            db.execSQL("UPDATE " + row[0] + " SET " + row[2] + " = ? WHERE " + key + " = ? AND " + row[2] + " IS ?",
+                    new Object[]{row[4], row[1] == null ? row[3] : row[1], row[3]});
         }
     }
 
     //Điều kiện nghĩa giúp không xóa nhầm nếu dữ liệu đã khác
     private static void removeWrongCards(SupportSQLiteDatabase db) {
         for (String[] row : DictionaryPatchData.WRONG_CARDS) {
-            db.execSQL("DELETE FROM topic_words WHERE id = ? AND meaning = ?",
-                    new Object[]{Long.valueOf(row[0]), row[1]});
+            db.execSQL("DELETE FROM topic_words WHERE word = ? AND meaning = ? AND EXISTS ("
+                            + "SELECT 1 FROM topic_words other WHERE other.topic_id = topic_words.topic_id "
+                            + "AND lower(other.word) = lower(topic_words.word) AND other.meaning <> topic_words.meaning)",
+                    new Object[]{row[0], row[1]});
         }
     }
 
@@ -164,25 +185,22 @@ final class DictionaryPatch {
                 + "WHERE word_count <> (SELECT COUNT(*) FROM topic_words WHERE topic_id = topics.id)");
     }
 
-    //Ví dụ 63 đúng ngữ pháp nên không đánh dấu sai; bỏ chữ "(Câu sai)" ở đầu nghĩa vì giao diện đã có nhãn "Câu sai"
+    //Ví dụ dùng look for đúng ngữ pháp nên không đánh dấu sai; bỏ chữ "(Câu sai)" ở đầu nghĩa vì giao diện đã có nhãn "Câu sai"
     private static void fixGrammarExamples(SupportSQLiteDatabase db) {
         // Giữ câu ví dụ có bản dịch bên dưới, bỏ bản lặp trong phần lý thuyết.
         db.execSQL("UPDATE grammar_lessons SET content_html = replace(content_html, "
                 + "'chân lý: <em>The sun rises in the east.</em>', 'chân lý.') "
-                + "WHERE id = 1 AND instr(content_html, '<em>The sun rises in the east.</em>') > 0 "
-                + "AND EXISTS (SELECT 1 FROM grammar_examples WHERE lesson_id = 1 "
+                + "WHERE instr(content_html, '<em>The sun rises in the east.</em>') > 0 "
+                + "AND EXISTS (SELECT 1 FROM grammar_examples WHERE lesson_id = grammar_lessons.id "
                 + "AND sentence_en = 'The sun rises in the east.')");
         db.execSQL("UPDATE grammar_examples SET is_correct = 1, sentence_vi = 'Cô ấy tìm kiếm em trai mình.' "
-                + "WHERE id = 63 AND is_correct = 0");
+                + "WHERE sentence_en = 'She looks for her little brother.' AND is_correct = 0");
         db.execSQL("UPDATE grammar_examples SET sentence_vi = substr(sentence_vi, 11) "
                 + "WHERE sentence_vi LIKE '(Câu sai) %'");
     }
 
-    //Gỡ mã wiki khỏi nghĩa. Nghĩa còn mã không gỡ được hoặc rỗng thì bỏ liên kết với từ; nghĩa "." chỉ bỏ liên kết khi từ còn nghĩa khác. Chỉ chạy khi nghĩa mẫu 155021 còn mã wiki, để không quét cả bảng definitions ở mỗi lần mở DB
+    //Bỏ liên kết với nghĩa không khôi phục được sau khi gỡ mã wiki.
     private static void cleanDefinitions(SupportSQLiteDatabase db) {
-        if (firstLong(db, "SELECT 1 FROM definitions WHERE id = 155021 AND definition LIKE '[[%'") < 0) {
-            return;
-        }
         List<Long> ids = new ArrayList<>();
         List<String> texts = new ArrayList<>();
         try (Cursor cursor = db.query("SELECT id, definition FROM definitions "
@@ -205,11 +223,8 @@ final class DictionaryPatch {
                 + "WHERE o.word_id = word_definitions.word_id AND od.definition <> '.')");
     }
 
-    //Gỡ mã phiên âm cuối nghĩa; nghĩa chỉ còn dấu phẩy đầu câu (brat, box-wallah) thì bỏ liên kết với từ. Chỉ chạy khi nghĩa mẫu 139776 còn mã phiên âm, để không quét cả bảng definitions ở mỗi lần mở DB
+    //Không giữ liên kết nếu sau khi gỡ phiên âm, nghĩa chỉ còn phần bắt đầu bằng dấu phẩy.
     private static void cleanPhoneticDefinitions(SupportSQLiteDatabase db) {
-        if (firstLong(db, "SELECT 1 FROM definitions WHERE id = 139776 AND instr(definition, 'brætis') > 0") < 0) {
-            return;
-        }
         List<Long> ids = new ArrayList<>();
         List<String> texts = new ArrayList<>();
         try (Cursor cursor = db.query("SELECT id, definition FROM definitions WHERE definition LIKE '%[%'")) {
@@ -231,21 +246,15 @@ final class DictionaryPatch {
         }
     }
 
-    //Mục từ tiếng Anh không còn nghĩa nào (từ không có nghĩa, và từ chỉ có nghĩa ".") hiện tên trống trơn trong danh sách tra cứu nên bỏ. Chỉ chạy khi "teqball" còn trong từ điển
+    //Mục từ tiếng Anh không còn nghĩa nào (từ không có nghĩa, và từ chỉ có nghĩa ".") hiện tên trống trơn trong danh sách tra cứu nên bỏ.
     private static void removeWordsWithoutMeaning(SupportSQLiteDatabase db) {
-        if (firstLong(db, "SELECT 1 FROM words WHERE lang_code = 'en' AND word = 'teqball'") < 0) {
-            return;
-        }
         db.execSQL("DELETE FROM word_definitions WHERE definition_id IN (SELECT id FROM definitions WHERE definition = '.')");
         db.execSQL("DELETE FROM words WHERE lang_code = 'en' AND NOT EXISTS "
                 + "(SELECT 1 FROM word_definitions wd WHERE wd.word_id = words.id)");
     }
 
-    //Bỏ phiên âm bị cắt mất phần đầu (bắt đầu bằng "." hoặc "/."), rồi điền IPA còn thiếu cho từ vựng theo chủ đề từ chính bảng pronunciations. Chỉ chạy khi dòng mẫu 220008 (adolescent) còn phiên âm cụt
+    //Bỏ phiên âm bị cắt mất phần đầu (bắt đầu bằng "." hoặc "/."), rồi điền IPA còn thiếu cho từ vựng theo chủ đề từ chính bảng pronunciations.
     private static void fixPronunciations(SupportSQLiteDatabase db) {
-        if (firstLong(db, "SELECT 1 FROM pronunciations WHERE id = 220008 AND ipa LIKE '/.%'") < 0) {
-            return;
-        }
         db.execSQL("DELETE FROM pronunciations WHERE ipa LIKE '/.%' OR ipa LIKE '.%'");
         String ipaOfWord = "(SELECT p.ipa FROM words w JOIN pronunciations p ON p.word_id = w.id "
                 + "WHERE w.lang_code = 'en' AND w.word = lower(trim(topic_words.word)) AND p.ipa LIKE '/%' "
