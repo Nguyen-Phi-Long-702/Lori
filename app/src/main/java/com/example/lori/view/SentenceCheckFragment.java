@@ -45,6 +45,7 @@ public class SentenceCheckFragment extends Fragment {
         SentenceCheckViewModel viewModel = new ViewModelProvider(this).get(SentenceCheckViewModel.class);
 
         EditText etInput = view.findViewById(R.id.etSentenceInput);
+        TextChanges.suggest(etInput, view.findViewById(R.id.btnSample));
         TextView tvCharCount = view.findViewById(R.id.tvSentenceCharCount);
         View btnCheck = view.findViewById(R.id.btnSentenceCheck);
         LinearProgressIndicator progress = view.findViewById(R.id.progressSentenceCheck);

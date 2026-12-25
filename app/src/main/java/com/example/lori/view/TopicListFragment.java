@@ -43,7 +43,15 @@ public class TopicListFragment extends Fragment {
         rvTopics.setAdapter(adapter);
 
         //Quan sát danh sách chủ đề và cập nhật adapter khi dữ liệu thay đổi
-        viewModel.getTopics().observe(getViewLifecycleOwner(), adapter::setTopics);
+        android.widget.EditText search = view.findViewById(R.id.etTopicSearch);
+        Runnable filter = () -> {
+            adapter.setTopics(SearchText.filter(viewModel.getTopics().getValue(),
+                    search.getText().toString(), topic -> topic.nameVi + " " + topic.name));
+            view.findViewById(R.id.tvNoTopics).setVisibility(
+                    adapter.getItemCount() == 0 && search.length() > 0 ? View.VISIBLE : View.GONE);
+        };
+        TextChanges.listen(search, text -> filter.run());
+        viewModel.getTopics().observe(getViewLifecycleOwner(), topics -> filter.run());
         viewModel.getCompletedTopicIds().observe(getViewLifecycleOwner(), adapter::setCompletedTopicIds);
 
         RadioButton chipSubtabGrammar = view.findViewById(R.id.chipSubtabGrammar);

@@ -15,10 +15,11 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:gravity="center_horizontal"
+        android:gravity="center"
         android:padding="16dp">
 
         <ImageView
+            android:id="@+id/ivTopic"
             android:layout_width="40dp"
             android:layout_height="40dp"
             android:src="@drawable/ic_ob_topics"
@@ -59,7 +60,7 @@
             android:textColor="?attr/colorPrimary"
             android:textSize="12sp"
             android:textStyle="bold"
-            android:visibility="invisible" />
+            android:visibility="gone" />
 
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

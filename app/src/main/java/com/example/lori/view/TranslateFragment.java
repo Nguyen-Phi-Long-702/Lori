@@ -41,6 +41,7 @@ public class TranslateFragment extends Fragment {
         TranslateViewModel viewModel = new ViewModelProvider(this).get(TranslateViewModel.class);
 
         EditText etInput = view.findViewById(R.id.etTranslateInput);
+        TextChanges.suggest(etInput, view.findViewById(R.id.btnSample));
         TextView tvCharCount = view.findViewById(R.id.tvTranslateCharCount);
         TextView chipSource = view.findViewById(R.id.chipTranslateSource);
         TextView chipTarget = view.findViewById(R.id.chipTranslateTarget);
@@ -84,6 +85,8 @@ public class TranslateFragment extends Fragment {
         //Chiều dịch: đổi nhãn ngôn ngữ và gợi ý của ô nhập
         viewModel.getEnglishToVietnamese().observe(getViewLifecycleOwner(), englishToVietnamese -> {
             boolean enToVi = !Boolean.FALSE.equals(englishToVietnamese);
+            ((TextView) view.findViewById(R.id.btnSample)).setText(
+                    enToVi ? R.string.translate_sample_en : R.string.translate_sample_vi);
             chipSource.setText(enToVi ? R.string.translate_lang_en : R.string.translate_lang_vi);
             chipTarget.setText(enToVi ? R.string.translate_lang_vi : R.string.translate_lang_en);
             etInput.setHint(enToVi ? R.string.translate_input_hint : R.string.translate_input_hint_vi);

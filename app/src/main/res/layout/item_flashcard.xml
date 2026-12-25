@@ -8,6 +8,7 @@
 
     <com.google.android.material.card.MaterialCardView
         android:id="@+id/cardFront"
+        android:layout_marginVertical="12dp"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         app:cardCornerRadius="24dp">
@@ -40,13 +41,15 @@
 
             <ImageButton
                 android:id="@+id/btnSpeakFront"
+                android:foreground="?attr/selectableItemBackgroundBorderless"
+                android:backgroundTint="?attr/colorPrimaryContainer"
                 android:layout_width="48dp"
                 android:layout_height="48dp"
                 android:layout_marginTop="16dp"
-                android:background="?attr/selectableItemBackgroundBorderless"
+                android:background="@drawable/bg_exam_audio_play"
                 android:src="@drawable/ic_speaker"
                 android:contentDescription="@string/cd_speak"
-                app:tint="?attr/colorPrimary" />
+                app:tint="?attr/colorOnPrimaryContainer" />
 
             <TextView
                 android:layout_width="wrap_content"
@@ -61,6 +64,7 @@
 
     <com.google.android.material.card.MaterialCardView
         android:id="@+id/cardBack"
+        android:layout_marginVertical="12dp"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:visibility="invisible"
@@ -91,6 +95,27 @@
                 android:textSize="15sp"
                 android:textColor="?attr/colorOnSurfaceVariant"
                 tools:text="Grandmother" />
+
+            <TextView
+                android:id="@+id/tvPronunciationBack"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:textSize="16sp"
+                android:textColor="?attr/colorOnSurfaceVariant"
+                tools:text="/ˈɡrænmʌðə(r)/" />
+
+            <ImageButton
+                android:id="@+id/btnSpeakBack"
+                android:foreground="?attr/selectableItemBackgroundBorderless"
+                android:backgroundTint="?attr/colorPrimaryContainer"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_marginTop="16dp"
+                android:background="@drawable/bg_exam_audio_play"
+                android:src="@drawable/ic_speaker"
+                android:contentDescription="@string/cd_speak"
+                app:tint="?attr/colorOnPrimaryContainer" />
 
             <TextView
                 android:layout_width="wrap_content"

@@ -72,6 +72,13 @@
                 android:textColor="?attr/colorOnSurface"
                 android:textSize="15sp" />
 
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnSample"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/sentence_sample" />
+
             <TextView
                 android:id="@+id/tvSentenceCharCount"
                 android:layout_width="match_parent"

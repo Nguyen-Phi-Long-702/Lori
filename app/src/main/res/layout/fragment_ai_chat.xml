@@ -68,6 +68,13 @@
         android:paddingTop="8dp"
         android:paddingBottom="8dp" />
 
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnSample"
+        style="@style/Widget.Material3.Button.TextButton"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/chat_sample" />
+
     <TextView
         android:id="@+id/tvAiChatOffline"
         android:layout_width="match_parent"

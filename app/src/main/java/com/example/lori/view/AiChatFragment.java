@@ -47,6 +47,7 @@ public class AiChatFragment extends Fragment {
 
         RecyclerView rvChat = view.findViewById(R.id.rvAiChat);
         EditText etInput = view.findViewById(R.id.etAiChatInput);
+        TextChanges.suggest(etInput, view.findViewById(R.id.btnSample));
         MaterialButton btnSend = view.findViewById(R.id.btnAiChatSend);
         TextView tvOffline = view.findViewById(R.id.tvAiChatOffline);
         View retry = view.findViewById(R.id.btnRetryChat);
@@ -82,6 +83,7 @@ public class AiChatFragment extends Fragment {
         // Giữ câu hỏi ở đầu vùng đọc khi bong bóng chờ đổi thành câu trả lời dài.
         viewModel.getItems().observe(getViewLifecycleOwner(), items ->
                 adapter.submitList(items, () -> {
+                    if (items.size() > 1) view.findViewById(R.id.btnSample).setVisibility(View.GONE);
                     int last = items.size() - 1;
                     if (last < 0) return;
                     int anchor = last > 0 && items.get(last - 1).type == ChatItem.TYPE_USER ? last - 1 : last;

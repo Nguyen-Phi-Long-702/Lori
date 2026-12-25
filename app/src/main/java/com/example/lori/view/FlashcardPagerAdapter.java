@@ -62,6 +62,7 @@ public class FlashcardPagerAdapter extends RecyclerView.Adapter<FlashcardPagerAd
         private final MaterialCardView cardBack;
         private final TextView tvWordFront;
         private final TextView tvPronunciationFront;
+        private final TextView tvPronunciationBack;
         private final TextView tvMeaningBack;
         private final TextView tvWordBack;
         private final ImageButton btnSpeakFront;
@@ -71,6 +72,7 @@ public class FlashcardPagerAdapter extends RecyclerView.Adapter<FlashcardPagerAd
             cardFront = itemView.findViewById(R.id.cardFront);
             cardBack = itemView.findViewById(R.id.cardBack);
             tvWordFront = itemView.findViewById(R.id.tvWordFront);
+            tvPronunciationBack = itemView.findViewById(R.id.tvPronunciationBack);
             tvPronunciationFront = itemView.findViewById(R.id.tvPronunciationFront);
             tvMeaningBack = itemView.findViewById(R.id.tvMeaningBack);
             tvWordBack = itemView.findViewById(R.id.tvWordBack);
@@ -86,6 +88,7 @@ public class FlashcardPagerAdapter extends RecyclerView.Adapter<FlashcardPagerAd
             cardBack.setOnClickListener(flipListener);
 
             //Chuyển yêu cầu phát âm về fragment thông qua callback
+            itemView.findViewById(R.id.btnSpeakBack).setOnClickListener(v -> btnSpeakFront.performClick());
             btnSpeakFront.setOnClickListener(v -> {
                 if (speakClickListener != null && tvWordFront.getText() != null) {
                     speakClickListener.onSpeak(tvWordFront.getText().toString());
@@ -107,11 +110,10 @@ public class FlashcardPagerAdapter extends RecyclerView.Adapter<FlashcardPagerAd
             tvWordBack.setText(word.word);
             tvMeaningBack.setText(word.meaning);
 
-            if (word.pronunciation != null && !word.pronunciation.trim().isEmpty()) {
-                tvPronunciationFront.setVisibility(View.VISIBLE);
-                tvPronunciationFront.setText(word.pronunciation);
-            } else {
-                tvPronunciationFront.setVisibility(View.GONE);
+            for (TextView ipa : new TextView[]{tvPronunciationFront, tvPronunciationBack}) {
+                ipa.setText(word.pronunciation);
+                ipa.setVisibility(word.pronunciation == null || word.pronunciation.trim().isEmpty()
+                        ? View.GONE : View.VISIBLE);
             }
         }
 
