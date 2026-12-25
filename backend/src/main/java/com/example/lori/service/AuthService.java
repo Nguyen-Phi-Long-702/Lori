@@ -107,7 +107,7 @@ public class AuthService {
     public AuthResponse refresh(String refreshTokenValue) {
         RefreshToken stored = refreshTokenRepository.findByToken(refreshTokenValue)
                 .orElseThrow(() -> new ApiException(HttpStatus.UNAUTHORIZED, "Invalid refresh token"));
-        if (stored.isRevoked() || stored.getExpiresAt().isBefore(Instant.now())) {
+        if (stored.isRevoked() || !stored.getExpiresAt().isAfter(Instant.now())) {
             throw new ApiException(HttpStatus.UNAUTHORIZED, "Invalid refresh token");
         }
         User user = userRepository.findById(stored.getUserId())

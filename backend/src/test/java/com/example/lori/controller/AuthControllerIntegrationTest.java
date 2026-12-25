@@ -20,6 +20,12 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.utility.DockerImageName;
 
 import java.util.UUID;
+import java.util.concurrent.Callable;
+import java.util.concurrent.CyclicBarrier;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
@@ -172,6 +178,26 @@ class AuthControllerIntegrationTest {
                 .andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.status").value(401))
                 .andExpect(jsonPath("$.message").value("Authentication required"));
+    }
+
+    @Test
+    void refresh_haiYeuCauDongThoi_chiCapMotTokenMoi() throws Exception {
+        String token = readJson(postJson("/api/auth/register", registerJson(newEmail()))
+                .andExpect(status().isCreated())).get("refreshToken").asText();
+        CyclicBarrier start = new CyclicBarrier(2);
+        Callable<Integer> refresh = () -> {
+            start.await(10, TimeUnit.SECONDS);
+            return postJson("/api/auth/refresh", refreshJson(token)).andReturn().getResponse().getStatus();
+        };
+        ExecutorService pool = Executors.newFixedThreadPool(2);
+        try {
+            Future<Integer> first = pool.submit(refresh);
+            Future<Integer> second = pool.submit(refresh);
+            assertThat(java.util.List.of(first.get(20, TimeUnit.SECONDS), second.get(20, TimeUnit.SECONDS)))
+                    .containsExactlyInAnyOrder(200, 401);
+        } finally {
+            pool.shutdownNow();
+        }
     }
 
     @Test
