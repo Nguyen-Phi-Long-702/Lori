@@ -171,6 +171,19 @@ public class AiExerciseFragment extends Fragment {
         if (finished) {
             tvScore.setText(getString(R.string.quiz_score_format, viewModel.getCorrectCount().getValue(), list.size()));
             tvResultSubtitle.setText(getString(R.string.ai_exercise_result_subtitle_format, topicName));
+            int missed = list.size() - viewModel.getCorrectCount().getValue();
+            TextView advice = groupResult.findViewById(R.id.tvExerciseAdvice);
+            advice.setText(missed == 0 ? getString(R.string.ai_exercise_perfect)
+                    : getString(R.string.ai_exercise_practice, missed));
+            StringBuilder review = new StringBuilder();
+            for (int i = 0; i < list.size(); i++) {
+                AiExerciseResponse.Exercise item = list.get(i);
+                boolean choice = AiExerciseViewModel.TYPE_MULTIPLE_CHOICE.equals(item.type);
+                if (i > 0) review.append("\n\n");
+                review.append(getString(R.string.quiz_review_line, i + 1, item.question, correctAnswerText(item, choice)))
+                        .append("\n").append(item.explanation);
+            }
+            ((TextView) groupResult.findViewById(R.id.tvExerciseReview)).setText(review);
             return;
         }
 
@@ -234,8 +247,8 @@ public class AiExerciseFragment extends Fragment {
             return;
         }
         Context context = requireContext();
-        tvFeedback.setBackgroundColor(ContextCompat.getColor(context,
-                answer.correct ? R.color.quiz_correct_bg : R.color.quiz_incorrect_bg));
+        tvFeedback.setBackgroundTintList(ColorStateList.valueOf(ContextCompat.getColor(context,
+                answer.correct ? R.color.quiz_correct_bg : R.color.quiz_incorrect_bg)));
         tvFeedback.setTextColor(ContextCompat.getColor(context,
                 answer.correct ? R.color.quiz_correct_text : R.color.quiz_incorrect_text));
         tvFeedback.setText(answer.correct
@@ -257,6 +270,10 @@ public class AiExerciseFragment extends Fragment {
         button.setBackgroundTintList(ColorStateList.valueOf(ContextCompat.getColor(requireContext(), bgColorRes)));
         button.setTextColor(ContextCompat.getColor(requireContext(), textColorRes));
         button.setStrokeWidth(0);
+        button.setIconResource(bgColorRes == R.color.quiz_correct_bg
+                ? R.drawable.ic_action_check : R.drawable.ic_action_close);
+        button.setIconTint(ColorStateList.valueOf(ContextCompat.getColor(requireContext(), textColorRes)));
+        button.setIconGravity(MaterialButton.ICON_GRAVITY_END);
     }
 
     private void resetOptionStyles() {
@@ -264,6 +281,7 @@ public class AiExerciseFragment extends Fragment {
             button.setBackgroundTintList(ColorStateList.valueOf(Color.TRANSPARENT));
             button.setTextColor(defaultOptionTextColor);
             button.setStrokeWidth(defaultOptionStrokeWidth);
+            button.setIcon(null);
         }
     }
 

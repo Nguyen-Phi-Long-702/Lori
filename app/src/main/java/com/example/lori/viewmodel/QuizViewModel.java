@@ -6,8 +6,11 @@ import androidx.annotation.NonNull;
 import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
+import androidx.lifecycle.Transformations;
+import androidx.work.WorkInfo;
 
 import com.example.lori.data.local.AppDatabase;
+import com.example.lori.data.sync.SyncManager;
 import com.example.lori.data.local.entity.GrammarQuiz;
 import com.example.lori.data.local.entity.UserProgressLocal;
 import com.example.lori.data.local.entity.VocabQuiz;
@@ -33,6 +36,10 @@ public class QuizViewModel extends AndroidViewModel {
 
     private String quizType;
     private int itemId;
+    private final MutableLiveData<Long> savedAt = new MutableLiveData<>();
+    private final LiveData<WorkInfo> sync = Transformations.switchMap(savedAt, time ->
+            time == null ? new MutableLiveData<>() : SyncManager.syncQuiz(getApplication(), progressType(), itemId, time));
+
     private final MutableLiveData<String> itemTitle = new MutableLiveData<>();
 
     private final MutableLiveData<List<QuizQuestion>> questions = new MutableLiveData<>();
@@ -95,7 +102,7 @@ public class QuizViewModel extends AndroidViewModel {
     public void nextQuestion() {
         List<QuizQuestion> list = questions.getValue();
         int index = currentIndex.getValue() == null ? 0 : currentIndex.getValue();
-        if (list == null) return;
+        if (list == null || selectedAnswer.getValue() == null || Boolean.TRUE.equals(quizFinished.getValue())) return;
 
         if (index >= list.size() - 1) {
             saveProgress();
@@ -106,21 +113,38 @@ public class QuizViewModel extends AndroidViewModel {
         }
     }
 
-    private void saveProgress() {
-        String progressType = TYPE_VOCAB.equals(quizType)
+    public void restart() {
+        if (!Boolean.TRUE.equals(quizFinished.getValue())) return;
+        savedAt.setValue(null);
+        correctCount.setValue(0);
+        incorrectCount.setValue(0);
+        selectedAnswer.setValue(null);
+        currentIndex.setValue(0);
+        quizFinished.setValue(false);
+    }
+
+    public LiveData<WorkInfo> getSync() { return sync; }
+
+    private String progressType() {
+        return TYPE_VOCAB.equals(quizType)
                 ? UserProgressLocal.TYPE_VOCAB_QUIZ
                 : UserProgressLocal.TYPE_GRAMMAR_QUIZ;
+    }
+
+    private void saveProgress() {
+        String progressType = progressType();
         int correct = correctCount.getValue() == null ? 0 : correctCount.getValue();
         int incorrect = incorrectCount.getValue() == null ? 0 : incorrectCount.getValue();
         int id = itemId;
 
         executor.execute(() -> {
+            Date studiedAt = new Date();
             UserProgressLocal existing = db.progressDao().getProgress(progressType, id);
             if (existing != null) {
                 existing.status = UserProgressLocal.STATUS_COMPLETED;
                 existing.correctCount = correct;
                 existing.incorrectCount = incorrect;
-                existing.lastStudiedAt = new Date();
+                existing.lastStudiedAt = studiedAt;
                 //Đã học lại: phải đẩy lên server một lần nữa
                 existing.isSynced = false;
                 db.progressDao().update(existing);
@@ -131,10 +155,11 @@ public class QuizViewModel extends AndroidViewModel {
                 newProgress.status = UserProgressLocal.STATUS_COMPLETED;
                 newProgress.correctCount = correct;
                 newProgress.incorrectCount = incorrect;
-                newProgress.lastStudiedAt = new Date();
+                newProgress.lastStudiedAt = studiedAt;
                 newProgress.isSynced = false;
                 db.progressDao().insertOrUpdate(newProgress);
             }
+            savedAt.postValue(studiedAt.getTime());
         });
     }
 

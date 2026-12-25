@@ -50,6 +50,10 @@ public class HomeViewModel extends AndroidViewModel {
     @Nullable
     private Observer<WorkInfo> syncObserver;
     private boolean cleared;
+    private int statsVersion;
+    private final MutableLiveData<Boolean> syncing = new MutableLiveData<>(false);
+
+    public LiveData<Boolean> getSyncing() { return syncing; }
 
     public HomeViewModel(@NonNull Application application) {
         super(application);
@@ -96,7 +100,7 @@ public class HomeViewModel extends AndroidViewModel {
     //Gọi mỗi khi màn Home hiện lên: tải ngay số liệu hiện có; nếu máy còn tiến trình học chưa đẩy lên server
     //thì đồng bộ ngay rồi tải lại, để EXP vừa kiếm được hiện ra mà không phải chờ chu kỳ 30 phút
     public void refresh() {
-        loadStats();
+        loadStats(false);
         db.getQueryExecutor().execute(() -> {
             if (!db.progressDao().getUnsyncedProgress().isEmpty()) {
                 mainHandler.post(this::syncThenReload);
@@ -118,6 +122,7 @@ public class HomeViewModel extends AndroidViewModel {
             return;
         }
         stopWatchingSync();
+        syncing.setValue(true);
         LiveData<WorkInfo> source = SyncManager.syncNow(getApplication());
         Observer<WorkInfo> observer = info -> {
             if (info == null || !info.getState().isFinished()) {
@@ -126,7 +131,9 @@ public class HomeViewModel extends AndroidViewModel {
             stopWatchingSync();
             //Chỉ tải lại khi đồng bộ thành công; thất bại thì giữ số liệu đang hiển thị (chu kỳ 30 phút sau sẽ thử lại)
             if (info.getState() == WorkInfo.State.SUCCEEDED) {
-                loadStats();
+                loadStats(true);
+            } else {
+                syncing.setValue(false);
             }
         };
         syncSource = source;
@@ -143,13 +150,16 @@ public class HomeViewModel extends AndroidViewModel {
     }
 
     //Lấy EXP, cấp độ, streak từ Backend. Lỗi (mất mạng, hết thời gian chờ...) thì giữ nguyên số liệu đang hiển thị
-    private void loadStats() {
+    private void loadStats(boolean afterSync) {
+        int version = ++statsVersion;
         LiveData<ApiResult<UserStatsResponse>> source = userRepository.stats();
         source.observeForever(new Observer<ApiResult<UserStatsResponse>>() {
             @Override
             public void onChanged(ApiResult<UserStatsResponse> result) {
                 source.removeObserver(this);
-                if (!cleared && result.isSuccess() && result.getData() != null) {
+                if (cleared || version != statsVersion) return;
+                if (afterSync || syncSource == null) syncing.setValue(false);
+                if (result.isSuccess() && result.getData() != null) {
                     handleStats(result.getData());
                 }
             }

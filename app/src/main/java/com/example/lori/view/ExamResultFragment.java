@@ -15,6 +15,7 @@ import androidx.navigation.NavDestination;
 import androidx.navigation.Navigation;
 import androidx.navigation.fragment.NavHostFragment;
 
+import com.example.lori.ExamTakingActivity;
 import com.example.lori.R;
 import com.example.lori.data.remote.dto.ExamResultResponse;
 import com.example.lori.viewmodel.ExamResultViewModel;
@@ -106,6 +107,12 @@ public class ExamResultFragment extends Fragment {
         viewModel.getResult().observe(getViewLifecycleOwner(), this::bindResult);
 
         //Id cùng với lần trước (xoay màn hình, quay lại từ Xem lại) thì ViewModel không gọi mạng lại
+        int earned = requireArguments().getInt(ExamTakingActivity.EXTRA_EXP);
+        TextView badge = view.findViewById(R.id.tvExamEarned);
+        if (earned > 0) {
+            badge.setText(getString(R.string.home_exp_gain_format, Integer.toString(earned)));
+            badge.setVisibility(View.VISIBLE);
+        }
         viewModel.load(requireArguments().getString(ARG_RESULT_ID));
     }
 

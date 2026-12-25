@@ -49,7 +49,9 @@ public class ExamListFragment extends Fragment {
             new ActivityResultContracts.StartActivityForResult(),
             activityResult -> {
                 if (activityResult.getResultCode() == Activity.RESULT_OK) {
-                    openResult(ExamTakingActivity.getResultId(activityResult.getData()));
+                    Intent data = activityResult.getData();
+                    openResult(ExamTakingActivity.getResultId(data),
+                            data == null ? 0 : data.getIntExtra(ExamTakingActivity.EXTRA_EXP, 0));
                 }
             });
 
@@ -81,7 +83,7 @@ public class ExamListFragment extends Fragment {
         ExamAdapter examAdapter = new ExamAdapter(exam ->
                 examTakingLauncher.launch(ExamTakingActivity.newIntent(requireContext(), exam.id)));
         //Bấm một dòng Lịch sử: mở màn Kết quả của lần thi đó
-        ExamResultAdapter resultAdapter = new ExamResultAdapter(item -> openResult(item.id));
+        ExamResultAdapter resultAdapter = new ExamResultAdapter(item -> openResult(item.id, 0));
         //Hai thẻ "Sắp ra mắt" nối vào cuối danh sách đề; ViewModel quyết định khi nào hiện (tab Tất cả và IELTS)
         ExamComingSoonAdapter comingSoonAdapter = new ExamComingSoonAdapter();
         rvExams.setLayoutManager(new LinearLayoutManager(requireContext()));
@@ -173,7 +175,7 @@ public class ExamListFragment extends Fragment {
 
     //Mở màn Kết quả của một lần thi (chỉ truyền id, màn đó tự tải dữ liệu)
     //Chỉ chuyển khi đang đứng ở danh sách đề: chạm nhanh hai lần sẽ không chuyển lần hai (action không còn hợp lệ từ màn khác sẽ làm app văng)
-    private void openResult(@Nullable String resultId) {
+    private void openResult(@Nullable String resultId, int earned) {
         if (resultId == null) {
             return;
         }
@@ -184,6 +186,7 @@ public class ExamListFragment extends Fragment {
         }
         Bundle args = new Bundle();
         args.putString(ExamResultFragment.ARG_RESULT_ID, resultId);
+        args.putInt(ExamTakingActivity.EXTRA_EXP, earned);
         navController.navigate(R.id.action_examListFragment_to_examResultFragment, args);
     }
 

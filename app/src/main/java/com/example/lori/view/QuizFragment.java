@@ -21,6 +21,7 @@ import androidx.navigation.Navigation;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.lori.R;
+import com.example.lori.data.sync.SyncWorker;
 import com.example.lori.utils.PremiumManager;
 import com.example.lori.viewmodel.QuizQuestion;
 import com.example.lori.viewmodel.QuizViewModel;
@@ -136,8 +137,41 @@ public class QuizFragment extends Fragment {
         viewModel.getQuestions().observe(getViewLifecycleOwner(), questions -> renderQuestion());
         viewModel.getCurrentIndex().observe(getViewLifecycleOwner(), index -> renderQuestion());
         viewModel.getSelectedAnswer().observe(getViewLifecycleOwner(), this::renderAnswerState);
+        TextView earned = view.findViewById(R.id.tvQuizEarned);
+        TextView review = view.findViewById(R.id.tvQuizReview);
+        view.findViewById(R.id.btnRestartQuiz).setOnClickListener(v -> viewModel.restart());
+        view.findViewById(R.id.btnReviewQuiz).setOnClickListener(v -> {
+            if (review.getVisibility() == View.VISIBLE) {
+                review.setVisibility(View.GONE);
+                return;
+            }
+            StringBuilder text = new StringBuilder();
+            int index = 0;
+            for (QuizQuestion item : viewModel.getQuestions().getValue()) {
+                if (index > 0) text.append("\n\n");
+                text.append(getString(R.string.quiz_review_line, ++index, item.question, item.correctText()));
+            }
+            review.setText(text);
+            review.setVisibility(View.VISIBLE);
+        });
         viewModel.getQuizFinished().observe(getViewLifecycleOwner(), finished -> {
-            if (Boolean.TRUE.equals(finished)) showResult();
+            if (Boolean.TRUE.equals(finished)) {
+                showResult();
+            } else {
+                confirmExitCallback.setEnabled(true);
+                groupPlaying.setVisibility(View.VISIBLE);
+                groupResult.setVisibility(View.GONE);
+                review.setVisibility(View.GONE);
+                earned.setVisibility(View.GONE);
+            }
+        });
+        viewModel.getSync().observe(getViewLifecycleOwner(), info -> {
+            if (info == null || !Boolean.TRUE.equals(viewModel.getQuizFinished().getValue())) return;
+            int points = info.getOutputData().getInt(SyncWorker.EXP_EARNED, -1);
+            boolean pending = !info.getState().isFinished();
+            earned.setVisibility(pending || points > 0 ? View.VISIBLE : View.GONE);
+            earned.setText(pending ? getString(R.string.exp_syncing)
+                    : getString(R.string.home_exp_gain_format, Integer.toString(points)));
         });
     }
 

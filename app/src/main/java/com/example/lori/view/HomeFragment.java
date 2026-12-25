@@ -101,6 +101,9 @@ public class HomeFragment extends Fragment {
             tvStreak.setText(getString(R.string.home_streak_format, stats.currentStreak));
         });
         //EXP vừa tăng: chạy animation một lần rồi báo ViewModel đã xử lý
+        View syncing = view.findViewById(R.id.tvHomeSyncing);
+        viewModel.getSyncing().observe(getViewLifecycleOwner(), busy ->
+                syncing.setVisibility(Boolean.TRUE.equals(busy) ? View.VISIBLE : View.GONE));
         viewModel.getExpGain().observe(getViewLifecycleOwner(), gain -> {
             if (gain != null) {
                 playExpGain(gain);

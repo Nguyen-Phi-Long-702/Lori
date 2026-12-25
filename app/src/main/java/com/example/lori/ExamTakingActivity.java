@@ -47,6 +47,7 @@ import java.util.Locale;
 public class ExamTakingActivity extends AppCompatActivity {
 
     private static final String EXTRA_EXAM_ID = "exam_id";
+    public static final String EXTRA_EXP = "earned_exp";
     private static final String EXTRA_RESULT_ID = "result_id";
     //Khi khung đoạn văn mở rộng: khung chiếm 1,25 phần, trang câu hỏi chiếm 3 phần của chỗ còn lại (khớp layout_weight trong activity_exam_taking.xml)
     private static final float PASSAGE_WEIGHT = 1.25f;
@@ -323,7 +324,8 @@ public class ExamTakingActivity extends AppCompatActivity {
             if (resultId == null) {
                 return;
             }
-            setResult(RESULT_OK, new Intent().putExtra(EXTRA_RESULT_ID, resultId));
+            setResult(RESULT_OK, new Intent().putExtra(EXTRA_RESULT_ID, resultId)
+                    .putExtra(EXTRA_EXP, viewModel.getEarnedExp()));
             finish();
         });
     }

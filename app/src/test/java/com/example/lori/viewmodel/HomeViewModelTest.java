@@ -218,7 +218,9 @@ public class HomeViewModelTest {
         when(userRepository.stats()).thenReturn(statsResult(300, 3, 5), statsResult(450, 4, 5));
         viewModel.refresh();
 
+        assertEquals(Boolean.TRUE, viewModel.getSyncing().getValue());
         work.setValue(workInfo(WorkInfo.State.FAILED));
+        assertEquals(Boolean.FALSE, viewModel.getSyncing().getValue());
 
         assertEquals(300, viewModel.getStats().getValue().totalExp);
         verify(userRepository, times(1)).stats();

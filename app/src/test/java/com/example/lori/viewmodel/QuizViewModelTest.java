@@ -179,6 +179,19 @@ public class QuizViewModelTest {
     }
 
     @Test
+    public void restart_resetsScoreAndAllowsAnotherAttempt() throws InterruptedException {
+        loadVocab(vocabQuiz("Q1", "A"));
+        viewModel.selectAnswer("A");
+        viewModel.nextQuestion();
+        viewModel.restart();
+        assertEquals(Boolean.FALSE, viewModel.getQuizFinished().getValue());
+        assertEquals(Integer.valueOf(0), viewModel.getCorrectCount().getValue());
+        assertNull(viewModel.getSelectedAnswer().getValue());
+        viewModel.selectAnswer("B");
+        assertEquals(Integer.valueOf(1), viewModel.getIncorrectCount().getValue());
+    }
+
+    @Test
     public void nextQuestion_beforeQuestionsLoaded_doesNothing() {
         viewModel.nextQuestion();
 

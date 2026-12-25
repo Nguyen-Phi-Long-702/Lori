@@ -74,6 +74,10 @@ public class ExamTakingViewModel extends AndroidViewModel {
     //Nộp bài: đang gọi API / lỗi gần nhất (null = không lỗi) / id kết quả khi nộp thành công (null = chưa nộp)
     private final MutableLiveData<Boolean> submitting = new MutableLiveData<>(false);
     private final MutableLiveData<ExamSubmitError> submitError = new MutableLiveData<>();
+    private int earnedExp;
+
+    public int getEarnedExp() { return earnedExp; }
+
     private final MutableLiveData<String> submitResultId = new MutableLiveData<>();
 
     private String examId;
@@ -418,6 +422,8 @@ public class ExamTakingViewModel extends AndroidViewModel {
             if (timer != null) {
                 timer.cancel();
             }
+            Integer earned = result.getData().expEarned;
+            earnedExp = earned != null ? earned : 0;
             submitResultId.setValue(result.getData().id);
             return;
         }

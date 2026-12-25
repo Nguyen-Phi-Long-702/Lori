@@ -159,6 +159,20 @@
 
                 <!-- Chỉ IELTS: điểm chỉ tính từ Listening và Reading -->
                 <TextView
+                    android:id="@+id/tvExamEarned"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center_horizontal"
+                    android:layout_marginTop="12dp"
+                    android:background="@drawable/bg_gold_pill"
+                    android:paddingHorizontal="12dp"
+                    android:paddingVertical="5dp"
+                    android:textColor="@color/exam_question_flagged_text"
+                    android:textStyle="bold"
+                    android:textSize="14sp"
+                    android:visibility="gone" />
+
+                <TextView
                     android:id="@+id/tvExamScoreNote"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -178,7 +192,7 @@
 
                     <com.google.android.material.card.MaterialCardView
                         android:layout_width="0dp"
-                        android:layout_height="wrap_content"
+                        android:layout_height="match_parent"
                         android:layout_marginEnd="10dp"
                         android:layout_weight="1"
                         app:cardBackgroundColor="?attr/colorSurface"
@@ -217,7 +231,7 @@
 
                     <com.google.android.material.card.MaterialCardView
                         android:layout_width="0dp"
-                        android:layout_height="wrap_content"
+                        android:layout_height="match_parent"
                         android:layout_marginEnd="10dp"
                         android:layout_weight="1"
                         app:cardBackgroundColor="?attr/colorSurface"
@@ -256,7 +270,7 @@
 
                     <com.google.android.material.card.MaterialCardView
                         android:layout_width="0dp"
-                        android:layout_height="wrap_content"
+                        android:layout_height="match_parent"
                         android:layout_weight="1"
                         app:cardBackgroundColor="?attr/colorSurface"
                         app:cardCornerRadius="14dp"
@@ -457,7 +471,7 @@
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnExamResultReview"
-                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    style="@style/Widget.Material3.Button"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="20dp"

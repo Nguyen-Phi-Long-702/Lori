@@ -17,4 +17,5 @@ public class ExamResultResponse {
     public double totalScore;
     public int timeSpentSeconds;
     public String submittedAt;
+    public Integer expEarned;
 }

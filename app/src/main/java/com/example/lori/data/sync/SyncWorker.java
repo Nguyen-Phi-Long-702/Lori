@@ -4,6 +4,7 @@ import android.content.Context;
 import android.util.Log;
 
 import androidx.annotation.NonNull;
+import androidx.work.Data;
 import androidx.work.Worker;
 import androidx.work.WorkerParameters;
 
@@ -32,6 +33,14 @@ import retrofit2.Response;
 //Một lượt đồng bộ: đẩy tiến trình chưa sync lên server → kéo tiến trình từ server về gộp vào máy → làm mới cờ Premium
 //Chạy ở luồng nền do WorkManager quản lý nên được phép gọi mạng và Room trực tiếp
 public class SyncWorker extends Worker {
+
+    static final String QUIZ_KEY = "quizKey";
+    public static final String EXP_EARNED = "expEarned";
+    private int quizExp = -1;
+
+    static String quizKey(String type, int id, long studiedAt) {
+        return type + ":" + id + ":" + studiedAt;
+    }
 
     private static final String TAG = "SyncWorker";
 
@@ -107,7 +116,14 @@ public class SyncWorker extends Worker {
         Log.i(TAG, "Đã đẩy " + items.size() + " mục lên server");
 
         //Server đã xử lý toàn bộ (mục nào cũ hơn bản trên server sẽ bị bỏ qua và được kéo về ở bước 2)
-        for (UserProgressLocal progress : sent) {
+        SyncProgressResponse body = response.body();
+        String key = getInputData().getString(QUIZ_KEY);
+        for (int i = 0; i < sent.size(); i++) {
+            UserProgressLocal progress = sent.get(i);
+            if (key != null && body != null && body.expByItem != null && body.expByItem.length == sent.size()
+                    && key.equals(quizKey(progress.itemType, progress.itemId, progress.lastStudiedAt.getTime()))) {
+                quizExp = body.expByItem[i];
+            }
             dao.markSyncedIfUnchanged(progress.itemType, progress.itemId, progress.lastStudiedAt);
         }
         return OUTCOME_OK;
@@ -191,10 +207,10 @@ public class SyncWorker extends Worker {
         return (code == 429 || code >= 500) ? OUTCOME_RETRY : OUTCOME_STOP;
     }
 
-    private static Result toResult(int outcome) {
+    private Result toResult(int outcome) {
         switch (outcome) {
             case OUTCOME_OK:
-                return Result.success();
+                return Result.success(new Data.Builder().putInt(EXP_EARNED, quizExp).build());
             case OUTCOME_RETRY:
                 return Result.retry();
             default:

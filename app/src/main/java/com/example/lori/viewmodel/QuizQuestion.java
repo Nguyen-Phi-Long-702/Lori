@@ -31,6 +31,11 @@ public class QuizQuestion {
     }
 
     //Xáo 4 lựa chọn; đáp án đúng đi theo nội dung nên chữ cái đúng đổi theo vị trí mới (dữ liệu quiz gốc xếp đáp án theo chu kỳ A-B-C-D)
+    public String correctText() {
+        int index = correctAnswer == null ? -1 : "ABCD".indexOf(correctAnswer.trim().toUpperCase(Locale.ROOT));
+        return index < 0 ? "" : Arrays.asList(optionA, optionB, optionC, optionD).get(index);
+    }
+
     public QuizQuestion shuffled(Random random) {
         int correctIndex = correctAnswer == null ? -1 : "ABCD".indexOf(correctAnswer.trim().toUpperCase(Locale.ROOT));
         if (correctIndex < 0) {

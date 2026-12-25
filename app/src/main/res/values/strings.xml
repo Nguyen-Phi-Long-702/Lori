@@ -637,4 +637,11 @@
     <string name="exam_nav_flag">Đánh dấu</string>
     <string name="exam_nav_done">Đã trả lời</string>
     <string name="exam_nav_blank">Chưa làm</string>
+    <string name="exp_syncing">Chờ đồng bộ EXP…</string>
+    <string name="quiz_restart">Làm lại</string>
+    <string name="quiz_review_answers">Xem lại đáp án</string>
+    <string name="quiz_review_line">%1$d. %2$s\nĐáp án đúng · %3$s</string>
+    <string name="ai_exercise_perfect">Bạn đã làm đúng cả lượt. Thử thêm một bộ câu hỏi mới nhé.</string>
+    <string name="ai_exercise_practice">Còn %1$d câu cần ôn. Đọc lại đáp án trước khi luyện thêm.</string>
+    <string name="ai_exercise_no_exp">Bài luyện tập này không tính EXP.</string>
 </resources>

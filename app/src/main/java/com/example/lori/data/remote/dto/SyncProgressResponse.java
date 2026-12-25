@@ -4,4 +4,5 @@ package com.example.lori.data.remote.dto;
 public class SyncProgressResponse {
     public int received;
     public int applied;
+    public int[] expByItem;
 }

@@ -4,6 +4,7 @@ import android.content.Context;
 
 import androidx.lifecycle.LiveData;
 import androidx.work.Constraints;
+import androidx.work.Data;
 import androidx.work.ExistingPeriodicWorkPolicy;
 import androidx.work.ExistingWorkPolicy;
 import androidx.work.NetworkType;
@@ -38,13 +39,25 @@ public final class SyncManager {
     }
 
     //Đồng bộ ngay một lượt khi có mạng (chưa có mạng thì chờ tới khi có). Trả về trạng thái của chính lượt này
-    //REPLACE: lượt "ngay" cũ còn chờ/đang chạy bị hủy và thay bằng lượt mới, nên LiveData trả về luôn theo dõi đúng lượt mới
+    //Xếp sau lượt đang chạy để không hủy phản hồi điểm của bài vừa làm
     public static LiveData<WorkInfo> syncNow(Context context) {
+        return syncNow(context, Data.EMPTY);
+    }
+
+    public static LiveData<WorkInfo> syncQuiz(Context context, String itemType, int itemId, long studiedAt) {
+        Data input = new Data.Builder()
+                .putString(SyncWorker.QUIZ_KEY, SyncWorker.quizKey(itemType, itemId, studiedAt))
+                .build();
+        return syncNow(context, input);
+    }
+
+    private static LiveData<WorkInfo> syncNow(Context context, Data input) {
         OneTimeWorkRequest request = new OneTimeWorkRequest.Builder(SyncWorker.class)
+                .setInputData(input)
                 .setConstraints(requireNetwork())
                 .build();
         WorkManager workManager = WorkManager.getInstance(context.getApplicationContext());
-        workManager.enqueueUniqueWork(SYNC_NOW_WORK_NAME, ExistingWorkPolicy.REPLACE, request);
+        workManager.enqueueUniqueWork(SYNC_NOW_WORK_NAME, ExistingWorkPolicy.APPEND_OR_REPLACE, request);
         return workManager.getWorkInfoByIdLiveData(request.getId());
     }
 
