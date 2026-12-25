@@ -561,14 +561,14 @@
     <string name="image_error_gallery_unavailable">Máy không có ứng dụng chọn ảnh</string>
     <string name="image_gallery_button">Thư viện</string>
     <string name="cd_image_capture">Chụp ảnh</string>
-    <string name="image_loading">AI đang nhận diện vật thể… Việc này có thể mất vài chục giây</string>
+    <string name="image_loading">Đang nhận diện vật thể. Vui lòng đợi.</string>
     <string name="cd_image_result">Ảnh kèm khung nhận diện vật thể</string>
     <string name="image_result_title_format">%1$d VẬT THỂ NHẬN DIỆN ĐƯỢC</string>
     <string name="image_check_hint">AI có thể nhận nhầm vật. Hãy chọn những từ đúng trước khi lưu.</string>
-    <string name="image_result_empty">Không nhận ra vật nào trong ảnh. Hãy chụp gần hơn hoặc thử ảnh khác (AI nhận ra khoảng 80 loại vật thể phổ biến)</string>
+    <string name="image_result_empty">Chưa nhận ra vật nào. Hãy chụp gần hơn hoặc thử ảnh khác.</string>
     <string name="image_example_title_format">Ví dụ câu do AI tạo cho \"%1$s\"</string>
     <string name="image_example_text_format">\"%1$s\"</string>
-    <string name="image_save_selected_format">Lưu %1$d từ đã chọn vào Từ vựng của tôi</string>
+    <string name="image_save_selected_format">Lưu %1$d từ đã chọn</string>
     <string name="image_check_word_format">Chọn từ %1$s để lưu</string>
     <string name="image_save_done">Đã lưu</string>
     <string name="image_saved_format">Đã lưu %1$d từ mới vào Từ vựng của tôi</string>
@@ -669,4 +669,8 @@
     <string name="my_words_next">Từ tiếp theo</string>
     <string name="my_words_search">Tìm từ hoặc nghĩa</string>
     <string name="exam_audio_section">Phần %1$d · Câu %2$d–%3$d</string>
+    <string name="image_select_all">Chọn tất cả</string>
+    <string name="image_select_none">Bỏ chọn tất cả</string>
+    <string name="image_save_failed">Chưa lưu được từ. Hãy thử lại.</string>
+    <string name="image_saving">Đang lưu…</string>
 </resources>

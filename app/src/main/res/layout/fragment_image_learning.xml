@@ -197,47 +197,13 @@
 
                     <com.example.lori.view.DetectionImageView
                         android:id="@+id/imageDetection"
+                        android:maxHeight="320dp"
+                        android:adjustViewBounds="true"
+                        android:layout_gravity="center"
                         android:layout_width="match_parent"
-                        android:layout_height="280dp"
-                        android:background="?attr/colorSurfaceContainerHigh"
+                        android:layout_height="wrap_content"
                         android:contentDescription="@string/cd_image_result"
                         android:scaleType="fitCenter" />
-
-                    <TextView
-                        android:id="@+id/tvImageResultTitle"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="16dp"
-                        android:letterSpacing="0.05"
-                        android:textColor="?attr/colorSecondary"
-                        android:textSize="12sp"
-                        android:textStyle="bold"
-                        tools:text="3 VẬT THỂ NHẬN DIỆN ĐƯỢC" />
-
-                    <TextView
-                        android:id="@+id/tvImageCheckHint"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:text="@string/image_check_hint"
-                        android:textColor="?attr/colorOnSurfaceVariant"
-                        android:textSize="12sp" />
-
-                    <TextView
-                        android:id="@+id/tvImageEmpty"
-                        style="@style/Widget.Lori.StateEmpty"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="16dp"
-                        app:drawableTopCompat="@drawable/ic_state_search_off"
-                        android:text="@string/image_result_empty"
-                        android:visibility="gone" />
-
-                    <androidx.recyclerview.widget.RecyclerView
-                        android:id="@+id/rvImageWords"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:nestedScrollingEnabled="false" />
 
                     <!-- Câu ví dụ của vật đang chọn; ẩn khi AI không tạo được câu ví dụ -->
                     <com.google.android.material.card.MaterialCardView
@@ -288,6 +254,49 @@
                                 tools:text="Hãy tắt màn hình trước khi rời đi." />
                         </LinearLayout>
                     </com.google.android.material.card.MaterialCardView>
+
+                    <TextView
+                        android:id="@+id/tvImageResultTitle"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="16dp"
+                        android:letterSpacing="0.05"
+                        android:textColor="?attr/colorSecondary"
+                        android:textSize="12sp"
+                        android:textStyle="bold"
+                        tools:text="3 VẬT THỂ NHẬN DIỆN ĐƯỢC" />
+
+                    <TextView
+                        android:id="@+id/tvImageCheckHint"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:text="@string/image_check_hint"
+                        android:textColor="?attr/colorOnSurfaceVariant"
+                        android:textSize="12sp" />
+
+                    <TextView
+                        android:id="@+id/tvImageEmpty"
+                        style="@style/Widget.Lori.StateEmpty"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="16dp"
+                        app:drawableTopCompat="@drawable/ic_state_search_off"
+                        android:text="@string/image_result_empty"
+                        android:visibility="gone" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnSelectAllWords"
+                        style="@style/Widget.Material3.Button.TextButton"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/image_select_all" />
+
+                    <androidx.recyclerview.widget.RecyclerView
+                        android:id="@+id/rvImageWords"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:nestedScrollingEnabled="false" />
                 </LinearLayout>
             </androidx.core.widget.NestedScrollView>
 
@@ -299,6 +308,10 @@
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnImageSaveAll"
+                    app:backgroundTint="@color/image_save_background"
+                    app:iconTint="@color/image_save_text"
+                    android:textColor="@color/image_save_text"
+                    app:iconGravity="textStart"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     app:icon="@drawable/ic_action_bookmark_add"

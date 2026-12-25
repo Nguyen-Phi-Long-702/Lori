@@ -58,11 +58,11 @@ public class ImageLearningViewModel extends AndroidViewModel {
     private final MutableLiveData<Integer> errorMessage = new MutableLiveData<>();
     //true khi Backend trả 403 PREMIUM_REQUIRED: giao diện mở PremiumPromptDialog rồi gọi consumePremiumRequired()
     private final MutableLiveData<Boolean> premiumRequired = new MutableLiveData<>();
-    //true sau khi đã bấm lưu các từ của ảnh hiện tại
+    private final MutableLiveData<Boolean> saving = new MutableLiveData<>(false);
     private final MutableLiveData<Boolean> saved = new MutableLiveData<>(false);
     //Chỉ số các từ đang được tick để lưu. Luôn thay bằng một Set mới (không sửa tại chỗ) để luồng nền đọc an toàn
     private final MutableLiveData<Set<Integer>> checkedIndexes = new MutableLiveData<>(new HashSet<>());
-    //Số từ MỚI vừa lưu (0 = tất cả đã có từ trước): giao diện hiện thông báo rồi gọi consumeSavedCount()
+    //Số từ mới vừa lưu, 0 nếu đã có hết và -1 nếu ghi thất bại.
     private final MutableLiveData<Integer> savedCount = new MutableLiveData<>();
     //Chụp/chọn ảnh chỉ bấm được khi có mạng và đang ở trạng thái chờ ảnh
     private final MediatorLiveData<Boolean> captureEnabled = new MediatorLiveData<>();
@@ -178,6 +178,22 @@ public class ImageLearningViewModel extends AndroidViewModel {
     }
 
     //Giao diện báo lỗi của riêng phần chụp (vd CameraX không chụp được)
+    public void toggleAll() {
+        List<AiImageResponse.ImageObject> items = objects.getValue();
+        if (items == null) return;
+        Set<Integer> current = checkedIndexes.getValue();
+        checkedIndexes.setValue(selectAllOrNone(items.size(), current));
+        saved.setValue(false);
+    }
+
+    static Set<Integer> selectAllOrNone(int size, Set<Integer> current) {
+        Set<Integer> next = new HashSet<>();
+        if (current == null || current.size() != size) {
+            for (int i = 0; i < size; i++) next.add(i);
+        }
+        return next;
+    }
+
     public void showError(@StringRes int messageRes) {
         errorMessage.setValue(messageRes);
     }
@@ -189,40 +205,60 @@ public class ImageLearningViewModel extends AndroidViewModel {
         String ownerId = SessionManager.getInstance(getApplication()).getUserId();
         Set<Integer> picked = checkedIndexes.getValue();
         if (items == null || items.isEmpty() || picked == null || picked.isEmpty() || ownerId == null
-                || Boolean.TRUE.equals(saved.getValue())) {
+                || Boolean.TRUE.equals(saving.getValue()) || Boolean.TRUE.equals(saved.getValue())) {
             return;
         }
         //Đặt ngay để chặn bấm đúp
-        saved.setValue(true);
+        saving.setValue(true);
 
         Date now = new Date();
         executor.execute(() -> {
-            db.myWordDao().adoptLegacy(ownerId);
-            List<MyWord> words = new ArrayList<>();
-            for (int i = 0; i < items.size(); i++) {
-                if (!picked.contains(i)) {
-                    continue;
-                }
-                AiImageResponse.ImageObject item = items.get(i);
-                MyWord word = new MyWord();
-                word.ownerId = ownerId;
-                word.word = item.word;
-                word.ipa = item.ipa;
-                word.meaning = item.meaning;
-                word.example = item.example;
-                word.exampleVi = item.exampleVi;
-                word.savedAt = now;
-                words.add(word);
+            try {
+                int added = saveWords(ownerId, items, picked, now);
+                mainHandler.post(() -> {
+                    if (objects.getValue() == items && checkedIndexes.getValue() == picked) {
+                        checkedIndexes.setValue(new HashSet<>());
+                        saved.setValue(true);
+                    }
+                    saving.setValue(false);
+                    savedCount.setValue(added);
+                });
+            } catch (android.database.sqlite.SQLiteException error) {
+                mainHandler.post(() -> {
+                    saving.setValue(false);
+                    savedCount.setValue(-1);
+                });
             }
-            long[] ids = db.myWordDao().insertAll(words);
-            int added = 0;
-            for (long id : ids) {
-                if (id != -1) {
-                    added++;
-                }
-            }
-            savedCount.postValue(added);
         });
+    }
+
+    private int saveWords(String ownerId, List<AiImageResponse.ImageObject> items,
+                          Set<Integer> picked, Date now) {
+        db.myWordDao().adoptLegacy(ownerId);
+        List<MyWord> words = new ArrayList<>();
+        for (int i = 0; i < items.size(); i++) {
+            if (!picked.contains(i)) {
+                continue;
+            }
+            AiImageResponse.ImageObject item = items.get(i);
+            MyWord word = new MyWord();
+            word.ownerId = ownerId;
+            word.word = item.word;
+            word.ipa = item.ipa;
+            word.meaning = item.meaning;
+            word.example = item.example;
+            word.exampleVi = item.exampleVi;
+            word.savedAt = now;
+            words.add(word);
+        }
+        long[] ids = db.myWordDao().insertAll(words);
+        int added = 0;
+        for (long id : ids) {
+            if (id != -1) {
+                added++;
+            }
+        }
+        return added;
     }
 
     public void consumePremiumRequired() {
@@ -255,6 +291,7 @@ public class ImageLearningViewModel extends AndroidViewModel {
     //Lỗi hiện dưới vùng chụp ảnh; null = không lỗi
     public LiveData<Integer> getErrorMessage() { return errorMessage; }
     public LiveData<Boolean> getPremiumRequired() { return premiumRequired; }
+    public LiveData<Boolean> getSaving() { return saving; }
     public LiveData<Boolean> getSaved() { return saved; }
     public LiveData<Set<Integer>> getCheckedIndexes() { return checkedIndexes; }
     public LiveData<Integer> getSavedCount() { return savedCount; }

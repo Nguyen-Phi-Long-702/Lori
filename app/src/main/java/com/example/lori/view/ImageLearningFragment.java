@@ -69,6 +69,7 @@ public class ImageLearningFragment extends Fragment {
     private TextView tvExample;
     private TextView tvExampleVi;
     private MaterialButton btnSaveAll;
+    private MaterialButton btnSelectAll;
 
     private ProcessCameraProvider cameraProvider;
     private ImageCapture imageCapture;
@@ -138,6 +139,8 @@ public class ImageLearningFragment extends Fragment {
         tvExampleTitle = view.findViewById(R.id.tvImageExampleTitle);
         tvExample = view.findViewById(R.id.tvImageExample);
         tvExampleVi = view.findViewById(R.id.tvImageExampleVi);
+        btnSelectAll = view.findViewById(R.id.btnSelectAllWords);
+        btnSelectAll.setOnClickListener(v -> viewModel.toggleAll());
         btnSaveAll = view.findViewById(R.id.btnImageSaveAll);
         MaterialButton btnRetake = view.findViewById(R.id.btnImageRetake);
 
@@ -202,6 +205,7 @@ public class ImageLearningFragment extends Fragment {
         viewModel.getPhoto().observe(getViewLifecycleOwner(), bitmap -> imageDetection.setImageBitmap(bitmap));
         viewModel.getObjects().observe(getViewLifecycleOwner(), this::renderObjects);
         viewModel.getSelectedIndex().observe(getViewLifecycleOwner(), index -> renderSelection());
+        viewModel.getSaving().observe(getViewLifecycleOwner(), saving -> renderSaveButton());
         viewModel.getSaved().observe(getViewLifecycleOwner(), saved -> renderSaveButton());
         viewModel.getCheckedIndexes().observe(getViewLifecycleOwner(), checked -> {
             adapter.setChecked(checked);
@@ -213,7 +217,8 @@ public class ImageLearningFragment extends Fragment {
                 return;
             }
             Toast.makeText(requireContext(),
-                    count > 0 ? getString(R.string.image_saved_format, count) : getString(R.string.image_saved_already),
+                    count < 0 ? getString(R.string.image_save_failed)
+                            : count > 0 ? getString(R.string.image_saved_format, count) : getString(R.string.image_saved_already),
                     Toast.LENGTH_SHORT).show();
             viewModel.consumeSavedCount();
         });
@@ -236,6 +241,7 @@ public class ImageLearningFragment extends Fragment {
         tvResultTitle.setVisibility(items.isEmpty() ? View.GONE : View.VISIBLE);
         tvCheckHint.setVisibility(items.isEmpty() ? View.GONE : View.VISIBLE);
         tvEmpty.setVisibility(items.isEmpty() ? View.VISIBLE : View.GONE);
+        btnSelectAll.setVisibility(items.isEmpty() ? View.GONE : View.VISIBLE);
         btnSaveAll.setVisibility(items.isEmpty() ? View.GONE : View.VISIBLE);
         renderSaveButton();
         renderSelection();
@@ -270,8 +276,12 @@ public class ImageLearningFragment extends Fragment {
         Set<Integer> checked = viewModel.getCheckedIndexes().getValue();
         int count = checked == null ? 0 : checked.size();
         boolean saved = Boolean.TRUE.equals(viewModel.getSaved().getValue());
-        btnSaveAll.setEnabled(!saved && count > 0);
-        btnSaveAll.setText(saved
+        boolean saving = Boolean.TRUE.equals(viewModel.getSaving().getValue());
+        List<AiImageResponse.ImageObject> items = viewModel.getObjects().getValue();
+        btnSelectAll.setText(items != null && count == items.size()
+                ? R.string.image_select_none : R.string.image_select_all);
+        btnSaveAll.setEnabled(!saving && !saved && count > 0);
+        btnSaveAll.setText(saving ? getString(R.string.image_saving) : saved
                 ? getString(R.string.image_save_done)
                 : getString(R.string.image_save_selected_format, count));
     }
