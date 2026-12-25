@@ -11,6 +11,7 @@ import android.view.inputmethod.InputMethodManager;
 import android.widget.EditText;
 import android.widget.TextView;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.ColorRes;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -21,8 +22,10 @@ import androidx.navigation.Navigation;
 
 import com.example.lori.R;
 import com.example.lori.data.remote.dto.AiExerciseResponse;
+import com.example.lori.utils.DialogActions;
 import com.example.lori.viewmodel.AiExerciseViewModel;
 import com.google.android.material.button.MaterialButton;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.progressindicator.LinearProgressIndicator;
 
 import java.util.List;
@@ -111,8 +114,24 @@ public class AiExerciseFragment extends Fragment {
 
         viewModel = new ViewModelProvider(this).get(AiExerciseViewModel.class);
 
-        view.findViewById(R.id.btnBackAiExercise).setOnClickListener(v ->
-                Navigation.findNavController(v).navigateUp());
+        OnBackPressedCallback back = new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                if (!viewModel.isInProgress()) {
+                    Navigation.findNavController(view).navigateUp();
+                    return;
+                }
+                DialogActions.markDestructive(new MaterialAlertDialogBuilder(requireContext())
+                        .setTitle(R.string.ai_exercise_exit_title)
+                        .setMessage(R.string.ai_exercise_exit_message)
+                        .setNegativeButton(R.string.quiz_exit_continue, null)
+                        .setPositiveButton(R.string.quiz_exit_confirm,
+                                (dialog, which) -> Navigation.findNavController(view).navigateUp())
+                        .show());
+            }
+        };
+        requireActivity().getOnBackPressedDispatcher().addCallback(getViewLifecycleOwner(), back);
+        view.findViewById(R.id.btnBackAiExercise).setOnClickListener(v -> back.handleOnBackPressed());
         view.findViewById(R.id.btnExerciseFinish).setOnClickListener(v ->
                 Navigation.findNavController(v).navigateUp());
         view.findViewById(R.id.btnExerciseRetry).setOnClickListener(v -> viewModel.retry());

@@ -107,6 +107,15 @@ public class AiExerciseViewModelTest {
     }
 
     @Test
+    public void exitConfirmationOnlyAppliesBeforeShowingResults() {
+        assertTrue(viewModel.isInProgress());
+        viewModel.answerText("Goes");
+        assertTrue(viewModel.isInProgress());
+        viewModel.next();
+        assertFalse(viewModel.isInProgress());
+    }
+
+    @Test
     public void answerText_filled_isGradedOnce() {
         assertTrue(viewModel.answerText("Goes"));
         assertNotNull(viewModel.getAnswer().getValue());

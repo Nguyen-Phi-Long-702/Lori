@@ -192,6 +192,10 @@ public class AiExerciseViewModel extends AndroidViewModel {
         return list == null || index >= list.size() ? null : list.get(index);
     }
 
+    public boolean isInProgress() {
+        return getCurrentExercise() != null && !Boolean.TRUE.equals(finished.getValue());
+    }
+
     public void consumePremiumRequired() {
         premiumRequired.setValue(null);
     }

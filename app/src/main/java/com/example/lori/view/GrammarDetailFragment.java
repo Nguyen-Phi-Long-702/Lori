@@ -112,7 +112,13 @@ public class GrammarDetailFragment extends Fragment {
 
     @Override
     public void onDestroyView() {
+        webViewContent.stopLoading();
         webViewContent.setWebViewClient(null);
+        if (webViewContent.getParent() instanceof ViewGroup parent) {
+            parent.removeView(webViewContent);
+        }
+        webViewContent.destroy();
+        webViewContent = null;
         super.onDestroyView();
     }
 

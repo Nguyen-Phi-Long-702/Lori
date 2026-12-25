@@ -673,4 +673,6 @@
     <string name="image_select_none">Bỏ chọn tất cả</string>
     <string name="image_save_failed">Chưa lưu được từ. Hãy thử lại.</string>
     <string name="image_saving">Đang lưu…</string>
+    <string name="ai_exercise_exit_title">Thoát bài tập?</string>
+    <string name="ai_exercise_exit_message">Bạn sẽ mất phần đang làm.</string>
 </resources>
