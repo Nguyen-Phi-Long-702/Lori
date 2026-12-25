@@ -2,6 +2,7 @@ from context.context_builder import CONTEXT_INTRO, build_prompt
 from context.context_builder import (
     CONTEXT_INTRO,
     EXAM_ANALYSIS_TASK,
+    EXERCISE_TASK,
     GRAMMAR_TASK,
     QUIZ_ANALYSIS_TASK,
     RECOMMEND_TASK,
@@ -216,6 +217,14 @@ def test_corrections_and_word_comparisons_explain_in_vietnamese():
         assert "simple English sentences" not in task
     assert "correctedSentence in English" in GRAMMAR_TASK
     assert "explanation and difference in Vietnamese" in VOCABULARY_TASK
+
+
+def test_grammar_and_exercise_language_and_correction_rules():
+    assert "type as a short label in Vietnamese only" in GRAMMAR_TASK
+    assert "Apply every listed correction to correctedSentence, including punctuation" in GRAMMAR_TASK
+    assert "She doesn't like coffee." in GRAMMAR_TASK
+    assert "explanation: one or two short sentences in Vietnamese" in EXERCISE_TASK
+    assert "one or two simple English sentences" not in EXERCISE_TASK
 
 
 def test_exam_prompt_counts_blanks_and_localizes_question_types():

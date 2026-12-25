@@ -38,6 +38,15 @@ def _to_response(data: dict, lessons: Mapping[int, str]) -> dict:
     if not response["errors"]:
         raise ProviderError("Provider bao cau sai nhung khong neu loi nao")
 
+    if not corrected.strip().endswith((".", "?", "!", "…", '"', "”", "’", "'")):
+        for error in response["errors"]:
+            label = error["type"].casefold()
+            explanation = error["explanation"].casefold()
+            if label in {"dấu câu", "punctuation"} and "dấu chấm" in explanation and "cuối câu" in explanation:
+                if "chấm hỏi" not in explanation and "chấm than" not in explanation:
+                    response["correctedSentence"] += "."
+                    break
+
     # Model chi duoc chon bai co that; id sai kieu hoac khong co trong danh sach thi bo lien ket, khong bao loi
     lesson_id = data.get("lessonId")
     if isinstance(lesson_id, int) and not isinstance(lesson_id, bool) and lesson_id in lessons:

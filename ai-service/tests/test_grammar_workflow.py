@@ -42,6 +42,14 @@ def test_wrong_sentence_returns_errors_correction_and_lesson():
     }
 
 
+@pytest.mark.parametrize("ending, expected", [("", "."), (".", "."), ("?", "?")])
+def test_missing_period_report_is_applied_once(ending, expected):
+    error = {"type": "Dấu câu", "explanation": "Cần thêm dấu chấm ở cuối câu."}
+    sentence = "She doesn't like coffee"
+    reply = {**WRONG, "correctedSentence": sentence + ending, "errors": [error]}
+    assert run(reply)["correctedSentence"] == sentence + expected
+
+
 def test_correct_sentence_has_no_errors_and_no_lesson():
     reply = {"correct": True, "correctedSentence": "I like tea.", "errors": [{"type": "x", "explanation": "y"}], "lessonId": 1}
     result = run(reply)
