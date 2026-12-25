@@ -1,5 +1,6 @@
 package com.example.lori;
 
+import com.example.lori.utils.DialogActions;
 import android.content.Context;
 import android.content.Intent;
 import android.content.res.ColorStateList;
@@ -253,6 +254,7 @@ public class ExamTakingActivity extends AppCompatActivity {
                 .setMessage(R.string.exam_exit_message)
                 .setNegativeButton(R.string.exam_exit_continue, null)
                 .setPositiveButton(R.string.exam_exit_confirm, (dialog, which) -> finish()));
+        DialogActions.markDestructive(activeDialog);
     }
 
     private void observeViewModel() {

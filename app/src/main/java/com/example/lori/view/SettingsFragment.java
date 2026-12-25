@@ -1,5 +1,6 @@
 package com.example.lori.view;
 
+import com.example.lori.utils.DialogActions;
 import android.Manifest;
 import android.content.pm.PackageManager;
 import android.os.Build;
@@ -68,21 +69,21 @@ public class SettingsFragment extends Fragment {
         //Đăng xuất: còn tiến trình chưa đồng bộ thì hỏi lại; đăng xuất xong về màn Đăng nhập, xóa hết các màn trước
         AuthViewModel authViewModel = new ViewModelProvider(this).get(AuthViewModel.class);
         view.findViewById(R.id.rowLogout).setOnClickListener(v ->
-                new MaterialAlertDialogBuilder(requireContext())
+                DialogActions.markDestructive(new MaterialAlertDialogBuilder(requireContext())
                         .setTitle(R.string.settings_logout_prompt)
                         .setNegativeButton(R.string.settings_logout_unsynced_cancel, null)
                         .setPositiveButton(R.string.settings_logout_title, (dialog, which) -> authViewModel.requestLogout())
-                        .show());
+                        .show()));
         authViewModel.getLogoutWarning().observe(getViewLifecycleOwner(), warning -> {
             if (Boolean.TRUE.equals(warning)) {
                 authViewModel.consumeLogoutWarning();
-                new MaterialAlertDialogBuilder(requireContext())
+                DialogActions.markDestructive(new MaterialAlertDialogBuilder(requireContext())
                         .setTitle(R.string.settings_logout_unsynced_title)
                         .setMessage(R.string.settings_logout_unsynced_message)
                         .setPositiveButton(R.string.settings_logout_unsynced_confirm,
                                 (dialog, which) -> authViewModel.confirmLogout())
                         .setNegativeButton(R.string.settings_logout_unsynced_cancel, null)
-                        .show();
+                        .show());
             }
         });
         authViewModel.getLoggedOut().observe(getViewLifecycleOwner(), done -> {

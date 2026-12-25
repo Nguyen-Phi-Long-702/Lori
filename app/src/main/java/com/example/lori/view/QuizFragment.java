@@ -1,5 +1,6 @@
 package com.example.lori.view;
 
+import com.example.lori.utils.DialogActions;
 import android.content.res.ColorStateList;
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -100,7 +101,7 @@ public class QuizFragment extends Fragment {
         confirmExitCallback = new OnBackPressedCallback(true) {
             @Override
             public void handleOnBackPressed() {
-                new MaterialAlertDialogBuilder(requireContext())
+                DialogActions.markDestructive(new MaterialAlertDialogBuilder(requireContext())
                         .setTitle(R.string.quiz_exit_title)
                         .setMessage(R.string.quiz_exit_message)
                         .setNegativeButton(R.string.quiz_exit_continue, null)
@@ -108,7 +109,7 @@ public class QuizFragment extends Fragment {
                             setEnabled(false);
                             Navigation.findNavController(requireView()).navigateUp();
                         })
-                        .show();
+                        .show());
             }
         };
         requireActivity().getOnBackPressedDispatcher().addCallback(getViewLifecycleOwner(), confirmExitCallback);
@@ -149,7 +150,7 @@ public class QuizFragment extends Fragment {
             int index = 0;
             for (QuizQuestion item : viewModel.getQuestions().getValue()) {
                 if (index > 0) text.append("\n\n");
-                text.append(getString(R.string.quiz_review_line, ++index, item.question, item.correctText()));
+                text.append(getString(R.string.quiz_review_line, ++index, formatQuestion(item.question), item.correctText()));
             }
             review.setText(text);
             review.setVisibility(View.VISIBLE);
@@ -176,6 +177,11 @@ public class QuizFragment extends Fragment {
     }
 
     //Hiển thị câu hỏi hiện tại lên giao diện
+    private String formatQuestion(String question) {
+        if (!QuizViewModel.TYPE_VOCAB.equals(quizType) || question == null) return question;
+        return question.replaceFirst("^'(.+)' ", "\u201c$1\u201d ");
+    }
+
     private void renderQuestion() {
         QuizQuestion question = viewModel.getCurrentQuestion();
         if (question == null) return;
@@ -186,7 +192,7 @@ public class QuizFragment extends Fragment {
         progressQuiz.setMax(Math.max(total, 1));
         progressQuiz.setProgress(index + 1);
         tvQuizEyebrow.setText(getString(R.string.quiz_position_format, index + 1, total, itemTitle));
-        tvQuizQuestion.setText(question.question);
+        tvQuizQuestion.setText(formatQuestion(question.question));
 
         String[] optionTexts = {question.optionA, question.optionB, question.optionC, question.optionD};
         String[] letters = {"A", "B", "C", "D"};
@@ -218,7 +224,9 @@ public class QuizFragment extends Fragment {
             }
         }
 
-        if (question.explanation != null && !question.explanation.trim().isEmpty()) {
+        if (question.explanation != null && !question.explanation.trim().isEmpty()
+                && !(QuizViewModel.TYPE_VOCAB.equals(quizType)
+                && question.explanation.contains(getString(R.string.quiz_translation_marker)))) {
             tvQuizExplanation.setVisibility(View.VISIBLE);
             tvQuizExplanation.setText(getString(R.string.quiz_explanation_format, question.explanation));
         }
