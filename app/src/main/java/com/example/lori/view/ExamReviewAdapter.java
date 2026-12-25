@@ -26,11 +26,12 @@ import com.google.android.material.card.MaterialCardView;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 
 //Adapter màn Xem lại bài làm: mỗi dòng là một câu (trạng thái, nội dung, các lựa chọn tô màu đúng/sai, giải thích)
-//Chỉ đổi dữ liệu Backend trả về thành giao diện, không giữ trạng thái nào
 public class ExamReviewAdapter extends RecyclerView.Adapter<ExamReviewAdapter.ReviewViewHolder> {
 
     //Bấm "Nghe lại" ở một câu: Fragment (giữ trình phát) xử lý
@@ -54,6 +55,7 @@ public class ExamReviewAdapter extends RecyclerView.Adapter<ExamReviewAdapter.Re
         WRONG
     }
 
+    private final Set<Integer> expandedPassages = new HashSet<>();
     private List<ExamReviewRow> items = new ArrayList<>();
     //Audio đang phát (null = đang dừng); nút "Nghe lại" của câu đó đổi thành "Tạm dừng"
     @Nullable
@@ -61,6 +63,7 @@ public class ExamReviewAdapter extends RecyclerView.Adapter<ExamReviewAdapter.Re
 
     //Cập nhật danh sách câu và refresh recyclerview
     public void setItems(List<ExamReviewRow> newItems) {
+        expandedPassages.clear();
         this.items = newItems != null ? newItems : new ArrayList<>();
         notifyDataSetChanged();
     }
@@ -90,9 +93,12 @@ public class ExamReviewAdapter extends RecyclerView.Adapter<ExamReviewAdapter.Re
         boolean showPassage = !isBlank(item.passageText)
                 && (position == 0 || !item.passageText.equals(items.get(position - 1).item.passageText));
         holder.cardPassage.setVisibility(showPassage ? View.VISIBLE : View.GONE);
-        if (showPassage) {
-            holder.tvPassage.setText(item.passageText);
-        }
+        holder.showPassage(showPassage && expandedPassages.contains(row.number) ? item.passageText : null);
+        holder.passageToggle.setOnClickListener(showPassage ? v -> {
+            boolean expand = expandedPassages.add(row.number);
+            if (!expand) expandedPassages.remove(row.number);
+            holder.showPassage(expand ? item.passageText : null);
+        } : null);
         holder.tvInstruction.setVisibility(row.instruction == null ? View.GONE : View.VISIBLE);
         holder.tvInstruction.setText(row.instruction);
         holder.tvQuestion.setText(isBlank(row.question)
@@ -249,6 +255,8 @@ public class ExamReviewAdapter extends RecyclerView.Adapter<ExamReviewAdapter.Re
     //viewholder giữ các thành phần giao diện của một câu
     static class ReviewViewHolder extends RecyclerView.ViewHolder {
         final MaterialCardView cardPassage;
+        final View passageToggle;
+        final View passageArrow;
         final TextView tvPassage;
         final TextView tvStatus;
         final TextView tvInstruction;
@@ -259,9 +267,17 @@ public class ExamReviewAdapter extends RecyclerView.Adapter<ExamReviewAdapter.Re
         final MaterialCardView cardExplanation;
         final TextView tvExplanation;
 
+        void showPassage(@Nullable String text) {
+            tvPassage.setText(text);
+            tvPassage.setVisibility(text == null ? View.GONE : View.VISIBLE);
+            passageArrow.setRotation(text == null ? 0f : 180f);
+        }
+
         ReviewViewHolder(@NonNull View itemView) {
             super(itemView);
             cardPassage = itemView.findViewById(R.id.cardReviewPassage);
+            passageToggle = itemView.findViewById(R.id.btnPassageToggle);
+            passageArrow = itemView.findViewById(R.id.ivPassageToggle);
             tvPassage = itemView.findViewById(R.id.tvReviewPassage);
             tvInstruction = itemView.findViewById(R.id.tvReviewInstruction);
             tvStatus = itemView.findViewById(R.id.tvReviewStatus);

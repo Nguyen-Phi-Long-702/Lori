@@ -22,15 +22,25 @@
         app:strokeWidth="1dp"
         tools:visibility="visible">
 
-        <TextView
-            android:id="@+id/tvReviewPassage"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:lineSpacingMultiplier="1.15"
-            android:padding="14dp"
-            android:textColor="?attr/colorOnSurface"
-            android:textSize="14sp"
-            tools:text="(A) In 1901, a group of Greek sponge divers..." />
+            android:orientation="vertical">
+
+            <include layout="@layout/view_passage_toggle" />
+
+            <TextView
+                android:id="@+id/tvReviewPassage"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:lineSpacingMultiplier="1.15"
+                android:paddingHorizontal="16dp"
+                android:paddingBottom="14dp"
+                android:visibility="gone"
+                android:textColor="?attr/colorOnSurface"
+                android:textSize="14sp"
+                tools:text="(A) In 1901, a group of Greek sponge divers..." />
+        </LinearLayout>
     </com.google.android.material.card.MaterialCardView>
 
     <TextView
@@ -103,7 +113,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="4dp"
         android:visibility="gone"
-        app:cardBackgroundColor="?attr/colorSurfaceInverse"
+        app:cardBackgroundColor="?attr/colorSurfaceContainerHighest"
         app:cardCornerRadius="14dp"
         app:cardElevation="0dp"
         tools:visibility="visible">
@@ -114,7 +124,7 @@
             android:layout_height="wrap_content"
             android:lineSpacingMultiplier="1.15"
             android:padding="14dp"
-            android:textColor="?attr/colorOnSurfaceInverse"
+            android:textColor="?attr/colorOnSurface"
             android:textSize="13sp"
             tools:text="Giải thích: Trong đoạn hội thoại, người phụ nữ nói..." />
     </com.google.android.material.card.MaterialCardView>
