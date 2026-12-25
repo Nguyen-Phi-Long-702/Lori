@@ -9,8 +9,7 @@
     android:clickable="true"
     android:focusable="true"
     android:foreground="?attr/selectableItemBackground"
-    app:cardCornerRadius="16dp"
-    app:cardElevation="1dp">
+    app:cardCornerRadius="16dp">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -43,15 +42,6 @@
                 android:textColor="?attr/colorOnSurfaceVariant"
                 tools:text="Trung cấp" />
 
-            <com.google.android.material.progressindicator.LinearProgressIndicator
-                style="@style/Widget.Lori.LinearProgressIndicator"
-                android:id="@+id/progressLesson"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:max="100"
-                android:progress="0"
-                app:trackCornerRadius="4dp" />
 
         </LinearLayout>
 
@@ -69,6 +59,7 @@
 
             <TextView
                 android:id="@+id/tvLessonStatus"
+                app:drawableTint="?attr/colorPrimary"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:textSize="16sp"

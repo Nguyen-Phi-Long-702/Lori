@@ -82,6 +82,8 @@ public class HomeFragment extends Fragment {
         TextView tvProgressTitle = view.findViewById(R.id.tvProgressTitle);
         TextView tvProgressSubtitle = view.findViewById(R.id.tvProgressSubtitle);
         MaterialButton btnStartLearning = view.findViewById(R.id.btnStartLearning);
+        view.findViewById(R.id.btnHomeLookup).setOnClickListener(v ->
+                Navigation.findNavController(v).navigate(R.id.dictionaryFragment));
         View cardAiTutor = view.findViewById(R.id.cardAiTutor);
         View layoutProgress = view.findViewById(R.id.layoutProgress);
 
@@ -120,6 +122,7 @@ public class HomeFragment extends Fragment {
             tvProgressSubtitle.setText(started
                     ? getString(R.string.home_progress_subtitle_format, percent)
                     : getString(R.string.home_progress_subtitle));
+            progressStudy.setVisibility(started ? View.VISIBLE : View.GONE);
             progressStudy.setProgressCompat(started ? percent : 0, true);
             //Nút mở danh sách chủ đề/bài học để chọn bài tiếp, không tự nhảy vào bài đang học dở nên không ghi "Bắt đầu" khi đã có tiến độ
             btnStartLearning.setText(started ? R.string.home_cta_button_started : R.string.home_cta_button);
@@ -144,6 +147,9 @@ public class HomeFragment extends Fragment {
     @Override
     public void onStart() {
         super.onStart();
+        boolean premium = viewModel.isPremium();
+        requireView().findViewById(R.id.badgeAiTutor).setVisibility(premium ? View.GONE : View.VISIBLE);
+        requireView().findViewById(R.id.arrowAiTutor).setVisibility(premium ? View.VISIBLE : View.GONE);
         viewModel.refresh();
     }
 

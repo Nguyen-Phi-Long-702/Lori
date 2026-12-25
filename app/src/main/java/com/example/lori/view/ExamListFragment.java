@@ -24,7 +24,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.example.lori.ExamTakingActivity;
 import com.example.lori.R;
 import com.example.lori.viewmodel.ExamListViewModel;
-import com.google.android.material.chip.ChipGroup;
+import android.widget.RadioGroup;
 import com.google.android.material.progressindicator.LinearProgressIndicator;
 
 import java.util.List;
@@ -35,7 +35,7 @@ public class ExamListFragment extends Fragment {
 
     private ExamListViewModel viewModel;
 
-    private ChipGroup chipGroupExam;
+    private RadioGroup chipGroupExam;
     private RecyclerView rvExams;
     private RecyclerView rvResults;
     private TextView tvEmpty;
@@ -91,12 +91,11 @@ public class ExamListFragment extends Fragment {
         rvResults.setLayoutManager(new LinearLayoutManager(requireContext()));
         rvResults.setAdapter(resultAdapter);
 
-        //Bấm chip: đổi bộ lọc / mở tab Lịch sử
-        chipGroupExam.setOnCheckedStateChangeListener((group, checkedIds) -> {
-            if (checkedIds.isEmpty()) {
+        chipGroupExam.setOnCheckedChangeListener((group, checkedId) -> {
+            if (checkedId == View.NO_ID) {
                 return;
             }
-            viewModel.selectTab(tabForChip(checkedIds.get(0)));
+            viewModel.selectTab(tabForChip(checkedId));
         });
 
         btnRetry.setOnClickListener(v -> viewModel.refresh());
@@ -108,7 +107,6 @@ public class ExamListFragment extends Fragment {
 
         viewModel.getLoading().observe(getViewLifecycleOwner(), loading ->
                 progress.setVisibility(Boolean.TRUE.equals(loading) ? View.VISIBLE : View.INVISIBLE));
-        //Đồng bộ chip đang chọn với trạng thái trong ViewModel (vd quay lại màn sau khi View bị tạo lại)
         viewModel.getSelectedTab().observe(getViewLifecycleOwner(), tab -> {
             chipGroupExam.check(chipIdForTab(tab));
             render();

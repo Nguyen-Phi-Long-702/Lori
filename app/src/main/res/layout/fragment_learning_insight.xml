@@ -144,7 +144,7 @@
                         android:layout_height="wrap_content"
                         android:gravity="center"
                         android:letterSpacing="0.05"
-                        android:maxWidth="96dp"
+                        android:maxWidth="126dp"
                         android:text="@string/learning_insight_level_caption"
                         android:textColor="?attr/colorOnSurfaceVariant"
                         android:textSize="12sp"

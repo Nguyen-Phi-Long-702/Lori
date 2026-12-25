@@ -5,30 +5,28 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical">
-    <com.google.android.material.chip.ChipGroup
+    <RadioGroup
         android:id="@+id/chipGroupDictionarySubtabs"
-        android:layout_width="wrap_content"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginStart="16dp"
-        android:layout_marginTop="12dp"
-        app:singleSelection="true"
-        app:selectionRequired="true">
+        android:layout_marginEnd="16dp"
+        android:layout_marginBottom="10dp"
+        android:background="@drawable/bg_auth_tabs"
+        android:checkedButton="@id/chipSubtabTranslate"
+        android:orientation="horizontal"
+        android:padding="3dp">
 
-        <com.google.android.material.chip.Chip
+        <RadioButton
             android:id="@+id/chipSubtabDictionary"
-            style="@style/Widget.Material3.Chip.Filter"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+            style="@style/Widget.Lori.Segment"
             android:text="@string/dictionary_subtab_dictionary" />
 
-        <com.google.android.material.chip.Chip
+        <RadioButton
             android:id="@+id/chipSubtabTranslate"
-            style="@style/Widget.Material3.Chip.Filter"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:checked="true"
+            style="@style/Widget.Lori.Segment"
             android:text="@string/dictionary_subtab_translate" />
-    </com.google.android.material.chip.ChipGroup>
+    </RadioGroup>
 
     <!-- Thanh tiến trình khi đang dịch: invisible (không phải gone) để không làm nhảy bố cục -->
     <com.google.android.material.progressindicator.LinearProgressIndicator
@@ -55,14 +53,15 @@
                 android:orientation="horizontal"
                 android:gravity="center_vertical"
                 android:layout_marginBottom="16dp">
-                <com.google.android.material.chip.Chip
-                    android:id="@+id/chipTranslateSource"
-                    style="@style/Widget.Material3.Chip.Filter"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:checkable="false"
-                    android:clickable="false"
-                    android:text="@string/translate_lang_en" />
+                <TextView
+                        android:id="@+id/chipTranslateSource"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/translate_lang_en"
+                        android:gravity="center"
+                        android:textSize="15sp"
+                        android:textStyle="bold"
+                        android:textColor="?attr/colorOnSurface" />
 
                 <ImageButton
                     android:id="@+id/btnTranslateSwap"
@@ -75,28 +74,35 @@
                     android:contentDescription="@string/cd_translate_swap"
                     app:tint="?attr/colorOnSurfaceVariant" />
 
-                <com.google.android.material.chip.Chip
-                    android:id="@+id/chipTranslateTarget"
-                    style="@style/Widget.Material3.Chip.Filter"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:checkable="false"
-                    android:clickable="false"
-                    android:text="@string/translate_lang_vi" />
+                <TextView
+                        android:id="@+id/chipTranslateTarget"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/translate_lang_vi"
+                        android:gravity="center"
+                        android:textSize="15sp"
+                        android:textStyle="bold"
+                        android:textColor="?attr/colorOnSurface" />
             </LinearLayout>
 
-            <EditText
-                android:id="@+id/etTranslateInput"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:minLines="4"
-                android:gravity="top|start"
-                android:background="@drawable/bg_search_box"
-                android:padding="14dp"
-                android:hint="@string/translate_input_hint"
-                android:inputType="textMultiLine"
-                android:textSize="15sp"
-                android:textColor="?attr/colorOnSurface" />
+            <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.Lori.TextInputLayout"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:endIconMode="clear_text">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/etTranslateInput"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minLines="4"
+                    android:gravity="top|start"
+                    android:padding="14dp"
+                    android:hint="@string/translate_input_hint"
+                    android:inputType="textMultiLine"
+                    android:textSize="15sp"
+                    android:textColor="?attr/colorOnSurface" />
+            </com.google.android.material.textfield.TextInputLayout>
 
             <TextView
                 android:id="@+id/tvTranslateCharCount"
@@ -163,6 +169,7 @@
 
                     <TextView
                         android:id="@+id/tvTranslateResult"
+                        android:textIsSelectable="true"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="6dp"
@@ -170,6 +177,8 @@
                         android:textColor="?attr/colorOnSurface"
                         android:textSize="15sp"
                         tools:text="Hạn chót của dự án này đã được gia hạn đến thứ Sáu tuần sau." />
+
+                    <include layout="@layout/view_text_actions" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
         </LinearLayout>

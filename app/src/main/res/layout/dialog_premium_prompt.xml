@@ -45,10 +45,6 @@
         android:textColor="?attr/colorOnSurfaceVariant"
         tools:text="Nâng cấp Premium để mở khóa tính năng này và nhiều tính năng khác." />
 
-    <com.example.lori.view.PremiumBadgeView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="14dp" />
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnPremiumUpgrade"

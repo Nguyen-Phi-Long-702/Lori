@@ -26,7 +26,8 @@
             android:layout_height="32dp"
             android:layout_marginStart="8dp"
             android:contentDescription="@null"
-            android:src="@drawable/ic_feature_chatbot" />
+            android:src="@drawable/ic_ai_chat"
+            app:tint="?attr/colorPrimary" />
 
         <LinearLayout
             android:layout_width="0dp"

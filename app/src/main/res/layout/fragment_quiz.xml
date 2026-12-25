@@ -235,12 +235,13 @@
 
                         <com.example.lori.view.PremiumBadgeView
                             android:layout_width="wrap_content"
+                            android:layout_marginBottom="10dp"
+                            android:layout_gravity="center_horizontal"
                             android:layout_height="wrap_content" />
 
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="10dp"
                             app:drawableEndCompat="@drawable/ic_action_chevron_right"
                             app:drawableTint="?attr/colorPrimary"
                             android:text="@string/quiz_ai_insight_title"

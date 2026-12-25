@@ -10,7 +10,9 @@
     <!-- Banner offline: ẩn mặc định, MainActivity bật/tắt theo trạng thái mạng -->
     <TextView
         android:id="@+id/bannerOffline"
-        android:layout_width="0dp"
+        app:layout_constrainedWidth="true"
+        android:layout_marginTop="4dp"
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:background="?attr/colorError"
         android:drawablePadding="6dp"

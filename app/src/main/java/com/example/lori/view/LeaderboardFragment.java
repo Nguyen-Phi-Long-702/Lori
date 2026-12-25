@@ -26,7 +26,7 @@ import com.example.lori.data.remote.dto.UserResponse;
 import com.example.lori.utils.ExpFormatter;
 import com.example.lori.viewmodel.LeaderboardViewModel;
 import com.facebook.shimmer.ShimmerFrameLayout;
-import com.google.android.material.chip.ChipGroup;
+import android.widget.RadioGroup;
 
 import java.util.List;
 
@@ -40,11 +40,11 @@ public class LeaderboardFragment extends Fragment {
 
     private LeaderboardViewModel viewModel;
 
-    private ChipGroup chipGroup;
+    private RadioGroup chipGroup;
     private ShimmerFrameLayout shimmer;
     private SwipeRefreshLayout swipeRefresh;
     private RecyclerView rvLeaderboard;
-    private TextView tvEmpty;
+    private View emptyState;
     private View layoutError;
     private TextView tvError;
     private View cardMe;
@@ -88,7 +88,9 @@ public class LeaderboardFragment extends Fragment {
         shimmer = view.findViewById(R.id.shimmerLeaderboard);
         swipeRefresh = view.findViewById(R.id.swipeLeaderboard);
         rvLeaderboard = view.findViewById(R.id.rvLeaderboard);
-        tvEmpty = view.findViewById(R.id.tvLeaderboardEmpty);
+        emptyState = view.findViewById(R.id.layoutLeaderboardEmpty);
+        view.findViewById(R.id.btnLeaderboardStudy).setOnClickListener(v ->
+                Navigation.findNavController(v).navigate(R.id.topicListFragment));
         layoutError = view.findViewById(R.id.layoutLeaderboardError);
         tvError = view.findViewById(R.id.tvLeaderboardError);
         cardMe = view.findViewById(R.id.cardLeaderboardMe);
@@ -124,15 +126,13 @@ public class LeaderboardFragment extends Fragment {
                 ContextCompat.getColor(requireContext(), R.color.lori_surface));
         swipeRefresh.setOnRefreshListener(() -> viewModel.refresh());
 
-        //Bấm chip: đổi bảng
-        chipGroup.setOnCheckedStateChangeListener((group, checkedIds) -> {
-            if (checkedIds.isEmpty()) {
+        chipGroup.setOnCheckedChangeListener((group, checkedId) -> {
+            if (checkedId == View.NO_ID) {
                 return;
             }
-            viewModel.selectPeriod(periodForChip(checkedIds.get(0)));
+            viewModel.selectPeriod(periodForChip(checkedId));
         });
 
-        //Đồng bộ chip đang chọn với trạng thái trong ViewModel (vd quay lại màn sau khi View bị tạo lại)
         viewModel.getSelectedPeriod().observe(getViewLifecycleOwner(), period ->
                 chipGroup.check(chipIdForPeriod(period)));
         viewModel.getPodium().observe(getViewLifecycleOwner(), podium -> {
@@ -197,7 +197,7 @@ public class LeaderboardFragment extends Fragment {
         }
         contentShown = hasContent;
 
-        tvEmpty.setVisibility(hasContent && podium.isEmpty() ? View.VISIBLE : View.GONE);
+        emptyState.setVisibility(hasContent && podium.isEmpty() ? View.VISIBLE : View.GONE);
 
         boolean showError = !hasContent && !loading && error != null;
         layoutError.setVisibility(showError ? View.VISIBLE : View.GONE);

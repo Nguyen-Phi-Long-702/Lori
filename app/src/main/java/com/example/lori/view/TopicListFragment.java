@@ -16,7 +16,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.example.lori.R;
 import com.example.lori.data.local.entity.Topic;
 import com.example.lori.viewmodel.TopicListViewModel;
-import com.google.android.material.chip.Chip;
+import android.widget.RadioButton;
 
 //Fragment hiển thị danh sách các chủ đề học tập
 public class TopicListFragment extends Fragment {
@@ -46,7 +46,7 @@ public class TopicListFragment extends Fragment {
         viewModel.getTopics().observe(getViewLifecycleOwner(), adapter::setTopics);
         viewModel.getCompletedTopicIds().observe(getViewLifecycleOwner(), adapter::setCompletedTopicIds);
 
-        Chip chipSubtabGrammar = view.findViewById(R.id.chipSubtabGrammar);
+        RadioButton chipSubtabGrammar = view.findViewById(R.id.chipSubtabGrammar);
         //Chuyển sang màn hình ngữ pháp khi người dùng bấm subtab tương ứng
         chipSubtabGrammar.setOnClickListener(v ->
                 Navigation.findNavController(view)
@@ -56,7 +56,7 @@ public class TopicListFragment extends Fragment {
     @Override
     public void onResume() {
         super.onResume();
-        Chip chipSubtabVocab = requireView().findViewById(R.id.chipSubtabVocab);
+        RadioButton chipSubtabVocab = requireView().findViewById(R.id.chipSubtabVocab);
         chipSubtabVocab.setChecked(true);
     }
 

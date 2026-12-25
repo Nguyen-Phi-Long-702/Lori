@@ -5,7 +5,10 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
 import android.webkit.WebView;
+import android.widget.Toast;
 import android.webkit.WebViewClient;
 import android.widget.ImageButton;
 import android.widget.LinearLayout;
@@ -74,7 +77,19 @@ public class GrammarDetailFragment extends Fragment {
         webViewContent.setBackgroundColor(Color.TRANSPARENT);
         //Ẩn ví dụ và nút cho tới khi lý thuyết hiện xong, để nội dung tải trễ không đẩy nút xuống
         View loading = view.findViewById(R.id.grammarLoading);
+        android.content.res.Resources resources = getResources();
         webViewContent.setWebViewClient(new WebViewClient() {
+            @Override
+            public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
+                String url = request.getUrl().toString();
+                if ("https://appassets.androidplatform.net/manrope.ttf".equals(url)
+                        || "https://appassets.androidplatform.net/manrope-bold.ttf".equals(url)) {
+                    int font = url.endsWith("-bold.ttf") ? R.font.manrope_bold : R.font.manrope_regular;
+                    return new WebResourceResponse("font/ttf", null, resources.openRawResource(font));
+                }
+                return super.shouldInterceptRequest(view, request);
+            }
+
             @Override
             public void onPageFinished(WebView view, String url) {
                 loading.setVisibility(View.GONE);
@@ -90,6 +105,7 @@ public class GrammarDetailFragment extends Fragment {
 
         btnComplete.setOnClickListener(v -> {
             viewModel.markLessonCompleted();
+            Toast.makeText(requireContext(), R.string.grammar_completed_label, Toast.LENGTH_SHORT).show();
             Navigation.findNavController(v).navigateUp();
         });
     }
@@ -112,13 +128,15 @@ public class GrammarDetailFragment extends Fragment {
         String borderColor = toHexColor(resolveThemeColor(com.google.android.material.R.attr.colorOutlineVariant));
 
         String html = "<html><head><meta charset='utf-8'>"
-                + "<style>body{font-family:sans-serif;font-size:15px;line-height:1.6;"
+                + "<style>@font-face{font-family:Manrope;src:url(manrope.ttf)}"
+                + "@font-face{font-family:Manrope;font-weight:700;src:url(manrope-bold.ttf)}"
+                + "body{font-family:Manrope,sans-serif;font-size:15px;line-height:1.6;"
                 + "color:" + textColor + ";margin:0;padding:0;}"
                 + "table{border-collapse:collapse;width:100%;}"
                 + "td,th{border:1px solid " + borderColor + ";padding:6px;text-align:left;}</style>"
                 + "</head><body>" + lesson.contentHtml + "</body></html>";
         webViewContent.getSettings().setDefaultTextEncodingName("utf-8");
-        webViewContent.loadDataWithBaseURL(null, html, "text/html", "utf-8", null);
+        webViewContent.loadDataWithBaseURL("https://appassets.androidplatform.net/", html, "text/html", "utf-8", null);
     }
 
     //Lấy giá trị màu của một thuộc tính theme hiện hành
@@ -147,6 +165,12 @@ public class GrammarDetailFragment extends Fragment {
             TextView tvExplanation = exampleView.findViewById(R.id.tvExampleExplanation);
 
             tvSentenceEn.setText(example.sentenceEn);
+            if (!example.isCorrect) {
+                int error = resolveThemeColor(androidx.appcompat.R.attr.colorError);
+                tvSentenceEn.setTextColor(error);
+                tvWrongLabel.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_action_close, 0, 0, 0);
+                tvWrongLabel.setCompoundDrawableTintList(android.content.res.ColorStateList.valueOf(error));
+            }
             tvSentenceVi.setText(example.sentenceVi);
 
             tvWrongLabel.setVisibility(example.isCorrect ? View.GONE : View.VISIBLE);

@@ -16,50 +16,38 @@
         android:textSize="20sp"
         android:textStyle="bold" />
 
-    <!-- Hàng chip theo prototype: 3 chip lọc danh sách đề + chip Lịch sử. Chọn một, luôn có một chip được chọn -->
-    <com.google.android.material.chip.ChipGroup
+    <RadioGroup
         android:id="@+id/chipGroupExam"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginStart="16dp"
         android:layout_marginEnd="16dp"
-        android:layout_marginBottom="8dp"
-        app:chipSpacingHorizontal="8dp"
-        app:selectionRequired="true"
-        app:singleSelection="true">
+        android:layout_marginBottom="10dp"
+        android:background="@drawable/bg_auth_tabs"
+        android:checkedButton="@id/chipExamAll"
+        android:orientation="horizontal"
+        android:padding="3dp">
 
-        <com.google.android.material.chip.Chip
+        <RadioButton
             android:id="@+id/chipExamAll"
-            style="@style/Widget.Material3.Chip.Filter"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:checked="true"
+            style="@style/Widget.Lori.Segment"
             android:text="@string/exam_filter_all" />
 
-        <com.google.android.material.chip.Chip
+        <RadioButton
             android:id="@+id/chipExamToeic"
-            style="@style/Widget.Material3.Chip.Filter"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+            style="@style/Widget.Lori.Segment"
             android:text="@string/exam_filter_toeic" />
 
-        <com.google.android.material.chip.Chip
+        <RadioButton
             android:id="@+id/chipExamIelts"
-            style="@style/Widget.Material3.Chip.Filter"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+            style="@style/Widget.Lori.Segment"
             android:text="@string/exam_filter_ielts" />
 
-        <com.google.android.material.chip.Chip
+        <RadioButton
             android:id="@+id/chipExamHistory"
-            style="@style/Widget.Material3.Chip.Filter"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            app:chipIcon="@drawable/ic_history"
-            app:chipIconVisible="true"
-            app:chipIconTint="?attr/colorOnSurface"
+            style="@style/Widget.Lori.Segment"
             android:text="@string/exam_tab_history" />
-    </com.google.android.material.chip.ChipGroup>
+    </RadioGroup>
 
     <!-- Thanh tiến trình khi đang tải: invisible (không phải gone) để không làm nhảy bố cục -->
     <com.google.android.material.progressindicator.LinearProgressIndicator

@@ -58,7 +58,7 @@
             android:gravity="center_horizontal"
             android:paddingTop="8dp"
             android:textColor="@color/leaderboard_on_bar"
-            android:textSize="14sp"
+            android:textSize="20sp"
             android:textStyle="bold"
             tools:text="2" />
     </LinearLayout>
@@ -110,7 +110,7 @@
             android:gravity="center_horizontal"
             android:paddingTop="8dp"
             android:textColor="@color/leaderboard_on_bar"
-            android:textSize="14sp"
+            android:textSize="20sp"
             android:textStyle="bold"
             tools:text="1" />
     </LinearLayout>
@@ -162,7 +162,7 @@
             android:gravity="center_horizontal"
             android:paddingTop="8dp"
             android:textColor="@color/leaderboard_on_bar"
-            android:textSize="14sp"
+            android:textSize="20sp"
             android:textStyle="bold"
             tools:text="3" />
     </LinearLayout>

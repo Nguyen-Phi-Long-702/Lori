@@ -21,7 +21,7 @@ import androidx.lifecycle.ViewModelProvider;
 import com.example.lori.utils.ViewAnimations;
 import com.example.lori.viewmodel.TranslateViewModel;
 import com.example.lori.R;
-import com.google.android.material.chip.Chip;
+import android.widget.RadioButton;
 import com.google.android.material.progressindicator.LinearProgressIndicator;
 
 //Fragment dịch thuật
@@ -42,8 +42,8 @@ public class TranslateFragment extends Fragment {
 
         EditText etInput = view.findViewById(R.id.etTranslateInput);
         TextView tvCharCount = view.findViewById(R.id.tvTranslateCharCount);
-        Chip chipSource = view.findViewById(R.id.chipTranslateSource);
-        Chip chipTarget = view.findViewById(R.id.chipTranslateTarget);
+        TextView chipSource = view.findViewById(R.id.chipTranslateSource);
+        TextView chipTarget = view.findViewById(R.id.chipTranslateTarget);
         View btnSwap = view.findViewById(R.id.btnTranslateSwap);
         View btnSubmit = view.findViewById(R.id.btnTranslateSubmit);
         LinearProgressIndicator progress = view.findViewById(R.id.progressTranslate);
@@ -51,7 +51,9 @@ public class TranslateFragment extends Fragment {
         TextView tvError = view.findViewById(R.id.tvTranslateError);
         View cardResult = view.findViewById(R.id.cardTranslateResult);
         TextView tvResult = view.findViewById(R.id.tvTranslateResult);
-        Chip chipSubtabDictionary = view.findViewById(R.id.chipSubtabDictionary);
+        TextActions.bind(view, tvResult, () -> Boolean.TRUE.equals(viewModel.getEnglishToVietnamese().getValue())
+                ? java.util.Locale.forLanguageTag("vi-VN") : java.util.Locale.US);
+        RadioButton chipSubtabDictionary = view.findViewById(R.id.chipSubtabDictionary);
 
         //Giới hạn tối đa 500 ký tự ngay trên ô nhập, không cho gõ vượt quá
         etInput.setFilters(new InputFilter[]{new InputFilter.LengthFilter(MAX_CHARS)});
@@ -79,7 +81,7 @@ public class TranslateFragment extends Fragment {
             viewModel.translate(etInput.getText().toString());
         });
 
-        //Chiều dịch: đổi nhãn 2 chip ngôn ngữ và gợi ý của ô nhập
+        //Chiều dịch: đổi nhãn ngôn ngữ và gợi ý của ô nhập
         viewModel.getEnglishToVietnamese().observe(getViewLifecycleOwner(), englishToVietnamese -> {
             boolean enToVi = !Boolean.FALSE.equals(englishToVietnamese);
             chipSource.setText(enToVi ? R.string.translate_lang_en : R.string.translate_lang_vi);
@@ -123,7 +125,7 @@ public class TranslateFragment extends Fragment {
     @Override
     public void onResume() {
         super.onResume();
-        Chip chipSubtabTranslate = requireView().findViewById(R.id.chipSubtabTranslate);
+        RadioButton chipSubtabTranslate = requireView().findViewById(R.id.chipSubtabTranslate);
         chipSubtabTranslate.setChecked(true);
     }
 }

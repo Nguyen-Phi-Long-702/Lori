@@ -17,7 +17,7 @@ import com.example.lori.R;
 import com.example.lori.data.local.entity.GrammarLesson;
 import com.example.lori.viewmodel.GrammarListViewModel;
 import com.google.android.material.chip.ChipGroup;
-import com.google.android.material.chip.Chip;
+import android.widget.RadioButton;
 
 //Fragment hiển thị danh sách bài học ngữ pháp
 public class GrammarListFragment extends Fragment {
@@ -38,7 +38,7 @@ public class GrammarListFragment extends Fragment {
 
         viewModel = new ViewModelProvider(this).get(GrammarListViewModel.class);
 
-        Chip chipSubtabVocab = view.findViewById(R.id.chipSubtabVocab);
+        RadioButton chipSubtabVocab = view.findViewById(R.id.chipSubtabVocab);
         ChipGroup chipGroupLevel = view.findViewById(R.id.chipGroupLevel);
         RecyclerView rvGrammarLessons = view.findViewById(R.id.rvGrammarLessons);
 
@@ -71,7 +71,7 @@ public class GrammarListFragment extends Fragment {
     @Override
     public void onResume() {
         super.onResume();
-        Chip chipSubtabGrammar = requireView().findViewById(R.id.chipSubtabGrammar);
+        RadioButton chipSubtabGrammar = requireView().findViewById(R.id.chipSubtabGrammar);
         chipSubtabGrammar.setChecked(true);
     }
 

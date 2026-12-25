@@ -11,7 +11,6 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.lori.R;
 import com.example.lori.data.local.entity.GrammarLesson;
-import com.google.android.material.progressindicator.LinearProgressIndicator;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -63,8 +62,8 @@ public class GrammarAdapter extends RecyclerView.Adapter<GrammarAdapter.GrammarV
         holder.tvLessonTitle.setText(context.getString(
                 R.string.grammar_lesson_item_title_format, lesson.orderIndex, lesson.titleVi));
         holder.tvLessonLevel.setText(levelLabel(context, lesson.level));
-        holder.progressLesson.setProgress(done ? 100 : 0);
-        holder.tvLessonStatus.setText(done ? "✓" : "—");
+        holder.tvLessonStatus.setCompoundDrawablesRelativeWithIntrinsicBounds(
+                done ? R.drawable.ic_action_check : R.drawable.ic_action_minus, 0, 0, 0);
         holder.tvLessonStatusLabel.setText(done
                 ? R.string.grammar_progress_done
                 : R.string.grammar_progress_not_done);
@@ -94,7 +93,6 @@ public class GrammarAdapter extends RecyclerView.Adapter<GrammarAdapter.GrammarV
     static class GrammarViewHolder extends RecyclerView.ViewHolder {
         final TextView tvLessonTitle;
         final TextView tvLessonLevel;
-        final LinearProgressIndicator progressLesson;
         final TextView tvLessonStatus;
         final TextView tvLessonStatusLabel;
 
@@ -102,7 +100,6 @@ public class GrammarAdapter extends RecyclerView.Adapter<GrammarAdapter.GrammarV
             super(itemView);
             tvLessonTitle = itemView.findViewById(R.id.tvLessonTitle);
             tvLessonLevel = itemView.findViewById(R.id.tvLessonLevel);
-            progressLesson = itemView.findViewById(R.id.progressLesson);
             tvLessonStatus = itemView.findViewById(R.id.tvLessonStatus);
             tvLessonStatusLabel = itemView.findViewById(R.id.tvLessonStatusLabel);
         }

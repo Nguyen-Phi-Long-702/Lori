@@ -16,30 +16,28 @@
         android:textStyle="bold"
         android:textColor="?attr/colorOnSurface" />
 
-    <com.google.android.material.chip.ChipGroup
+    <RadioGroup
         android:id="@+id/chipGroupSubtabs"
-        android:layout_width="wrap_content"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginStart="16dp"
+        android:layout_marginEnd="16dp"
         android:layout_marginBottom="10dp"
-        app:singleSelection="true"
-        app:selectionRequired="true">
+        android:background="@drawable/bg_auth_tabs"
+        android:checkedButton="@id/chipSubtabVocab"
+        android:orientation="horizontal"
+        android:padding="3dp">
 
-        <com.google.android.material.chip.Chip
+        <RadioButton
             android:id="@+id/chipSubtabVocab"
-            style="@style/Widget.Material3.Chip.Filter"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:checked="true"
+            style="@style/Widget.Lori.Segment"
             android:text="@string/grammar_subtab_vocab" />
 
-        <com.google.android.material.chip.Chip
+        <RadioButton
             android:id="@+id/chipSubtabGrammar"
-            style="@style/Widget.Material3.Chip.Filter"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+            style="@style/Widget.Lori.Segment"
             android:text="@string/grammar_subtab_grammar" />
-    </com.google.android.material.chip.ChipGroup>
+    </RadioGroup>
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rvTopics"

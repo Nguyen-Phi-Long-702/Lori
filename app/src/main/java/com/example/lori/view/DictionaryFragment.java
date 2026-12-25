@@ -28,7 +28,7 @@ import com.example.lori.data.local.entity.DictionaryDefinition;
 import com.example.lori.data.local.entity.DictionaryWord;
 import com.example.lori.viewmodel.DictionaryViewModel;
 import com.example.lori.viewmodel.DictionaryWordDetail;
-import com.google.android.material.chip.Chip;
+import android.widget.RadioButton;
 
 import java.util.List;
 
@@ -89,7 +89,7 @@ public class DictionaryFragment extends Fragment {
         viewModel.getWordDetail().observe(getViewLifecycleOwner(), this::onWordDetailLoaded);
 
         //Chuyển sang màn dịch thuật khi người dùng bấm subtab tương ứng
-        Chip chipSubtabTranslate = view.findViewById(R.id.chipSubtabTranslate);
+        RadioButton chipSubtabTranslate = view.findViewById(R.id.chipSubtabTranslate);
         chipSubtabTranslate.setOnClickListener(v -> {
             requireContext().getSystemService(android.view.inputmethod.InputMethodManager.class)
                     .hideSoftInputFromWindow(etSearch.getWindowToken(), 0);
@@ -181,7 +181,7 @@ public class DictionaryFragment extends Fragment {
     @Override
     public void onResume() {
         super.onResume();
-        Chip chipSubtabDictionary = requireView().findViewById(R.id.chipSubtabDictionary);
+        RadioButton chipSubtabDictionary = requireView().findViewById(R.id.chipSubtabDictionary);
         chipSubtabDictionary.setChecked(true);
     }
 }

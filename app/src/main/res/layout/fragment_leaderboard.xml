@@ -34,39 +34,33 @@
     </LinearLayout>
 
     <!-- Ba bảng theo prototype v7: chọn một, luôn có một chip được chọn -->
-    <com.google.android.material.chip.ChipGroup
+    <RadioGroup
         android:id="@+id/chipGroupLeaderboard"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginStart="16dp"
         android:layout_marginEnd="16dp"
-        android:layout_marginBottom="8dp"
-        app:chipSpacingHorizontal="8dp"
-        app:selectionRequired="true"
-        app:singleSelection="true">
+        android:layout_marginBottom="10dp"
+        android:background="@drawable/bg_auth_tabs"
+        android:checkedButton="@id/chipLeaderboardGlobal"
+        android:orientation="horizontal"
+        android:padding="3dp">
 
-        <com.google.android.material.chip.Chip
+        <RadioButton
             android:id="@+id/chipLeaderboardGlobal"
-            style="@style/Widget.Material3.Chip.Filter"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:checked="true"
+            style="@style/Widget.Lori.Segment"
             android:text="@string/leaderboard_period_global" />
 
-        <com.google.android.material.chip.Chip
+        <RadioButton
             android:id="@+id/chipLeaderboardWeekly"
-            style="@style/Widget.Material3.Chip.Filter"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+            style="@style/Widget.Lori.Segment"
             android:text="@string/leaderboard_period_weekly" />
 
-        <com.google.android.material.chip.Chip
+        <RadioButton
             android:id="@+id/chipLeaderboardMonthly"
-            style="@style/Widget.Material3.Chip.Filter"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+            style="@style/Widget.Lori.Segment"
             android:text="@string/leaderboard_period_monthly" />
-    </com.google.android.material.chip.ChipGroup>
+    </RadioGroup>
 
     <!-- Vùng nội dung: mỗi lúc chỉ hiện một khối trong 4 khối (LeaderboardFragment.render quyết định) -->
     <FrameLayout
@@ -154,15 +148,28 @@
                 tools:listitem="@layout/item_leaderboard_row" />
         </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
 
-        <TextView
-            android:id="@+id/tvLeaderboardEmpty"
-            style="@style/Widget.Lori.StateEmpty"
-            android:layout_width="wrap_content"
+        <LinearLayout
+            android:id="@+id/layoutLeaderboardEmpty"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_gravity="center"
-            app:drawableTopCompat="@drawable/ic_state_empty"
-            android:text="@string/leaderboard_empty"
-            android:visibility="gone" />
+            android:gravity="center"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <TextView
+                style="@style/Widget.Lori.StateEmpty"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/leaderboard_empty"
+                app:drawableTopCompat="@drawable/ic_state_empty" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnLeaderboardStudy"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/home_cta_button" />
+        </LinearLayout>
 
         <LinearLayout
             android:id="@+id/layoutLeaderboardError"
@@ -203,10 +210,12 @@
     <!-- Thẻ "Vị trí của tôi" ghim ở đáy màn: chỉ hiện khi đã có hạng/điểm từ Backend -->
     <LinearLayout
         android:id="@+id/cardLeaderboardMe"
+        android:layout_margin="12dp"
+        android:backgroundTint="?attr/colorSurfaceInverse"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="?attr/colorSurfaceInverse"
-        android:elevation="8dp"
+        android:background="@drawable/bg_feedback"
+        android:elevation="0dp"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingStart="20dp"
@@ -227,6 +236,8 @@
 
         <com.example.lori.view.AvatarView
             android:id="@+id/avatarMe"
+            android:background="@drawable/bg_leaderboard_avatar"
+            android:padding="2dp"
             android:layout_width="32dp"
             android:layout_height="32dp" />
 

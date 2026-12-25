@@ -366,7 +366,7 @@
                             android:layout_height="wrap_content"
                             android:layout_marginTop="8dp"
                             android:max="1000"
-                            app:trackCornerRadius="0dp"
+                            app:trackCornerRadius="4dp"
                             app:trackThickness="10dp"
                             tools:progress="770" />
 
@@ -413,7 +413,7 @@
                             android:layout_height="wrap_content"
                             android:layout_marginTop="8dp"
                             android:max="1000"
-                            app:trackCornerRadius="0dp"
+                            app:trackCornerRadius="4dp"
                             app:trackThickness="10dp"
                             tools:progress="770" />
 
@@ -448,12 +448,13 @@
 
                         <com.example.lori.view.PremiumBadgeView
                             android:layout_width="wrap_content"
+                            android:layout_marginBottom="10dp"
+                            android:layout_gravity="center_horizontal"
                             android:layout_height="wrap_content" />
 
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="10dp"
                             android:text="@string/quiz_ai_insight_title"
                             android:textColor="?attr/colorOnSurface"
                             android:textSize="16sp"
