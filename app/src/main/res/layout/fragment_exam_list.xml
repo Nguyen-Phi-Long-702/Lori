@@ -182,19 +182,30 @@
                     android:textColor="?attr/colorOnSurfaceVariant"
                     android:textSize="13sp" />
 
+                <TextView
+                    android:id="@+id/tvLockedCounts"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    android:background="@drawable/bg_feedback"
+                    android:padding="16dp"
+                    android:lineSpacingExtra="8dp"
+                    android:text="@string/exam_locked_types"
+                    android:textColor="?attr/colorOnSurface"
+                    android:textSize="15sp"
+                    android:textStyle="bold" />
+
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnExamUnlock"
-                    style="@style/Widget.Material3.Button.OutlinedButton.Icon"
+                    style="@style/Widget.Material3.Button"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="16dp"
                     android:text="@string/exam_locked_button"
-                    android:textColor="?attr/colorOnSurface"
                     app:icon="@drawable/ic_action_lock"
                     app:iconGravity="textStart"
                     app:iconSize="18dp"
-                    app:iconTint="?attr/colorOnSurface"
-                    app:strokeColor="?attr/colorOutlineVariant" />
+                    app:iconTint="?attr/colorOnPrimary" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 

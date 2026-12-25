@@ -113,6 +113,12 @@ public class ExamListFragment extends Fragment {
             chipGroupExam.check(chipIdForTab(tab));
             render();
         });
+        TextView counts = view.findViewById(R.id.tvLockedCounts);
+        viewModel.getCounts().observe(getViewLifecycleOwner(), values -> {
+            if (values != null && values.get("TOEIC") != null && values.get("IELTS") != null) {
+                counts.setText(getString(R.string.exam_locked_counts, values.get("TOEIC"), values.get("IELTS")));
+            }
+        });
         viewModel.getLocked().observe(getViewLifecycleOwner(), locked -> render());
         viewModel.getShowComingSoon().observe(getViewLifecycleOwner(), comingSoonAdapter::setVisible);
         viewModel.getVisibleExams().observe(getViewLifecycleOwner(), exams -> {

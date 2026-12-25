@@ -132,9 +132,6 @@ public class PremiumPurchaseViewModelTest {
         purchaseWith(ApiResult.httpError(401, null));
         assertError(R.string.auth_error_session_expired);
 
-        purchaseWith(ApiResult.httpError(403, null));
-        assertError(R.string.premium_error_forbidden);
-
         purchaseWith(ApiResult.httpError(409, null));
         assertError(R.string.premium_error_already_lifetime);
 
@@ -204,6 +201,15 @@ public class PremiumPurchaseViewModelTest {
     private void purchaseWith(ApiResult<SubscriptionResponse> result) {
         when(paymentRepository.mockPurchase(PremiumPurchaseViewModel.PLAN_YEARLY)).thenReturn(resultOf(result));
         viewModel.purchase();
+    }
+
+    @Test
+    public void forbidden_hidesDemoEvenAfterChangingPlan() {
+        purchaseWith(ApiResult.httpError(403, null));
+        assertError(R.string.premium_error_forbidden);
+        viewModel.selectPlan(PremiumPurchaseViewModel.PLAN_MONTHLY);
+        assertNull(viewModel.getErrorMessage().getValue());
+        assertEquals(Boolean.TRUE, viewModel.getUnavailable().getValue());
     }
 
     private void assertError(int expectedMessageRes) {

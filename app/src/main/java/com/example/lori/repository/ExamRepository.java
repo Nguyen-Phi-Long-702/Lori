@@ -13,6 +13,7 @@ import com.example.lori.data.remote.dto.StartExamResponse;
 import com.example.lori.data.remote.dto.SubmitExamRequest;
 
 import java.util.List;
+import java.util.Map;
 
 //Đề thi TOEIC/IELTS (Premium). User Free nhận HTTP_ERROR 403 với ApiResult.isPremiumRequired() = true
 public class ExamRepository extends BaseRepository {
@@ -52,5 +53,8 @@ public class ExamRepository extends BaseRepository {
     //Chi tiết một lần thi (để xem lại từng câu)
     public LiveData<ApiResult<ExamResultDetailResponse>> resultDetail(String resultId) {
         return execute(examApi.resultDetail(resultId));
+    }
+    public LiveData<ApiResult<Map<String, Integer>>> counts() {
+        return execute(examApi.counts());
     }
 }

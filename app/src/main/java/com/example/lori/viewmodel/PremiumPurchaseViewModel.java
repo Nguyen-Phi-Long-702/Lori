@@ -32,6 +32,7 @@ public class PremiumPurchaseViewModel extends AndroidViewModel {
     //Prototype chọn sẵn Gói Năm (gói phổ biến nhất)
     private final MutableLiveData<String> selectedPlan = new MutableLiveData<>(PLAN_YEARLY);
     private final MutableLiveData<Boolean> loading = new MutableLiveData<>(false);
+    private final MutableLiveData<Boolean> unavailable = new MutableLiveData<>(false);
     private final MutableLiveData<Boolean> purchased = new MutableLiveData<>(false);
     private final MutableLiveData<Integer> errorMessage = new MutableLiveData<>();
     //Nút Mua chỉ bấm được khi có mạng và không đang xử lý
@@ -50,12 +51,13 @@ public class PremiumPurchaseViewModel extends AndroidViewModel {
         if (isBusy()) {
             return;
         }
+        errorMessage.setValue(null);
         selectedPlan.setValue(planType);
     }
 
     //Bấm nút Mua: gọi POST /api/payment/mock-purchase cho gói đang chọn
     public void purchase() {
-        if (isBusy() || Boolean.TRUE.equals(purchased.getValue())) {
+        if (isBusy() || Boolean.TRUE.equals(unavailable.getValue()) || Boolean.TRUE.equals(purchased.getValue())) {
             return;
         }
         errorMessage.setValue(null);
@@ -80,6 +82,10 @@ public class PremiumPurchaseViewModel extends AndroidViewModel {
             PremiumManager.setPremium(getApplication(), true);
             purchased.setValue(true);
             return;
+        }
+        if (result.getHttpCode() == 403) {
+            unavailable.setValue(true);
+            updatePurchaseEnabled();
         }
         errorMessage.setValue(messageFor(result));
     }
@@ -117,13 +123,14 @@ public class PremiumPurchaseViewModel extends AndroidViewModel {
 
     private void updatePurchaseEnabled() {
         boolean isOnline = Boolean.TRUE.equals(online.getValue());
-        purchaseEnabled.setValue(isOnline && !isBusy());
+        purchaseEnabled.setValue(isOnline && !isBusy() && !Boolean.TRUE.equals(unavailable.getValue()));
     }
 
     private boolean isBusy() {
         return Boolean.TRUE.equals(loading.getValue());
     }
 
+    public LiveData<Boolean> getUnavailable() { return unavailable; }
     public LiveData<String> getSelectedPlan() { return selectedPlan; }
     public LiveData<Boolean> getLoading() { return loading; }
     //true sau khi mua thành công → giao diện chuyển sang khối "Chào mừng Premium!"

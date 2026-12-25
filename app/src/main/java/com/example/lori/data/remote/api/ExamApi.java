@@ -8,6 +8,7 @@ import com.example.lori.data.remote.dto.StartExamResponse;
 import com.example.lori.data.remote.dto.SubmitExamRequest;
 
 import java.util.List;
+import java.util.Map;
 
 import retrofit2.Call;
 import retrofit2.http.Body;
@@ -17,6 +18,9 @@ import retrofit2.http.Path;
 
 //Các endpoint /api/exams/* của Backend. Chỉ Premium dùng được: user Free nhận 403 PREMIUM_REQUIRED
 public interface ExamApi {
+
+    @GET("api/exam-catalog/counts")
+    Call<Map<String, Integer>> counts();
 
     @GET("api/exams")
     Call<List<ExamSummaryResponse>> list();

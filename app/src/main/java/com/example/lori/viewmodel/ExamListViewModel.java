@@ -18,6 +18,7 @@ import com.example.lori.repository.ExamRepository;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Consumer;
 
 //Quản lý màn Đề thi: tải danh sách đề và lịch sử thi từ Backend, lọc theo TOEIC/IELTS, báo trạng thái khóa Premium
@@ -34,6 +35,7 @@ public class ExamListViewModel extends AndroidViewModel {
 
     private final MutableLiveData<String> selectedTab = new MutableLiveData<>(TAB_ALL);
     //true khi Backend trả 403 PREMIUM_REQUIRED (user Free): giao diện hiện khung khóa thay cho danh sách
+    private final MutableLiveData<Map<String, Integer>> counts = new MutableLiveData<>();
     private final MutableLiveData<Boolean> locked = new MutableLiveData<>(false);
     private final MutableLiveData<Boolean> loading = new MutableLiveData<>(false);
     //Toàn bộ đề Backend trả về; null = chưa tải hoặc tải lỗi
@@ -100,6 +102,11 @@ public class ExamListViewModel extends AndroidViewModel {
 
     private void showLocked() {
         locked.setValue(true);
+        AccountSupport.observeOnce(examRepository.counts(), result -> {
+            if (Boolean.TRUE.equals(locked.getValue()) && result.isSuccess()) {
+                counts.setValue(result.getData());
+            }
+        });
         exams.setValue(null);
         results.setValue(null);
         examsError.setValue(null);
@@ -196,6 +203,7 @@ public class ExamListViewModel extends AndroidViewModel {
     }
 
     public LiveData<String> getSelectedTab() { return selectedTab; }
+    public LiveData<Map<String, Integer>> getCounts() { return counts; }
     public LiveData<Boolean> getLocked() { return locked; }
     public LiveData<Boolean> getLoading() { return loading; }
     //Đề đã lọc theo tab đang chọn (dùng cho ALL/TOEIC/IELTS)

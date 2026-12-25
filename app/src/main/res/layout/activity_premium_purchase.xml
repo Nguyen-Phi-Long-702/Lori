@@ -58,6 +58,7 @@
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
                 android:paddingHorizontal="20dp"
+                android:paddingTop="8dp"
                 android:paddingBottom="24dp">
 
                 <!-- Hero -->
@@ -122,15 +123,12 @@
                         android:gravity="center_vertical"
                         android:orientation="horizontal">
 
-                        <!-- Logo TOEIC: ảnh màu trên chip trắng, KHÔNG tint -->
                         <ImageView
-                            android:layout_width="48dp"
-                            android:layout_height="26dp"
-                            android:background="@drawable/bg_feature_logo"
-                            android:padding="3dp"
-                            android:scaleType="fitCenter"
-                            android:src="@drawable/ic_toeic"
-                            android:contentDescription="@null" />
+                            android:layout_width="28dp"
+                            android:layout_height="28dp"
+                            android:src="@drawable/ic_nav_exam"
+                            android:contentDescription="@null"
+                            app:tint="?attr/colorPrimary" />
 
                         <TextView
                             android:layout_width="0dp"
@@ -150,15 +148,12 @@
                         android:gravity="center_vertical"
                         android:orientation="horizontal">
 
-                        <!-- Logo IELTS: ảnh màu trên chip trắng, KHÔNG tint -->
                         <ImageView
-                            android:layout_width="48dp"
-                            android:layout_height="26dp"
-                            android:background="@drawable/bg_feature_logo"
-                            android:padding="3dp"
-                            android:scaleType="fitCenter"
-                            android:src="@drawable/ic_ielts"
-                            android:contentDescription="@null" />
+                            android:layout_width="28dp"
+                            android:layout_height="28dp"
+                            android:src="@drawable/ic_exam_questions"
+                            android:contentDescription="@null"
+                            app:tint="?attr/colorPrimary" />
 
                         <TextView
                             android:layout_width="0dp"
@@ -178,14 +173,12 @@
                         android:gravity="center_vertical"
                         android:orientation="horizontal">
 
-                        <!-- Mascot chatbot: ảnh màu, KHÔNG tint -->
                         <ImageView
-                            android:layout_width="48dp"
-                            android:layout_height="26dp"
-                            android:padding="3dp"
-                            android:scaleType="fitCenter"
-                            android:src="@drawable/ic_feature_chatbot"
-                            android:contentDescription="@null" />
+                            android:layout_width="28dp"
+                            android:layout_height="28dp"
+                            android:src="@drawable/ic_ai_chat"
+                            android:contentDescription="@null"
+                            app:tint="?attr/colorPrimary" />
 
                         <TextView
                             android:layout_width="0dp"
@@ -206,13 +199,13 @@
                         android:orientation="horizontal">
 
                         <ImageView
-                            android:layout_width="48dp"
-                            android:layout_height="26dp"
+                            android:layout_width="28dp"
+                            android:layout_height="28dp"
                             android:padding="3dp"
                             android:scaleType="fitCenter"
                             android:src="@drawable/ic_feature_target"
                             android:contentDescription="@null"
-                            app:tint="?attr/colorTertiary" />
+                            app:tint="?attr/colorPrimary" />
 
                         <TextView
                             android:layout_width="0dp"
@@ -233,13 +226,13 @@
                         android:orientation="horizontal">
 
                         <ImageView
-                            android:layout_width="48dp"
-                            android:layout_height="26dp"
+                            android:layout_width="28dp"
+                            android:layout_height="28dp"
                             android:padding="3dp"
                             android:scaleType="fitCenter"
                             android:src="@drawable/ic_feature_camera"
                             android:contentDescription="@null"
-                            app:tint="?attr/colorTertiary" />
+                            app:tint="?attr/colorPrimary" />
 
                         <TextView
                             android:layout_width="0dp"
@@ -310,6 +303,7 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
+                                android:layout_marginStart="5dp"
                                 android:text="@string/premium_plan_monthly_unit"
                                 android:textColor="?attr/colorOnSurfaceVariant"
                                 android:textSize="13sp"
@@ -376,6 +370,7 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
+                                android:layout_marginStart="5dp"
                                 android:text="@string/premium_plan_yearly_unit"
                                 android:textColor="?attr/colorOnSurfaceVariant"
                                 android:textSize="13sp"
@@ -438,6 +433,7 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
+                                android:layout_marginStart="5dp"
                                 android:text="@string/premium_plan_lifetime_unit"
                                 android:textColor="?attr/colorOnSurfaceVariant"
                                 android:textSize="13sp"
@@ -455,52 +451,63 @@
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
-                <!-- Nút thanh toán (nhãn chứa giá của gói đang chọn, do Activity đặt) -->
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnPremiumPay"
-                    android:layout_width="match_parent"
-                    android:layout_height="56dp"
-                    android:layout_marginTop="20dp"
-                    android:textColor="@color/premium_badge_text"
-                    android:textSize="15sp"
-                    android:textStyle="bold"
-                    app:backgroundTint="@color/premium_badge_gradient_start"
-                    app:cornerRadius="28dp"
-                    tools:text="Thanh toán 399.000đ →" />
-
-                <TextView
-                    android:id="@+id/tvPremiumError"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:gravity="center"
-                    android:textColor="?attr/colorError"
-                    android:textSize="12.5sp"
-                    android:visibility="gone"
-                    android:accessibilityLiveRegion="polite"
-                    tools:text="Bạn đã có Premium vĩnh viễn" />
-
-                <TextView
-                    android:id="@+id/tvPremiumOffline"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:gravity="center"
-                    android:text="@string/premium_offline_note"
-                    android:textColor="?attr/colorError"
-                    android:textSize="12.5sp"
-                    android:visibility="gone" />
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:gravity="center"
-                    android:text="@string/premium_demo_note"
-                    android:textColor="?attr/colorOnSurfaceVariant"
-                    android:textSize="12sp" />
             </LinearLayout>
         </androidx.core.widget.NestedScrollView>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="?attr/colorSurface"
+            android:orientation="vertical"
+            android:paddingHorizontal="20dp"
+            android:paddingVertical="8dp">
+
+            <!-- Nút thanh toán (nhãn chứa giá của gói đang chọn, do Activity đặt) -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnPremiumPay"
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:layout_marginTop="4dp"
+                android:textColor="@color/premium_badge_text"
+                android:textSize="15sp"
+                android:textStyle="bold"
+                app:backgroundTint="@color/premium_badge_gradient_start"
+                app:cornerRadius="28dp"
+                tools:text="Thanh toán 399.000 đ" />
+
+            <TextView
+                android:id="@+id/tvPremiumError"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:gravity="center"
+                android:textColor="?attr/colorError"
+                android:textSize="12.5sp"
+                android:visibility="gone"
+                android:accessibilityLiveRegion="polite"
+                tools:text="Bạn đã có Premium vĩnh viễn" />
+
+            <TextView
+                android:id="@+id/tvPremiumOffline"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:gravity="center"
+                android:text="@string/premium_offline_note"
+                android:textColor="?attr/colorError"
+                android:textSize="12.5sp"
+                android:visibility="gone" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:gravity="center"
+                android:id="@+id/tvPremiumDemo"
+                android:text="@string/premium_demo_note"
+                android:textColor="?attr/colorOnSurfaceVariant"
+                android:textSize="12sp" />
+        </LinearLayout>
     </LinearLayout>
 
     <!-- Khối thành công: hiện thay cho khối chọn gói sau khi mua xong -->

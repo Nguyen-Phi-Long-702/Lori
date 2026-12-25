@@ -91,12 +91,18 @@ public class PremiumPurchaseActivity extends AppCompatActivity {
         viewModel.getOnline().observe(this, online ->
                 tvOffline.setVisibility(Boolean.TRUE.equals(online) ? View.GONE : View.VISIBLE));
         viewModel.getErrorMessage().observe(this, messageRes -> {
-            if (messageRes == null) {
+            if (messageRes == null || messageRes == R.string.premium_error_forbidden) {
                 tvError.setVisibility(View.GONE);
             } else {
                 tvError.setText(messageRes);
                 tvError.setVisibility(View.VISIBLE);
             }
+        });
+        viewModel.getUnavailable().observe(this, unavailable -> {
+            boolean blocked = Boolean.TRUE.equals(unavailable);
+            btnPay.setVisibility(blocked ? View.GONE : View.VISIBLE);
+            TextView note = findViewById(R.id.tvPremiumDemo);
+            note.setText(blocked ? R.string.premium_error_forbidden : R.string.premium_demo_note);
         });
         viewModel.getPurchased().observe(this, purchased -> {
             boolean done = Boolean.TRUE.equals(purchased);
