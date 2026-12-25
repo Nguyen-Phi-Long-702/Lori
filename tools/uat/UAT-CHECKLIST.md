@@ -29,7 +29,7 @@ CẦN CÓ: điện thoại Android 7.0 trở lên, có Internet (Wi-Fi hoặc 4G
 - Mở <LINK_CHECKLIST>, làm mục B (22 mục A1 → J2) theo đúng thứ tự. Mỗi mục ghi Đạt / Không đạt / Bỏ qua kèm ghi chú ngắn.
 
 4. LƯU Ý
-- Mục E2 (Dịch thuật) hiện báo "chưa khả dụng" là đã biết, không phải lỗi bạn gây ra.
+- Theo báo cáo kiểm thử ngày 24/12/2026, Dịch thuật đã hoạt động ở cả hai chiều. Khi thử mục E2, hãy bật kết nối mạng.
 - Trợ lý AI có thể trả lời sau vài giây đến khoảng nửa phút; nhận diện ảnh có thể lâu hơn. Cứ đợi, đừng bấm liên tục.
 - Nếu app báo "Bạn thao tác quá nhiều lần", chờ 1–2 phút rồi thử lại.
 - Nếu gặp lỗi: chụp màn hình và ghi lại bạn vừa bấm gì.
@@ -52,7 +52,7 @@ Ghi chú tên nút/chữ đúng như trên màn hình app.
 | **C2** | Ở flashcard bấm *Xem chi tiết từ* | Mở màn Chi tiết từ vựng, hiện đủ thông tin của từ |
 | **D1** | Từ màn Chi tiết từ vựng bấm *Làm bài kiểm tra →*, trả lời hết các câu | Thấy điểm dạng x/y, số câu Đúng/Sai và giải thích từng câu |
 | **E1** | Tab *Tra cứu* → *Từ điển* → gõ `apple` rồi mở một kết quả | Có danh sách kết quả tức thời; mở được chi tiết |
-| **E2** | Tab *Tra cứu* → *Dịch thuật* → nhập một câu → *Dịch ngay* | **Đã biết:** hiện "Dịch vụ dịch tạm thời chưa khả dụng. Vui lòng thử lại sau". Ghi *Đạt* nếu thấy thông báo này và app không văng |
+| **E2** | Tab *Tra cứu* → *Dịch thuật* → nhập một câu tiếng Anh → *Dịch ngay*. Đổi chiều rồi thử một câu tiếng Việt. | Ghi *Đạt* khi cả hai chiều trả bản dịch đúng ngôn ngữ và sát nghĩa. Nếu dịch vụ báo lỗi, ghi lại chiều dịch và thông báo. |
 | **F1** | (Tài khoản chưa mua Premium) Tab *Đề thi* | Hiện "Nâng cấp Premium để mở khóa toàn bộ đề thi" và nút *Mở khóa để làm bài* |
 | **F2** | Trang chủ → bấm thẻ *AI English Tutor* | Hộp thoại "Cần nâng cấp Premium"; bấm *Để sau* thì đóng được, không văng |
 | **F3** | Mua Premium thử: tab *Tôi* → *Nâng cấp Premium* → chọn **Gói Năm** → *Thanh toán 399.000đ →* | Có ghi "Bản demo: không phát sinh giao dịch tiền thật"; xong hiện "Chào mừng Premium!"; bấm *Bắt đầu khám phá →* |
