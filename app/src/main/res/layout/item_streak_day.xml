@@ -10,4 +10,4 @@
     android:textColor="@color/text_streak_day"
     android:textSize="12sp"
     android:textStyle="bold"
-    tools:text="✓" />
+    tools:text="24" />
