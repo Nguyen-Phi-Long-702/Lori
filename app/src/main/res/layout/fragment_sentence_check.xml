@@ -216,6 +216,7 @@
 
                         <TextView
                             android:id="@+id/tvSentenceCorrected"
+                            android:textIsSelectable="true"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="4dp"
@@ -224,6 +225,8 @@
                             android:textSize="15sp"
                             android:textStyle="bold"
                             tools:text="She doesn't like coffee in the morning." />
+
+                        <include layout="@layout/view_text_actions" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 

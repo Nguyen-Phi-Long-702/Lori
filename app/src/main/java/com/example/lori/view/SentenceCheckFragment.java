@@ -55,6 +55,7 @@ public class SentenceCheckFragment extends Fragment {
         View cardOriginal = view.findViewById(R.id.cardSentenceOriginal);
         TextView tvOriginal = view.findViewById(R.id.tvSentenceOriginal);
         TextView tvCorrected = view.findViewById(R.id.tvSentenceCorrected);
+        TextActions.bind(view, tvCorrected, () -> java.util.Locale.US);
         TextView tvExplanationTitle = view.findViewById(R.id.tvSentenceExplanationTitle);
         LinearLayout llErrors = view.findViewById(R.id.llSentenceErrors);
         View cardRelated = view.findViewById(R.id.cardSentenceRelated);
@@ -124,7 +125,8 @@ public class SentenceCheckFragment extends Fragment {
             //Câu đúng: hiện thông báo thay cho "Câu gốc" (câu gốc và câu đúng giống nhau)
             cardCorrect.setVisibility(result.correct ? View.VISIBLE : View.GONE);
             cardOriginal.setVisibility(result.correct ? View.GONE : View.VISIBLE);
-            tvCorrected.setText(result.correctedSentence);
+            tvCorrected.setText(SentenceChanges.highlight(viewModel.getOriginalSentence().getValue(),
+                    result.correctedSentence));
 
             llErrors.removeAllViews();
             boolean hasErrors = !result.correct && result.errors != null && !result.errors.isEmpty();
