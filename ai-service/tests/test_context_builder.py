@@ -227,6 +227,12 @@ def test_grammar_and_exercise_language_and_correction_rules():
     assert "one or two simple English sentences" not in EXERCISE_TASK
 
 
+def test_exercise_explains_the_clue_without_repeating_the_answer_label():
+    assert "Start with the reason or clue" in EXERCISE_TASK
+    assert "Do not repeat the answer as a separate statement" in EXERCISE_TASK
+    assert "explanation must name the same word as options[answerIndex]" in EXERCISE_TASK
+
+
 def test_exam_prompt_counts_blanks_and_localizes_question_types():
     stat = {"correctCount": 0, "totalCount": 1, "accuracyPercent": 0}
     types = [{**stat, "name": name} for name in ("FILL_BLANK", "NEW_TYPE")]

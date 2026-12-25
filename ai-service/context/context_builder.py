@@ -301,6 +301,7 @@ EXERCISE_TASK = (
     "answers lists every correct text for the blank (one to three), in lower case and without punctuation.\n"
     "- explanation: one or two short sentences in Vietnamese explaining why the answer is correct. "
     "Keep the English answer, keywords and examples in English. "
+    "Start with the reason or clue. Do not repeat the answer as a separate statement (e.g. 'Đáp án đúng là ...'). "
     "Do not write always or never unless it is true in every case.\n"
     "- Vary the sentence subjects, the settings and the wrong options from one exercise to the next, "
     "and do not build the whole set around one theme unless the topic names it.\n"
