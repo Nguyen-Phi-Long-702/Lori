@@ -134,6 +134,11 @@ public class NetworkLayerTest {
         }
 
         @Override
+        public synchronized void expire() {
+            clear();
+        }
+
+        @Override
         public synchronized void clear() {
             accessToken = null;
             refreshToken = null;
