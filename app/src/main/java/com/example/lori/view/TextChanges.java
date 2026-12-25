@@ -5,6 +5,8 @@ import android.text.Editable;
 import android.text.TextWatcher;
 import android.widget.EditText;
 
+import com.google.android.material.textfield.TextInputLayout;
+
 import java.util.function.Consumer;
 
 final class TextChanges {
@@ -17,6 +19,12 @@ final class TextChanges {
             input.setSelection(input.length());
         });
         listen(input, text -> sample.setVisibility(text.isEmpty() ? View.VISIBLE : View.GONE));
+    }
+
+    static void bindClearIcon(EditText input, TextInputLayout layout) {
+        layout.setEndIconOnClickListener(v -> input.getText().clear());
+        layout.setEndIconVisible(input.length() > 0);
+        listen(input, text -> layout.setEndIconVisible(!text.isEmpty()));
     }
 
     static void listen(EditText input, Consumer<String> listener) {

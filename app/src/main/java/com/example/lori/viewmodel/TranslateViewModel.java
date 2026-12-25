@@ -59,11 +59,9 @@ public class TranslateViewModel extends AndroidViewModel {
     //Người dùng sửa ô nhập: kết quả đang hiện không còn là bản dịch của nội dung mới nên ẩn đi
     //Nội dung vẫn giống lúc dịch (vd màn hình xoay, ô nhập tự khôi phục chữ) thì giữ nguyên
     public void onInputChanged(String input) {
-        if (translation.getValue() == null) {
-            return;
-        }
         String text = input == null ? "" : input.trim();
-        if (!text.equals(translatedInput)) {
+        if (translatedInput != null && !text.equals(translatedInput)) {
+            translatedInput = null;
             translation.setValue(null);
         }
     }
@@ -101,6 +99,7 @@ public class TranslateViewModel extends AndroidViewModel {
 
     private void handleResult(ApiResult<TranslateResponse> apiResult) {
         loading.setValue(false);
+        if (translatedInput == null) return;
         TranslateResponse body = apiResult.getData();
         if (apiResult.isSuccess() && body != null && body.translatedText != null) {
             translation.setValue(body.translatedText);

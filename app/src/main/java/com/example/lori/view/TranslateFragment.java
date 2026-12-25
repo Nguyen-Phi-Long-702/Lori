@@ -2,9 +2,7 @@ package com.example.lori.view;
 
 import android.content.Context;
 import android.os.Bundle;
-import android.text.Editable;
 import android.text.InputFilter;
-import android.text.TextWatcher;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -42,6 +40,7 @@ public class TranslateFragment extends Fragment {
 
         EditText etInput = view.findViewById(R.id.etTranslateInput);
         TextChanges.suggest(etInput, view.findViewById(R.id.btnSample));
+        TextChanges.bindClearIcon(etInput, view.findViewById(R.id.layoutTranslateInput));
         TextView tvCharCount = view.findViewById(R.id.tvTranslateCharCount);
         TextView chipSource = view.findViewById(R.id.chipTranslateSource);
         TextView chipTarget = view.findViewById(R.id.chipTranslateTarget);
@@ -60,18 +59,9 @@ public class TranslateFragment extends Fragment {
         etInput.setFilters(new InputFilter[]{new InputFilter.LengthFilter(MAX_CHARS)});
         tvCharCount.setText(getString(R.string.translate_char_count_format, 0, MAX_CHARS));
 
-        etInput.addTextChangedListener(new TextWatcher() {
-            @Override
-            public void beforeTextChanged(CharSequence s, int start, int count, int after) { }
-
-            @Override
-            public void onTextChanged(CharSequence s, int start, int before, int count) { }
-
-            @Override
-            public void afterTextChanged(Editable s) {
-                tvCharCount.setText(getString(R.string.translate_char_count_format, s.length(), MAX_CHARS));
-                viewModel.onInputChanged(s.toString());
-            }
+        TextChanges.listen(etInput, text -> {
+            tvCharCount.setText(getString(R.string.translate_char_count_format, text.length(), MAX_CHARS));
+            viewModel.onInputChanged(text);
         });
 
         btnSwap.setOnClickListener(v -> viewModel.swapDirection());

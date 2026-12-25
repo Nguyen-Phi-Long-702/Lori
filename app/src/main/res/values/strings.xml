@@ -166,6 +166,7 @@
     <string name="translate_lang_en">Tiếng Anh</string>
     <string name="translate_lang_vi">Tiếng Việt</string>
     <string name="cd_translate_swap">Đổi chiều ngôn ngữ</string>
+    <string name="cd_translate_clear">Xóa nội dung cần dịch</string>
     <string name="translate_input_hint">Nhập câu hoặc đoạn văn tiếng Anh cần dịch…</string>
     <string name="translate_char_count_format">%1$d/%2$d ký tự</string>
     <string name="translate_button">Dịch ngay</string>

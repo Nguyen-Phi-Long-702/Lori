@@ -65,6 +65,22 @@ public class TranslateViewModelTest {
     }
 
     @Test
+    public void clearingWhileTranslating_ignoresLateResponse() {
+        MutableLiveData<ApiResult<TranslateResponse>> pending = new MutableLiveData<>();
+        when(repository.translate("Hello", "en", "vi")).thenReturn(pending);
+        viewModel.translate("Hello");
+        viewModel.onInputChanged("");
+
+        TranslateResponse body = new TranslateResponse();
+        body.translatedText = "Hi";
+        pending.setValue(ApiResult.success(body, 200));
+
+        assertEquals(Boolean.FALSE, viewModel.getLoading().getValue());
+        assertNull(viewModel.getTranslation().getValue());
+        assertNull(viewModel.getErrorMessage().getValue());
+    }
+
+    @Test
     public void sameInputAgain_keepsTheResult() {
         translated("Good morning", "Chào buổi sáng");
 

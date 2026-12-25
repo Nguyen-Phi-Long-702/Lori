@@ -86,10 +86,14 @@
             </LinearLayout>
 
             <com.google.android.material.textfield.TextInputLayout
-                    style="@style/Widget.Lori.TextInputLayout"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    app:endIconMode="clear_text">
+                android:id="@+id/layoutTranslateInput"
+                style="@style/Widget.Lori.TextInputLayout"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:endIconMode="custom"
+                app:endIconCheckable="false"
+                app:endIconContentDescription="@string/cd_translate_clear"
+                app:endIconDrawable="@drawable/ic_action_close">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/etTranslateInput"
