@@ -24,6 +24,8 @@
 
     <TextView
         android:id="@+id/tvFeedbackExplanation"
+        android:paddingBottom="8dp"
+        android:breakStrategy="balanced"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="2dp"

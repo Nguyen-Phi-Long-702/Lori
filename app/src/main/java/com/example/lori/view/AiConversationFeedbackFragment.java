@@ -86,6 +86,12 @@ public class AiConversationFeedbackFragment extends Fragment {
             TextView tvOriginal = row.findViewById(R.id.tvFeedbackOriginal);
             tvOriginal.setVisibility(hasOriginal ? View.VISIBLE : View.GONE);
             tvOriginal.setText(item.original);
+            if (hasOriginal && titleRes == R.string.ai_conversation_feedback_grammar) {
+                tvOriginal.setPaintFlags(tvOriginal.getPaintFlags() | android.graphics.Paint.STRIKE_THRU_TEXT_FLAG);
+            }
+            if (!hasOriginal && container.getChildCount() > 0) {
+                container.addView(new com.google.android.material.divider.MaterialDivider(parent.getContext()));
+            }
             ((TextView) row.findViewById(R.id.tvFeedbackBetter)).setText(hasOriginal
                     ? getString(R.string.ai_conversation_feedback_better_format, item.better)
                     : item.better);

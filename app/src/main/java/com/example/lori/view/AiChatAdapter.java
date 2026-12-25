@@ -14,7 +14,9 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.example.lori.R;
 import com.example.lori.viewmodel.ChatItem;
 
+import io.noties.markwon.AbstractMarkwonPlugin;
 import io.noties.markwon.Markwon;
+import io.noties.markwon.core.MarkwonTheme;
 
 //Danh sách chat: bong bóng của user, bong bóng của AI (render Markdown) và bong bóng "đang trả lời"
 public class AiChatAdapter extends ListAdapter<ChatItem, RecyclerView.ViewHolder> {
@@ -37,7 +39,14 @@ public class AiChatAdapter extends ListAdapter<ChatItem, RecyclerView.ViewHolder
 
     public AiChatAdapter(Context context) {
         super(DIFF);
-        markwon = Markwon.create(context);
+        int bulletWidth = Math.round(4 * context.getResources().getDisplayMetrics().density);
+        markwon = Markwon.builder(context)
+                .usePlugin(new AbstractMarkwonPlugin() {
+                    @Override
+                    public void configureTheme(@NonNull MarkwonTheme.Builder builder) {
+                        builder.bulletWidth(bulletWidth);
+                    }
+                }).build();
     }
 
     @Override
@@ -87,6 +96,8 @@ public class AiChatAdapter extends ListAdapter<ChatItem, RecyclerView.ViewHolder
         BotViewHolder(@NonNull View itemView) {
             super(itemView);
             tvText = itemView.findViewById(R.id.tvChatBotText);
+            TextActions.bind(itemView, tvText, () -> tvText.getText().toString().matches("(?s).*[\\p{L}&&[^\\p{ASCII}]].*")
+                    ? java.util.Locale.forLanguageTag("vi-VN") : java.util.Locale.US);
             tvTruncated = itemView.findViewById(R.id.tvChatBotTruncated);
         }
     }

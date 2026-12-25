@@ -20,6 +20,7 @@
 
         <TextView
             android:id="@+id/tvChatBotText"
+            android:textIsSelectable="true"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:lineSpacingMultiplier="1.2"
@@ -37,5 +38,7 @@
             android:textSize="12sp"
             android:textStyle="italic"
             android:visibility="gone" />
+
+        <include layout="@layout/view_text_actions" />
     </LinearLayout>
 </FrameLayout>
