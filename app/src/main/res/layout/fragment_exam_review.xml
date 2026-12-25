@@ -35,6 +35,37 @@
     </LinearLayout>
 
     <!-- Thanh tiến trình khi đang tải: invisible (không phải gone) để không làm nhảy bố cục -->
+    <RadioGroup
+        android:id="@+id/reviewFilters"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="12dp"
+        android:background="@drawable/bg_auth_tabs"
+        android:checkedButton="@id/reviewAll"
+        android:orientation="horizontal"
+        android:padding="3dp">
+
+        <RadioButton
+            android:id="@+id/reviewAll"
+            style="@style/Widget.Lori.Segment"
+            android:text="@string/exam_filter_all" />
+
+        <RadioButton
+            android:id="@+id/reviewCorrect"
+            style="@style/Widget.Lori.Segment"
+            android:text="@string/exam_review_status_correct" />
+
+        <RadioButton
+            android:id="@+id/reviewWrong"
+            style="@style/Widget.Lori.Segment"
+            android:text="@string/exam_review_status_wrong" />
+
+        <RadioButton
+            android:id="@+id/reviewSkipped"
+            style="@style/Widget.Lori.Segment"
+            android:text="@string/exam_review_status_skipped" />
+    </RadioGroup>
+
     <com.google.android.material.progressindicator.LinearProgressIndicator
         android:id="@+id/progressExamReview"
         android:layout_width="match_parent"
@@ -46,6 +77,15 @@
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1">
+
+        <TextView
+            android:id="@+id/tvReviewEmpty"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/search_no_match"
+            android:layout_gravity="center"
+            android:gravity="center"
+            android:visibility="gone" />
 
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/rvExamReview"

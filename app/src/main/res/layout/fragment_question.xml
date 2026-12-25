@@ -85,11 +85,12 @@
 
                 <ImageView
                     android:id="@+id/ivSectionImage"
+                    android:maxHeight="200dp"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:adjustViewBounds="true"
                     android:contentDescription="@string/exam_image_description"
-                    android:minHeight="160dp"
+                    android:minHeight="100dp"
                     android:scaleType="fitCenter" />
 
                 <!-- Hiện khi tải ảnh lỗi; chạm để tải lại -->

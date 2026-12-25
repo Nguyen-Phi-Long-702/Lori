@@ -98,8 +98,7 @@ public class QuestionFragment extends Fragment {
         TextView tvQuestionText = view.findViewById(R.id.tvQuestionText);
 
         // IELTS dùng tiêu đề ở trình phát hoặc thẻ hướng dẫn nếu đã có.
-        boolean hasHeader = item.ielts != null && (item.ielts.firstOfSection
-                || (item.audioUrl != null && !item.audioUrl.isEmpty()));
+        boolean hasHeader = item.audioUrl != null || (item.ielts != null && item.ielts.firstOfSection);
         tvSection.setVisibility(hasHeader ? View.GONE : View.VISIBLE);
         tvSection.setText(item.sectionTitle);
         bindPartDirections(view);
@@ -138,6 +137,7 @@ public class QuestionFragment extends Fragment {
         }
         TextView tvPartTitle = view.findViewById(R.id.tvPartTitle);
         TextView tvPartDirections = view.findViewById(R.id.tvPartDirections);
+        if (item.audioUrl != null && item.toeicPart == 1) tvPartTitle.setVisibility(View.GONE);
         tvPartTitle.setText(PART_TITLES[item.toeicPart - 1]);
         tvPartDirections.setText(PART_DIRECTIONS[item.toeicPart - 1]);
         view.findViewById(R.id.cardPartDirections).setVisibility(View.VISIBLE);

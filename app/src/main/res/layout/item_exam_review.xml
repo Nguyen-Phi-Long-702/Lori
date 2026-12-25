@@ -33,9 +33,19 @@
             tools:text="(A) In 1901, a group of Greek sponge divers..." />
     </com.google.android.material.card.MaterialCardView>
 
-    <!-- Nhãn Đúng / Sai / Bỏ trống: nền trắng của bg_exam_badge được tô màu bằng backgroundTint trong adapter -->
+    <TextView
+        android:id="@+id/tvReviewInstruction"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="12dp"
+        android:textColor="?attr/colorOnSurfaceVariant"
+        android:textSize="14sp"
+        android:textStyle="bold" />
+
     <TextView
         android:id="@+id/tvReviewStatus"
+        android:gravity="center_vertical"
+        android:drawablePadding="4dp"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:background="@drawable/bg_exam_badge"

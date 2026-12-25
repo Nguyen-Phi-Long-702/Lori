@@ -482,7 +482,10 @@ public class ExamTakingActivity extends AppCompatActivity {
             return;
         }
         layoutAudio.setVisibility(View.VISIBLE);
-        tvAudioTitle.setText(item.sectionTitle);
+        tvAudioTitle.setText(item.ielts == null ? item.sectionTitle
+                : getString(R.string.exam_audio_section, item.ielts.sectionNumber,
+                        item.ielts.firstQuestionNumber, item.ielts.lastQuestionNumber));
+        tvAudioTitle.setContentDescription(item.sectionTitle);
         if (url.equals(audioPlayer.getCurrentUrl())) {
             return;
         }

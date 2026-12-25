@@ -1,5 +1,6 @@
 package com.example.lori.view;
 
+import com.example.lori.viewmodel.ExamReviewRow;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -76,7 +77,22 @@ public class ExamReviewFragment extends Fragment {
                 Navigation.findNavController(v).navigateUp());
         view.findViewById(R.id.btnExamReviewRetry).setOnClickListener(v -> viewModel.retry());
 
-        viewModel.getItems().observe(getViewLifecycleOwner(), adapter::setItems);
+        android.widget.RadioGroup filters = view.findViewById(R.id.reviewFilters);
+        Runnable applyFilter = () -> {
+            int selected = filters.getCheckedRadioButtonId();
+            ExamReviewRow.Filter filter = selected == R.id.reviewCorrect ? ExamReviewRow.Filter.CORRECT
+                    : selected == R.id.reviewWrong ? ExamReviewRow.Filter.WRONG
+                    : selected == R.id.reviewSkipped ? ExamReviewRow.Filter.SKIPPED : ExamReviewRow.Filter.ALL;
+            adapter.setItems(ExamReviewRow.filter(viewModel.getItems().getValue(), filter));
+            view.findViewById(R.id.tvReviewEmpty).setVisibility(viewModel.getItems().getValue() != null
+                    && adapter.getItemCount() == 0 ? View.VISIBLE : View.GONE);
+        };
+        filters.setOnCheckedChangeListener((group, id) -> {
+            audioPlayer.pause();
+            applyFilter.run();
+            rvReview.scrollToPosition(0);
+        });
+        viewModel.getItems().observe(getViewLifecycleOwner(), items -> applyFilter.run());
         viewModel.getLoading().observe(getViewLifecycleOwner(), loading ->
                 progress.setVisibility(Boolean.TRUE.equals(loading) ? View.VISIBLE : View.INVISIBLE));
         viewModel.getErrorMessage().observe(getViewLifecycleOwner(), messageRes -> {

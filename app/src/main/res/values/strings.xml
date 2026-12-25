@@ -378,9 +378,9 @@
     <!-- Đề IELTS: số câu theo đề, khung giới thiệu section ở câu đầu tiên của mỗi section -->
     <string name="exam_ielts_listening_title_format">Câu %1$d–%2$d</string>
     <string name="exam_ielts_reading_title_format">Reading · Passage %1$d · Câu %2$d–%3$d</string>
-    <string name="exam_ielts_listening_directions_1">Bạn sẽ nghe một cuộc hội thoại giữa hai người trong tình huống đời sống hằng ngày (vd gọi điện hỏi thông tin hoặc đặt dịch vụ). Hãy làm theo hướng dẫn của từng dạng câu hỏi.</string>
-    <string name="exam_ielts_listening_directions_2">Bạn sẽ nghe một bài nói của một người trong bối cảnh đời sống hằng ngày (vd buổi thông báo hoặc giới thiệu một địa điểm). Hãy làm theo hướng dẫn của từng dạng câu hỏi.</string>
-    <string name="exam_ielts_listening_directions_3">Bạn sẽ nghe cuộc trao đổi giữa tối đa bốn người trong bối cảnh học tập hoặc đào tạo (vd sinh viên thảo luận bài tập với giảng viên). Hãy làm theo hướng dẫn của từng dạng câu hỏi.</string>
+    <string name="exam_ielts_listening_directions_1">Bạn sẽ nghe một cuộc hội thoại giữa hai người trong tình huống đời sống hằng ngày (vd. gọi điện hỏi thông tin hoặc đặt dịch vụ). Hãy làm theo hướng dẫn của từng dạng câu hỏi.</string>
+    <string name="exam_ielts_listening_directions_2">Bạn sẽ nghe một bài nói của một người trong bối cảnh đời sống hằng ngày (vd. buổi thông báo hoặc giới thiệu một địa điểm). Hãy làm theo hướng dẫn của từng dạng câu hỏi.</string>
+    <string name="exam_ielts_listening_directions_3">Bạn sẽ nghe cuộc trao đổi giữa tối đa bốn người trong bối cảnh học tập hoặc đào tạo (vd. sinh viên thảo luận bài tập với giảng viên). Hãy làm theo hướng dẫn của từng dạng câu hỏi.</string>
     <string name="exam_ielts_listening_directions_4">Bạn sẽ nghe một bài giảng của một người về một chủ đề học thuật. Hãy làm theo hướng dẫn của từng dạng câu hỏi.</string>
     <string name="exam_ielts_reading_directions">Hãy đọc đoạn văn ở khung phía trên rồi trả lời các câu hỏi bên dưới. Bạn có thể thu gọn khung đoạn văn khi cần thêm chỗ làm bài. Hãy làm theo hướng dẫn của từng dạng câu hỏi.</string>
 
@@ -422,7 +422,7 @@
     <string name="exam_review_question_no_text_format">Câu %1$d</string>
     <string name="exam_review_status_correct">Đúng</string>
     <string name="exam_review_status_wrong">Sai</string>
-    <string name="exam_review_status_skipped">➖ Bỏ trống</string>
+    <string name="exam_review_status_skipped">Bỏ trống</string>
     <string name="exam_review_tag_yours">bạn chọn</string>
     <string name="exam_review_tag_yours_written">bạn viết</string>
     <string name="exam_review_tag_correct">đáp án đúng</string>
@@ -668,4 +668,5 @@
     <string name="my_words_reveal">Xem nghĩa</string>
     <string name="my_words_next">Từ tiếp theo</string>
     <string name="my_words_search">Tìm từ hoặc nghĩa</string>
+    <string name="exam_audio_section">Phần %1$d · Câu %2$d–%3$d</string>
 </resources>

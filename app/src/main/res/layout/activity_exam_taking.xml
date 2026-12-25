@@ -37,6 +37,8 @@
 
             <TextView
                 android:id="@+id/tvExamTakingTitle"
+                android:maxLines="1"
+                android:ellipsize="end"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:textColor="?attr/colorPrimary"
@@ -178,7 +180,7 @@
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:ellipsize="end"
-                        android:maxLines="1"
+                        android:maxLines="2"
                         android:textColor="?attr/colorOnSurfaceInverse"
                         android:textSize="12sp"
                         android:textStyle="bold"

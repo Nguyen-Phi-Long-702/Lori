@@ -19,6 +19,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.bumptech.glide.Glide;
 import com.example.lori.R;
 import com.example.lori.data.remote.dto.ExamResultDetailResponse;
+import com.example.lori.viewmodel.ExamReviewRow;
 import com.example.lori.viewmodel.ExamTakingViewModel;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.card.MaterialCardView;
@@ -53,13 +54,13 @@ public class ExamReviewAdapter extends RecyclerView.Adapter<ExamReviewAdapter.Re
         WRONG
     }
 
-    private List<ExamResultDetailResponse.Item> items = new ArrayList<>();
+    private List<ExamReviewRow> items = new ArrayList<>();
     //Audio đang phát (null = đang dừng); nút "Nghe lại" của câu đó đổi thành "Tạm dừng"
     @Nullable
     private String playingUrl;
 
     //Cập nhật danh sách câu và refresh recyclerview
-    public void setItems(List<ExamResultDetailResponse.Item> newItems) {
+    public void setItems(List<ExamReviewRow> newItems) {
         this.items = newItems != null ? newItems : new ArrayList<>();
         notifyDataSetChanged();
     }
@@ -80,21 +81,23 @@ public class ExamReviewAdapter extends RecyclerView.Adapter<ExamReviewAdapter.Re
 
     @Override
     public void onBindViewHolder(@NonNull ReviewViewHolder holder, int position) {
-        ExamResultDetailResponse.Item item = items.get(position);
+        ExamReviewRow row = items.get(position);
+        ExamResultDetailResponse.Item item = row.item;
         Context context = holder.itemView.getContext();
         boolean skipped = isBlank(item.yourAnswer);
 
         //Đoạn văn chỉ hiện ở câu đầu của nhóm: câu liền trước cùng đoạn thì bỏ qua
         boolean showPassage = !isBlank(item.passageText)
-                && (position == 0 || !item.passageText.equals(items.get(position - 1).passageText));
+                && (position == 0 || !item.passageText.equals(items.get(position - 1).item.passageText));
         holder.cardPassage.setVisibility(showPassage ? View.VISIBLE : View.GONE);
         if (showPassage) {
             holder.tvPassage.setText(item.passageText);
         }
-        //Số câu là vị trí trong danh sách (Backend trả đúng thứ tự làm bài), giống số câu lúc làm bài
-        holder.tvQuestion.setText(isBlank(item.questionText)
-                ? context.getString(R.string.exam_review_question_no_text_format, position + 1)
-                : context.getString(R.string.exam_review_question_format, position + 1, item.questionText));
+        holder.tvInstruction.setVisibility(row.instruction == null ? View.GONE : View.VISIBLE);
+        holder.tvInstruction.setText(row.instruction);
+        holder.tvQuestion.setText(isBlank(row.question)
+                ? context.getString(R.string.exam_review_question_no_text_format, row.number)
+                : context.getString(R.string.exam_review_question_format, row.number, row.question));
         boolean hasImage = !isBlank(item.imageUrl);
         holder.ivImage.setVisibility(hasImage ? View.VISIBLE : View.GONE);
         if (hasImage) {
@@ -142,6 +145,8 @@ public class ExamReviewAdapter extends RecyclerView.Adapter<ExamReviewAdapter.Re
             textColor = R.color.quiz_incorrect_text;
         }
         tvStatus.setText(textRes);
+        tvStatus.setCompoundDrawablesRelativeWithIntrinsicBounds(skipped ? R.drawable.ic_action_minus : 0, 0, 0, 0);
+        tvStatus.setCompoundDrawableTintList(ColorStateList.valueOf(color(context, textColor)));
         tvStatus.setBackgroundTintList(ColorStateList.valueOf(color(context, bgColor)));
         tvStatus.setTextColor(color(context, textColor));
     }
@@ -246,6 +251,7 @@ public class ExamReviewAdapter extends RecyclerView.Adapter<ExamReviewAdapter.Re
         final MaterialCardView cardPassage;
         final TextView tvPassage;
         final TextView tvStatus;
+        final TextView tvInstruction;
         final TextView tvQuestion;
         final ImageView ivImage;
         final MaterialButton btnAudio;
@@ -257,6 +263,7 @@ public class ExamReviewAdapter extends RecyclerView.Adapter<ExamReviewAdapter.Re
             super(itemView);
             cardPassage = itemView.findViewById(R.id.cardReviewPassage);
             tvPassage = itemView.findViewById(R.id.tvReviewPassage);
+            tvInstruction = itemView.findViewById(R.id.tvReviewInstruction);
             tvStatus = itemView.findViewById(R.id.tvReviewStatus);
             tvQuestion = itemView.findViewById(R.id.tvReviewQuestion);
             ivImage = itemView.findViewById(R.id.ivReviewImage);
