@@ -106,6 +106,7 @@ public class ExamTakingActivity extends AppCompatActivity {
         ThemeHelper.applySavedNightMode(this);
         super.onCreate(savedInstanceState);
         ThemeHelper.enableEdgeToEdge(this);
+        SessionRedirect.attach(this);
         setContentView(R.layout.activity_exam_taking);
 
         //Chừa chỗ cho thanh hệ thống và cả bàn phím để ô điền từ không bị che

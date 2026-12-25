@@ -245,7 +245,7 @@ public class LeaderboardViewModel extends AndroidViewModel {
     private static int messageForHttp(int httpCode) {
         switch (httpCode) {
             case 401:
-                return R.string.premium_error_session_expired;
+                return R.string.auth_error_session_expired;
             //403 là Backend từ chối ứng dụng (sai API key / chữ ký); bảng xếp hạng không khóa theo Premium
             case 403:
                 return R.string.auth_error_forbidden;

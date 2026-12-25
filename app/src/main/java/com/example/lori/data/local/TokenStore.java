@@ -12,6 +12,7 @@ public interface TokenStore {
 
     void saveTokens(String accessToken, String refreshToken);
 
-    //Xóa cả hai token (đăng xuất, hoặc refresh token đã hết hạn/bị thu hồi)
+    void expire();
+
     void clear();
 }

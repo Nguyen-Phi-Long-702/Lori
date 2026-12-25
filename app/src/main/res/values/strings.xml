@@ -289,7 +289,7 @@
     <string name="premium_success_item_ai">✓ AI English Tutor cá nhân&#160;hóa</string>
     <string name="premium_success_item_image">✓ Nhận diện ảnh AI</string>
     <string name="premium_success_button">Bắt đầu khám phá</string>
-    <string name="premium_error_session_expired">Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại</string>
+    <string name="auth_error_session_expired">Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại</string>
     <string name="premium_error_forbidden">Hiện chưa thể kích hoạt gói Premium. Bạn vui lòng thử lại sau.</string>
     <string name="premium_error_already_lifetime">Bạn đã có Premium vĩnh viễn</string>
 

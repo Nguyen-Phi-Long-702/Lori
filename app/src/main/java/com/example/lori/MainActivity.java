@@ -30,6 +30,7 @@ public class MainActivity extends AppCompatActivity {
         ThemeHelper.applySavedNightMode(this);
         super.onCreate(savedInstanceState);
         ThemeHelper.enableEdgeToEdge(this);
+        SessionRedirect.attach(this);
         setContentView(R.layout.activity_main);
         //Đảm bảo nội dung không bị che bởi thanh trạng thái và thanh điều hướng hệ thống
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {

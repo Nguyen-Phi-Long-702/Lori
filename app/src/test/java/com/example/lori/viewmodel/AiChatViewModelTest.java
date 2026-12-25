@@ -161,7 +161,7 @@ public class AiChatViewModelTest {
     @Test
     public void send_httpErrors_mapToMessages() {
         assertEquals(R.string.ai_error_invalid_input, errorAfterSending(ApiResult.httpError(400, null)));
-        assertEquals(R.string.premium_error_session_expired, errorAfterSending(ApiResult.httpError(401, null)));
+        assertEquals(R.string.auth_error_session_expired, errorAfterSending(ApiResult.httpError(401, null)));
         //403 không có PREMIUM_REQUIRED là Backend từ chối ứng dụng
         assertEquals(R.string.auth_error_forbidden, errorAfterSending(ApiResult.httpError(403, null)));
         assertEquals(R.string.ai_error_not_found, errorAfterSending(ApiResult.httpError(404, null)));

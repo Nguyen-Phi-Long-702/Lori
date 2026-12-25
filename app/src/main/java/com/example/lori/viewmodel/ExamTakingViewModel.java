@@ -477,7 +477,7 @@ public class ExamTakingViewModel extends AndroidViewModel {
             case 400:
                 return new ExamSubmitError(R.string.exam_submit_error_session, false);
             case 401:
-                return new ExamSubmitError(R.string.premium_error_session_expired, false);
+                return new ExamSubmitError(R.string.auth_error_session_expired, false);
             //403 còn lại là Backend từ chối ứng dụng (sai API key / chữ ký), không phải do Premium
             case 403:
                 return new ExamSubmitError(R.string.auth_error_forbidden, false);
@@ -509,7 +509,7 @@ public class ExamTakingViewModel extends AndroidViewModel {
     private static int messageForHttp(int httpCode) {
         switch (httpCode) {
             case 401:
-                return R.string.premium_error_session_expired;
+                return R.string.auth_error_session_expired;
             //403 còn lại là Backend từ chối ứng dụng (sai API key / chữ ký), không phải do Premium
             case 403:
                 return R.string.auth_error_forbidden;

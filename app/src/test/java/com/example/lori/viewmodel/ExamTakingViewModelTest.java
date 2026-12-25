@@ -140,7 +140,7 @@ public class ExamTakingViewModelTest {
         assertError(R.string.auth_error_network);
 
         loadWithDetailResult(ApiResult.httpError(401, null));
-        assertError(R.string.premium_error_session_expired);
+        assertError(R.string.auth_error_session_expired);
 
         //403 không có PREMIUM_REQUIRED là Backend từ chối ứng dụng
         loadWithDetailResult(ApiResult.httpError(403, null));
@@ -531,7 +531,7 @@ public class ExamTakingViewModelTest {
     @Test
     public void submit_unrecoverableErrors_cannotRetry() {
         assertSubmitError(ApiResult.httpError(400, null), R.string.exam_submit_error_session, false);
-        assertSubmitError(ApiResult.httpError(401, null), R.string.premium_error_session_expired, false);
+        assertSubmitError(ApiResult.httpError(401, null), R.string.auth_error_session_expired, false);
         //403 không có PREMIUM_REQUIRED là Backend từ chối ứng dụng
         assertSubmitError(ApiResult.httpError(403, null), R.string.auth_error_forbidden, false);
         assertSubmitError(ApiResult.httpError(404, null), R.string.exam_taking_error_not_found, false);

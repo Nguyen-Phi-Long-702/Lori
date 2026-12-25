@@ -62,17 +62,21 @@ public class TokenAuthenticator implements Authenticator {
                 return null;
             }
 
-            AuthResponse body = refreshResponse.body();
-            if (refreshResponse.isSuccessful() && body != null) {
-                //Backend xoay vòng refresh token: phải lưu CẢ HAI token mới
-                tokenStore.saveTokens(body.accessToken, body.refreshToken);
-                return withBearerToken(response.request(), body.accessToken);
+            synchronized (tokenStore) {
+                //Không ghi đè phiên đã đổi hoặc đã đăng xuất trong khi chờ mạng
+                if (!refreshToken.equals(tokenStore.getRefreshToken())) {
+                    return null;
+                }
+                AuthResponse body = refreshResponse.body();
+                if (refreshResponse.isSuccessful() && body != null) {
+                    tokenStore.saveTokens(body.accessToken, body.refreshToken);
+                    return withBearerToken(response.request(), body.accessToken);
+                }
+                if (refreshResponse.code() == 401) {
+                    tokenStore.expire();
+                }
+                return null;
             }
-            if (refreshResponse.code() == 401) {
-                //Refresh token hết hạn hoặc đã bị thu hồi → phiên đăng nhập kết thúc
-                tokenStore.clear();
-            }
-            return null;
         }
     }
 

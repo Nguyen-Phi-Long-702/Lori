@@ -3,6 +3,8 @@ package com.example.lori.data.local;
 import android.content.Context;
 import android.content.SharedPreferences;
 
+import androidx.lifecycle.LiveData;
+import androidx.lifecycle.MutableLiveData;
 import androidx.security.crypto.EncryptedSharedPreferences;
 import androidx.security.crypto.MasterKey;
 
@@ -27,6 +29,7 @@ public final class SessionManager implements TokenStore {
     private static volatile SessionManager instance;
 
     private final SharedPreferences prefs;
+    private final MutableLiveData<Boolean> expired = new MutableLiveData<>();
 
     public static SessionManager getInstance(Context context) {
         if (instance == null) {
@@ -84,17 +87,28 @@ public final class SessionManager implements TokenStore {
     //Dùng commit() (ghi đồng bộ) vì Backend xoay vòng refresh token: nếu app bị tắt trước khi ghi xong,
     //refresh token cũ đã bị thu hồi còn token mới chưa lưu → mất phiên đăng nhập
     @Override
-    public void saveTokens(String accessToken, String refreshToken) {
+    public synchronized void saveTokens(String accessToken, String refreshToken) {
         prefs.edit()
                 .putString(KEY_ACCESS_TOKEN, accessToken)
                 .putString(KEY_REFRESH_TOKEN, refreshToken)
                 .putString(KEY_LAST_USER_ID, JwtSubject.of(accessToken))
                 .commit();
+        expired.postValue(false);
+    }
+
+    public LiveData<Boolean> getExpired() {
+        return expired;
+    }
+
+    @Override
+    public synchronized void expire() {
+        clear();
+        expired.postValue(true);
     }
 
     //Giữ lại id của tài khoản vừa thoát: lần đăng nhập sau mới biết dữ liệu học còn trên máy có phải của người đó không
     @Override
-    public void clear() {
+    public synchronized void clear() {
         String lastUserId = prefs.getString(KEY_LAST_USER_ID, getUserId());
         prefs.edit().clear().putString(KEY_LAST_USER_ID, lastUserId).commit();
     }

@@ -45,7 +45,7 @@ final class AccountSupport {
             case 400:
                 return R.string.auth_error_invalid_request;
             case 401:
-                return R.string.premium_error_session_expired;
+                return R.string.auth_error_session_expired;
             case 403:
                 return R.string.auth_error_forbidden;
             case 429:

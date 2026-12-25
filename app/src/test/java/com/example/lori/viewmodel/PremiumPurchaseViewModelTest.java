@@ -130,7 +130,7 @@ public class PremiumPurchaseViewModelTest {
     @Test
     public void purchase_httpErrors_mapToMessages() {
         purchaseWith(ApiResult.httpError(401, null));
-        assertError(R.string.premium_error_session_expired);
+        assertError(R.string.auth_error_session_expired);
 
         purchaseWith(ApiResult.httpError(403, null));
         assertError(R.string.premium_error_forbidden);

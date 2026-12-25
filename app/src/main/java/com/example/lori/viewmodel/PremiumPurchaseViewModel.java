@@ -103,7 +103,7 @@ public class PremiumPurchaseViewModel extends AndroidViewModel {
     private static int messageForHttp(int httpCode) {
         switch (httpCode) {
             case 401:
-                return R.string.premium_error_session_expired;
+                return R.string.auth_error_session_expired;
             case 403:
                 return R.string.premium_error_forbidden;
             case 409:
