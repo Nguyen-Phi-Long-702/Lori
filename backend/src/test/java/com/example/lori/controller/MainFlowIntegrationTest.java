@@ -178,6 +178,13 @@ class MainFlowIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.premium").value(false));
 
+        SeededExam exam = seedExam();
+        getWithToken("/api/exam-catalog/counts", token)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.TOEIC").value(org.hamcrest.Matchers.greaterThanOrEqualTo(1)))
+                .andExpect(jsonPath("$.IELTS").isNumber())
+                .andExpect(jsonPath("$.*").value(org.hamcrest.Matchers.hasSize(2)));
+
         // 2. user Free bi chan o de thi va AI; cong Premium chan truoc khi goi AI Service
         getWithToken("/api/exams", token)
                 .andExpect(status().isForbidden())
@@ -200,7 +207,6 @@ class MainFlowIntegrationTest {
                 .andExpect(jsonPath("$.premium").value(true));
 
         // 4. de thi: danh sach, chi tiet (khong lo dap an), bat dau
-        SeededExam exam = seedExam();
         getWithToken("/api/exams", token)
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[?(@.id == '%s')].totalQuestions".formatted(exam.paperId())).value(4));

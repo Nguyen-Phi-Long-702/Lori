@@ -7,6 +7,8 @@ import java.util.List;
 import java.util.UUID;
 
 public interface ExamPaperRepository extends JpaRepository<ExamPaper, UUID> {
+    long countByExamType(String examType);
+
     /** Toan bo de, xep theo loai (IELTS truoc TOEIC) roi theo tieu de. */
     List<ExamPaper> findAllByOrderByExamTypeAscTitleAsc();
 }

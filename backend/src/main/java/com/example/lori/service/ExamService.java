@@ -333,6 +333,12 @@ public class ExamService {
         return BigDecimal.valueOf(value).setScale(1, RoundingMode.HALF_UP);
     }
 
+    @Transactional(readOnly = true)
+    public Map<String, Long> countByType() {
+        return Map.of("TOEIC", examPaperRepository.countByExamType("TOEIC"),
+                "IELTS", examPaperRepository.countByExamType("IELTS"));
+    }
+
     private static ExamResultResponse toResultResponse(ExamResult result, ExamPaper paper, Integer earned) {
         return new ExamResultResponse(
                 result.getId(),
