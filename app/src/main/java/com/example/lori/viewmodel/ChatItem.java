@@ -6,6 +6,7 @@ public class ChatItem {
     public static final int TYPE_USER = 0;
     public static final int TYPE_BOT = 1;
     public static final int TYPE_TYPING = 2;
+    public static final int TYPE_GREETING = 3;
 
     //Id cố định của bong bóng "đang trả lời" (luôn chỉ có một)
     static final long TYPING_ID = -1;

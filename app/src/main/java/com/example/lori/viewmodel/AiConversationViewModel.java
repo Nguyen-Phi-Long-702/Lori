@@ -130,7 +130,8 @@ public class AiConversationViewModel extends AndroidViewModel {
     private void handleReply(ApiResult<AiConversationResponse> apiResult) {
         AiConversationResponse body = apiResult.getData();
         if (apiResult.isSuccess() && body != null && body.reply != null && !body.reply.trim().isEmpty()) {
-            messages.add(new ChatItem(nextId++, ChatItem.TYPE_BOT, body.reply.trim(), false));
+            int type = messages.isEmpty() ? ChatItem.TYPE_GREETING : ChatItem.TYPE_BOT;
+            messages.add(new ChatItem(nextId++, type, body.reply.trim(), false));
             if (isFull()) {
                 errorMessage.setValue(R.string.ai_conversation_full);
             }

@@ -75,7 +75,7 @@ public class AiChatViewModelTest {
         List<ChatItem> items = viewModel.getItems().getValue();
 
         assertEquals(1, items.size());
-        assertEquals(ChatItem.TYPE_BOT, items.get(0).type);
+        assertEquals(ChatItem.TYPE_GREETING, items.get(0).type);
         assertEquals(WELCOME, items.get(0).text);
         assertFalse(items.get(0).truncated);
     }

@@ -61,6 +61,7 @@ public class AiChatAdapter extends ListAdapter<ChatItem, RecyclerView.ViewHolder
         switch (viewType) {
             case ChatItem.TYPE_USER:
                 return new UserViewHolder(inflater.inflate(R.layout.item_chat_user, parent, false));
+            case ChatItem.TYPE_GREETING:
             case ChatItem.TYPE_BOT:
                 return new BotViewHolder(inflater.inflate(R.layout.item_chat_bot, parent, false));
             default:
@@ -76,6 +77,7 @@ public class AiChatAdapter extends ListAdapter<ChatItem, RecyclerView.ViewHolder
         } else if (holder instanceof BotViewHolder) {
             BotViewHolder bot = (BotViewHolder) holder;
             markwon.setMarkdown(bot.tvText, item.text);
+            bot.actions.setVisibility(item.type == ChatItem.TYPE_GREETING ? View.GONE : View.VISIBLE);
             bot.tvTruncated.setVisibility(item.truncated ? View.VISIBLE : View.GONE);
         }
     }
@@ -92,10 +94,12 @@ public class AiChatAdapter extends ListAdapter<ChatItem, RecyclerView.ViewHolder
     static class BotViewHolder extends RecyclerView.ViewHolder {
         final TextView tvText;
         final TextView tvTruncated;
+        final View actions;
 
         BotViewHolder(@NonNull View itemView) {
             super(itemView);
             tvText = itemView.findViewById(R.id.tvChatBotText);
+            actions = itemView.findViewById(R.id.chatTextActions);
             TextActions.bind(itemView, tvText, () -> tvText.getText().toString().matches("(?s).*[\\p{L}&&[^\\p{ASCII}]].*")
                     ? java.util.Locale.forLanguageTag("vi-VN") : java.util.Locale.US);
             tvTruncated = itemView.findViewById(R.id.tvChatBotTruncated);

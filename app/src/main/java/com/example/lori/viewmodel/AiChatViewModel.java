@@ -46,7 +46,7 @@ public class AiChatViewModel extends AndroidViewModel {
         sendEnabled.addSource(online, value -> updateSendEnabled());
         sendEnabled.addSource(loading, value -> updateSendEnabled());
 
-        messages.add(new ChatItem(nextId++, ChatItem.TYPE_BOT,
+        messages.add(new ChatItem(nextId++, ChatItem.TYPE_GREETING,
                 application.getString(R.string.ai_chat_welcome), false));
         publish();
     }

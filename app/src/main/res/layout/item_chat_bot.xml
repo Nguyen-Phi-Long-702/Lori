@@ -39,6 +39,8 @@
             android:textStyle="italic"
             android:visibility="gone" />
 
-        <include layout="@layout/view_text_actions" />
+        <include
+            android:id="@+id/chatTextActions"
+            layout="@layout/view_text_actions" />
     </LinearLayout>
 </FrameLayout>
