@@ -51,10 +51,16 @@ def test_postprocess_drops_low_confidence_and_duplicate_boxes_of_the_same_class(
     assert [d.confidence for d in detections] == [0.9]
 
 
-def test_postprocess_keeps_overlapping_boxes_of_different_classes():
-    output = make_output((320, 320, 200, 200, 0, 0.9), (320, 320, 200, 200, 5, 0.8))
+def test_postprocess_keeps_distinct_boxes_of_different_classes():
+    output = make_output((320, 320, 200, 200, 0, 0.9), (400, 320, 200, 200, 5, 0.8))
     detections = _postprocess(output, NAMES, (640, 640), 1, 0, 0)
     assert [d.label for d in detections] == ["person", "bus"]
+
+
+def test_postprocess_keeps_only_the_best_label_for_the_same_object():
+    output = make_output((321, 322, 200, 200, 5, 0.76), (320, 320, 200, 200, 0, 0.77))
+    [item] = _postprocess(output, {0: "mouse", 5: "remote"}, (640, 640), 1, 0, 0)
+    assert (item.label, item.confidence) == ("mouse", 0.77)
 
 
 def test_postprocess_clips_boxes_to_the_image():

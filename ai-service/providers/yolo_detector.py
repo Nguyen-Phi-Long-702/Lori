@@ -96,8 +96,8 @@ def _postprocess(
 
     centers, half = rows[:, :2], rows[:, 2:4] / 2
     boxes = np.concatenate([centers - half, centers + half], axis=1)
-    # Moi lop NMS rieng: doi toa do theo lop de hai lop khac nhau khong bao gio chong len nhau
-    kept = _nms(boxes + class_ids[:, None] * IMAGE_SIZE * 2, confidences)
+    # Mot vat co the duoc gan hai nhan khac nhau, chi giu khung co diem cao hon.
+    kept = _nms(boxes, confidences)
 
     width, height = size
     detections = []

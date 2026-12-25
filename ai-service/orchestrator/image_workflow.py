@@ -27,12 +27,16 @@ def image_workflow(provider: AiProvider, payload: dict) -> dict:
 
     objects = []
     for word, detection in found:
-        entry = lookup_word(word)
+        entry = lookup_word(word) or {}
+        definitions = entry.get("definitions") or []
+        meaning = OBJECT_MEANINGS.get(word) or next(
+            (d["meaning"] for d in definitions if isinstance(d, dict) and is_text(d.get("meaning"))), word
+        )
         objects.append(
             {
                 "word": word,
-                "ipa": _usable_ipa(entry["ipa"]) if entry else None,
-                "meaning": OBJECT_MEANINGS.get(word) or entry["definitions"][0]["meaning"],
+                "ipa": _usable_ipa(entry.get("ipa")),
+                "meaning": meaning,
                 "confidence": detection.confidence,
                 "box": {"x": detection.x, "y": detection.y, "width": detection.width, "height": detection.height},
             }

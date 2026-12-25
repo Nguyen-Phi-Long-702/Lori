@@ -73,6 +73,14 @@ def test_word_with_its_own_meaning_ignores_the_dictionary_and_missing_ipa_is_nul
     assert (item["word"], item["ipa"], item["meaning"]) == ("hair dryer", None, "máy sấy tóc")
 
 
+@pytest.mark.parametrize("entry", [None, {}, {"definitions": []}, {"definitions": [None, {}]}])
+def test_missing_definition_falls_back_to_the_label(detect, monkeypatch, entry):
+    monkeypatch.setattr(workflow_module, "lookup_word", lambda word: entry)
+    detect(Detection("unknown", 0.9, 0, 0, 1, 1))
+    [item] = run()["objects"]
+    assert (item["meaning"], item["ipa"]) == ("unknown", None)
+
+
 def test_ipa_missing_its_first_part_is_dropped(detect, monkeypatch):
     monkeypatch.setattr(
         workflow_module, "lookup_word", lambda word: {"ipa": "/.ˌweɪv/", "definitions": [{"meaning": "x"}]}
