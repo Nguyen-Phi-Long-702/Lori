@@ -47,20 +47,16 @@
             android:textSize="13sp"
             android:textColor="?attr/colorOnSurfaceVariant"
             tools:text="115 từ" />
-
-        <TextView
-            android:id="@+id/tvTopicStatus"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
-            app:drawableStartCompat="@drawable/ic_action_check"
-            app:drawableTint="?attr/colorPrimary"
-            android:drawablePadding="4dp"
-            android:text="@string/topic_quiz_done"
-            android:textColor="?attr/colorPrimary"
-            android:textSize="12sp"
-            android:textStyle="bold"
-            android:visibility="gone" />
-
     </LinearLayout>
+
+    <ImageView
+        android:id="@+id/ivTopicStatus"
+        android:layout_width="22dp"
+        android:layout_height="22dp"
+        android:layout_gravity="top|end"
+        android:layout_margin="10dp"
+        android:contentDescription="@string/topic_quiz_done"
+        android:src="@drawable/ic_action_check"
+        android:visibility="gone"
+        app:tint="?attr/colorPrimary" />
 </com.google.android.material.card.MaterialCardView>

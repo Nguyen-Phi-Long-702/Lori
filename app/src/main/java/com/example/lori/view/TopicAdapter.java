@@ -59,8 +59,7 @@ public class TopicAdapter extends RecyclerView.Adapter<TopicAdapter.TopicViewHol
         holder.tvTopicName.setText(topic.nameVi);
         holder.tvTopicWordCount.setText(holder.itemView.getContext()
                 .getString(R.string.topic_word_count_format, topic.wordCount));
-        //INVISIBLE (không phải GONE) để các thẻ cùng hàng luôn cao bằng nhau
-        holder.tvTopicStatus.setVisibility(completedTopicIds.contains(topic.id) ? View.VISIBLE : View.GONE);
+        holder.ivTopicStatus.setVisibility(completedTopicIds.contains(topic.id) ? View.VISIBLE : View.GONE);
         //Trả sự kiện chọn chủ đề về fragment thông qua callback
         holder.itemView.setOnClickListener(v -> {
             if (listener != null) {
@@ -86,7 +85,9 @@ public class TopicAdapter extends RecyclerView.Adapter<TopicAdapter.TopicViewHol
             case 27 -> R.drawable.ic_speaker;
             case 29, 30, 42, 43, 44, 45, 46 -> R.drawable.ic_feature_camera;
             case 31, 39, 40, 41 -> R.drawable.ic_feature_teacher;
-            case 2, 6, 8, 13, 28, 32, 35, 36 -> R.drawable.ic_feature_daily;
+            case 2 -> R.drawable.ic_feature_shirt;
+            case 6 -> R.drawable.ic_feature_palette;
+            case 8, 13, 28, 32, 35, 36 -> R.drawable.ic_feature_daily;
             default -> R.drawable.ic_ob_topics;
         };
     }
@@ -95,14 +96,14 @@ public class TopicAdapter extends RecyclerView.Adapter<TopicAdapter.TopicViewHol
         final android.widget.ImageView icon;
         final TextView tvTopicName;
         final TextView tvTopicWordCount;
-        final TextView tvTopicStatus;
+        final View ivTopicStatus;
 
         TopicViewHolder(@NonNull View itemView) {
             super(itemView);
             icon = itemView.findViewById(R.id.ivTopic);
             tvTopicName = itemView.findViewById(R.id.tvTopicName);
             tvTopicWordCount = itemView.findViewById(R.id.tvTopicWordCount);
-            tvTopicStatus = itemView.findViewById(R.id.tvTopicStatus);
+            ivTopicStatus = itemView.findViewById(R.id.ivTopicStatus);
         }
     }
 }
