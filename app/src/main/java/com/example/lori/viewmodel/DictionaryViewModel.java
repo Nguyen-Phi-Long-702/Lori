@@ -3,6 +3,7 @@ package com.example.lori.viewmodel;
 import android.app.Application;
 
 import androidx.annotation.NonNull;
+import androidx.core.content.ContextCompat;
 import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
@@ -14,19 +15,27 @@ import com.example.lori.data.local.entity.WordPronunciation;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.concurrent.Executor;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 //Quản lý dữ liệu tìm kiếm và tra chi tiết từ điển offline
 public class DictionaryViewModel extends AndroidViewModel {
     private final AppDatabase db;
+    private final Executor mainExecutor;
+    private int queryVersion;
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
 
     private final MutableLiveData<List<DictionaryWord>> searchResults = new MutableLiveData<>();
     private final MutableLiveData<DictionaryWordDetail> wordDetail = new MutableLiveData<>();
 
     public DictionaryViewModel(@NonNull Application application) {
+        this(application, ContextCompat.getMainExecutor(application));
+    }
+
+    DictionaryViewModel(Application application, Executor mainExecutor) {
         super(application);
+        this.mainExecutor = mainExecutor;
         db = AppDatabase.getInstance(application);
     }
 
@@ -34,6 +43,7 @@ public class DictionaryViewModel extends AndroidViewModel {
     public void search(String query) {
         //ViewModel đã bị hủy thì luồng nền đã đóng: lệnh tìm trễ (debounce 300 ms của màn hình) không được chạy nữa
         if (executor.isShutdown()) return;
+        int version = ++queryVersion;
         String normalized = query == null ? "" : query.trim().toLowerCase(Locale.ENGLISH);
         if (normalized.isEmpty()) {
             searchResults.setValue(new ArrayList<>());
@@ -43,7 +53,11 @@ public class DictionaryViewModel extends AndroidViewModel {
         String escaped = normalized.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_");
         executor.execute(() -> {
             List<DictionaryWord> result = db.dictionaryDao().searchByPrefix(escaped);
-            searchResults.postValue(result);
+            mainExecutor.execute(() -> {
+                if (version == queryVersion) {
+                    searchResults.setValue(result);
+                }
+            });
         });
     }
 
@@ -74,6 +88,7 @@ public class DictionaryViewModel extends AndroidViewModel {
     @Override
     protected void onCleared() {
         super.onCleared();
+        queryVersion++;
         executor.shutdown();
     }
 }

@@ -72,17 +72,24 @@ public class ImageLearningFragment extends Fragment {
 
     private ProcessCameraProvider cameraProvider;
     private ImageCapture imageCapture;
+    private int cameraVersion;
+    private File pendingCapture;
     //Chỉ hỏi quyền camera một lần mỗi lần mở màn; các lần quay lại khu chụp sau đó chỉ hiện dòng gợi ý
     private boolean cameraPermissionAsked;
     //Hết thời gian chờ chụp: mở khóa nút chụp và báo lỗi để người học thử lại
     private final Runnable captureTimeout = () -> {
-        btnShutter.setEnabled(true);
+        pendingCapture = null;
+        updateShutter();
         hideCameraHint();
         viewModel.showError(R.string.image_error_capture);
     };
 
     private final ActivityResultLauncher<String> cameraPermissionLauncher = registerForActivityResult(
             new ActivityResultContracts.RequestPermission(), granted -> {
+                if (!isAdded() || getView() == null
+                        || viewModel.getState().getValue() != ImageLearningViewModel.STATE_CAPTURE) {
+                    return;
+                }
                 if (granted) {
                     startCamera();
                 } else {
@@ -177,7 +184,7 @@ public class ImageLearningFragment extends Fragment {
 
         //Chụp/chọn ảnh cần Internet: offline (hoặc đang nhận diện) thì khóa nút; offline thì hiện thêm dòng giải thích
         viewModel.getCaptureEnabled().observe(getViewLifecycleOwner(), enabled -> {
-            btnShutter.setEnabled(Boolean.TRUE.equals(enabled));
+            updateShutter();
             btnGallery.setEnabled(Boolean.TRUE.equals(enabled));
         });
         viewModel.getOnline().observe(getViewLifecycleOwner(), online ->
@@ -299,42 +306,63 @@ public class ImageLearningFragment extends Fragment {
         }
     }
 
+    private void updateShutter() {
+        btnShutter.setEnabled(imageCapture != null && pendingCapture == null
+                && Boolean.TRUE.equals(viewModel.getCaptureEnabled().getValue()));
+    }
+
     private void startCamera() {
+        int version = ++cameraVersion;
         ListenableFuture<ProcessCameraProvider> future = ProcessCameraProvider.getInstance(requireContext());
         future.addListener(() -> {
             //Màn hình có thể đã bị đóng trong lúc chờ camera sẵn sàng
-            if (getView() == null) {
+            if (!isAdded() || getView() == null || version != cameraVersion) {
                 return;
             }
             try {
                 cameraProvider = future.get();
                 Preview preview = new Preview.Builder().build();
                 preview.setSurfaceProvider(previewView.getSurfaceProvider());
-                imageCapture = new ImageCapture.Builder().build();
+                ImageCapture capture = new ImageCapture.Builder().build();
                 cameraProvider.unbindAll();
                 Camera camera = cameraProvider.bindToLifecycle(getViewLifecycleOwner(),
-                        CameraSelector.DEFAULT_BACK_CAMERA, preview, imageCapture);
+                        CameraSelector.DEFAULT_BACK_CAMERA, preview, capture);
                 //Camera bị khóa hoặc đang bị app khác dùng báo lỗi bất đồng bộ qua CameraState, không ném ngoại lệ
                 camera.getCameraInfo().getCameraState().observe(getViewLifecycleOwner(), state -> {
+                    if (version != cameraVersion) return;
                     if (state.getError() != null) {
+                        cancelCapture();
                         showCameraHint(R.string.image_camera_unavailable);
                     } else if (state.getType() == CameraState.Type.OPEN) {
-                        hideCameraHint();
+                        imageCapture = capture;
+                        if (pendingCapture == null) hideCameraHint();
+                        updateShutter();
+                    } else {
+                        imageCapture = null;
+                        updateShutter();
                     }
                 });
             } catch (Exception e) {
                 //Máy không có camera sau (vd máy ảo) hoặc camera đang bị app khác dùng
-                imageCapture = null;
+                cancelCapture();
                 showCameraHint(R.string.image_camera_unavailable);
             }
         }, ContextCompat.getMainExecutor(requireContext()));
     }
 
+    private void cancelCapture() {
+        btnShutter.removeCallbacks(captureTimeout);
+        imageCapture = null;
+        pendingCapture = null;
+        updateShutter();
+    }
+
     private void stopCamera() {
+        cameraVersion++;
+        cancelCapture();
         if (cameraProvider != null) {
             cameraProvider.unbindAll();
         }
-        imageCapture = null;
     }
 
     private void hideCameraHint() {
@@ -350,7 +378,7 @@ public class ImageLearningFragment extends Fragment {
 
     //Chụp vào file tạm trong cacheDir rồi đưa Uri cho ViewModel (ViewModel xóa file sau khi đọc)
     private void takePhoto() {
-        if (imageCapture == null) {
+        if (imageCapture == null || pendingCapture != null) {
             return;
         }
         //Khóa nút tới khi ViewModel chuyển sang "đang nhận diện" (hoặc chụp lỗi), tránh chụp đúp
@@ -358,19 +386,28 @@ public class ImageLearningFragment extends Fragment {
         showCameraHint(R.string.image_capturing);
         btnShutter.postDelayed(captureTimeout, CAPTURE_TIMEOUT_MS);
         File file = new File(requireContext().getCacheDir(), "identify_" + System.currentTimeMillis() + ".jpg");
+        pendingCapture = file;
         imageCapture.takePicture(new ImageCapture.OutputFileOptions.Builder(file).build(),
                 ContextCompat.getMainExecutor(requireContext()),
                 new ImageCapture.OnImageSavedCallback() {
                     @Override
                     public void onImageSaved(@NonNull ImageCapture.OutputFileResults results) {
+                        if (!isAdded() || getView() == null || pendingCapture != file) {
+                            file.delete();
+                            return;
+                        }
+                        pendingCapture = null;
                         btnShutter.removeCallbacks(captureTimeout);
                         viewModel.identify(Uri.fromFile(file));
                     }
 
                     @Override
                     public void onError(@NonNull ImageCaptureException exception) {
+                        file.delete();
+                        if (!isAdded() || getView() == null || pendingCapture != file) return;
+                        pendingCapture = null;
                         btnShutter.removeCallbacks(captureTimeout);
-                        btnShutter.setEnabled(true);
+                        updateShutter();
                         hideCameraHint();
                         viewModel.showError(R.string.image_error_capture);
                     }
@@ -379,9 +416,9 @@ public class ImageLearningFragment extends Fragment {
 
     @Override
     public void onDestroyView() {
-        btnShutter.removeCallbacks(captureTimeout);
+        cameraVersion++;
+        cancelCapture();
         cameraProvider = null;
-        imageCapture = null;
         super.onDestroyView();
     }
 }

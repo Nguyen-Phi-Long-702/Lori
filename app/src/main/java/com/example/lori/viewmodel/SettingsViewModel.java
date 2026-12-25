@@ -146,11 +146,14 @@ public class SettingsViewModel extends AndroidViewModel {
         });
     }
 
-    private String formatPremium(UserResponse user) {
+    String formatPremium(UserResponse user) {
         Application app = getApplication();
         if (!user.premium) return app.getString(R.string.settings_premium_row_status);
-        if ("LIFETIME".equals(user.premiumPlanType) || user.premiumExpiresAt == null) {
+        if ("LIFETIME".equals(user.premiumPlanType)) {
             return app.getString(R.string.premium_plan_lifetime_name);
+        }
+        if (user.premiumExpiresAt == null) {
+            return app.getString(R.string.settings_premium_row_status_active);
         }
         int plan = "MONTHLY".equals(user.premiumPlanType) ? R.string.premium_plan_monthly_name
                 : "YEARLY".equals(user.premiumPlanType) ? R.string.premium_plan_yearly_name

@@ -22,6 +22,9 @@ import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 
 import java.util.Collections;
+import java.util.concurrent.BlockingQueue;
+import java.util.concurrent.LinkedBlockingQueue;
+import java.util.concurrent.TimeUnit;
 
 public class DictionaryViewModelTest {
 
@@ -32,6 +35,7 @@ public class DictionaryViewModelTest {
     private MockedStatic<AppDatabase> appDatabaseStatic;
     private DictionaryDao dictionaryDao;
     private DictionaryViewModel viewModel;
+    private final BlockingQueue<Runnable> callbacks = new LinkedBlockingQueue<>();
 
     @Before
     public void setUp() {
@@ -42,7 +46,18 @@ public class DictionaryViewModelTest {
         when(dictionaryDao.searchByPrefix(anyString())).thenReturn(Collections.emptyList());
         appDatabaseStatic = Mockito.mockStatic(AppDatabase.class);
         appDatabaseStatic.when(() -> AppDatabase.getInstance(application)).thenReturn(db);
-        viewModel = new DictionaryViewModel(application);
+        viewModel = new DictionaryViewModel(application, callbacks::add);
+    }
+
+    @Test
+    public void clearAfterQueryFinishes_ignoresQueuedResult() throws InterruptedException {
+        when(dictionaryDao.searchByPrefix("cat")).thenReturn(Collections.singletonList(
+                new com.example.lori.data.local.entity.DictionaryWord()));
+        viewModel.search("cat");
+        Runnable result = callbacks.poll(3, TimeUnit.SECONDS);
+        viewModel.search("");
+        result.run();
+        org.junit.Assert.assertTrue(viewModel.getSearchResults().getValue().isEmpty());
     }
 
     @After
