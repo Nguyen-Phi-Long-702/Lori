@@ -81,6 +81,7 @@ public class AiExerciseFragment extends Fragment {
         int topicId = args.getInt(ARG_TOPIC_ID);
         topicName = args.getString(ARG_TOPIC_NAME);
 
+        shownIndex = -1;
         layoutLoading = view.findViewById(R.id.layoutExerciseLoading);
         layoutError = view.findViewById(R.id.layoutExerciseError);
         tvError = view.findViewById(R.id.tvExerciseError);
@@ -196,7 +197,11 @@ public class AiExerciseFragment extends Fragment {
         groupFill.setVisibility(multipleChoice ? View.GONE : View.VISIBLE);
         if (multipleChoice) {
             for (int i = 0; i < optionButtons.length; i++) {
-                optionButtons[i].setText(getString(R.string.quiz_option_format, LETTERS[i], exercise.options.get(i)));
+                boolean available = exercise.options != null && i < exercise.options.size();
+                optionButtons[i].setVisibility(available ? View.VISIBLE : View.GONE);
+                if (available) {
+                    optionButtons[i].setText(getString(R.string.quiz_option_format, LETTERS[i], exercise.options.get(i)));
+                }
             }
         } else {
             etAnswer.setText("");
@@ -212,7 +217,7 @@ public class AiExerciseFragment extends Fragment {
         for (int i = 0; i < optionButtons.length; i++) {
             optionButtons[i].setEnabled(!answered);
             if (answered && multipleChoice) {
-                if (i == exercise.answerIndex) {
+                if (exercise.answerIndex != null && i == exercise.answerIndex) {
                     tintOption(optionButtons[i], R.color.quiz_correct_bg, R.color.quiz_correct_text);
                 } else if (i == answer.selectedOption) {
                     tintOption(optionButtons[i], R.color.quiz_incorrect_bg, R.color.quiz_incorrect_text);
@@ -240,7 +245,12 @@ public class AiExerciseFragment extends Fragment {
     }
 
     private static String correctAnswerText(AiExerciseResponse.Exercise exercise, boolean multipleChoice) {
-        return multipleChoice ? exercise.options.get(exercise.answerIndex) : exercise.answers.get(0);
+        if (multipleChoice) {
+            Integer index = exercise.answerIndex;
+            return exercise.options != null && index != null && index >= 0 && index < exercise.options.size()
+                    ? exercise.options.get(index) : "";
+        }
+        return exercise.answers == null || exercise.answers.isEmpty() ? "" : exercise.answers.get(0);
     }
 
     private void tintOption(MaterialButton button, @ColorRes int bgColorRes, @ColorRes int textColorRes) {

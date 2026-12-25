@@ -24,6 +24,7 @@ import org.junit.Test;
 import org.mockito.MockedConstruction;
 import org.mockito.Mockito;
 
+import java.util.Arrays;
 import java.util.Collections;
 
 public class AiExerciseViewModelTest {
@@ -52,6 +53,43 @@ public class AiExerciseViewModelTest {
                 .thenReturn(new MutableLiveData<>(ApiResult.success(body, 200)));
 
         viewModel.start("grammar", 3);
+    }
+
+    @Test
+    public void practiceMore_filtersMalformedExercisesAndRejectsInvalidChoice() {
+        AiExerciseResponse.Exercise valid = viewModel.getCurrentExercise();
+        AiExerciseResponse.Exercise choice = new AiExerciseResponse.Exercise();
+        choice.type = "multiple_choice";
+        choice.question = valid.question;
+        choice.explanation = valid.explanation;
+        choice.options = Arrays.asList("a", "b");
+        choice.answerIndex = 0;
+        AiExerciseResponse.Exercise empty = new AiExerciseResponse.Exercise();
+        empty.type = "fill_blank";
+        empty.question = valid.question;
+        empty.explanation = valid.explanation;
+        empty.answers = Collections.emptyList();
+        AiExerciseResponse body = new AiExerciseResponse();
+        body.exercises = Arrays.asList(null, empty, choice, valid);
+        when(aiRepositoryConstruction.constructed().get(0).generateExercise("grammar", 3))
+                .thenReturn(new MutableLiveData<>(ApiResult.success(body, 200)));
+        viewModel.practiceMore();
+        assertEquals(Collections.singletonList(valid), viewModel.getExercises().getValue());
+
+        choice.options = Arrays.asList("a", "b", "c", "d");
+        choice.answerIndex = 4;
+        body.exercises = Collections.singletonList(choice);
+        viewModel.practiceMore();
+        assertNull(viewModel.getExercises().getValue());
+        assertNotNull(viewModel.getErrorMessage().getValue());
+
+        choice.answerIndex = 3;
+        viewModel.practiceMore();
+        viewModel.answerChoice(-1);
+        viewModel.answerChoice(4);
+        assertNull(viewModel.getAnswer().getValue());
+        viewModel.answerChoice(3);
+        assertTrue(viewModel.getAnswer().getValue().correct);
     }
 
     @After

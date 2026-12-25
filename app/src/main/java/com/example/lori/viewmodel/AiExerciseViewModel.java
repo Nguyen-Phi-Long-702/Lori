@@ -14,6 +14,7 @@ import com.example.lori.repository.AiRepository;
 import com.example.lori.repository.ApiResult;
 import com.example.lori.utils.AiExerciseChecker;
 
+import java.util.ArrayList;
 import java.util.List;
 
 //Quản lý một lượt Bài tập AI cho một chủ đề: gọi Backend sinh bài, giữ câu hiện tại, chấm đáp án, đếm điểm
@@ -105,8 +106,16 @@ public class AiExerciseViewModel extends AndroidViewModel {
     private void handleResult(ApiResult<AiExerciseResponse> apiResult) {
         loading.setValue(false);
         AiExerciseResponse body = apiResult.getData();
-        if (apiResult.isSuccess() && body != null && body.exercises != null && !body.exercises.isEmpty()) {
-            exercises.setValue(body.exercises);
+        List<AiExerciseResponse.Exercise> valid = new ArrayList<>();
+        if (apiResult.isSuccess() && body != null && body.exercises != null) {
+            for (AiExerciseResponse.Exercise exercise : body.exercises) {
+                if (isPlayable(exercise)) {
+                    valid.add(exercise);
+                }
+            }
+        }
+        if (!valid.isEmpty()) {
+            exercises.setValue(valid);
         } else if (apiResult.isPremiumRequired()) {
             premiumRequired.setValue(true);
         } else {
@@ -114,10 +123,28 @@ public class AiExerciseViewModel extends AndroidViewModel {
         }
     }
 
+    private static boolean isPlayable(AiExerciseResponse.Exercise exercise) {
+        if (exercise == null || isBlank(exercise.question) || isBlank(exercise.explanation)) {
+            return false;
+        }
+        if (TYPE_MULTIPLE_CHOICE.equals(exercise.type)) {
+            return exercise.options != null && exercise.options.size() == 4
+                    && exercise.answerIndex != null && exercise.answerIndex >= 0 && exercise.answerIndex < 4
+                    && exercise.options.stream().noneMatch(AiExerciseViewModel::isBlank);
+        }
+        return "fill_blank".equals(exercise.type) && exercise.answers != null && !exercise.answers.isEmpty()
+                && exercise.answers.stream().noneMatch(AiExerciseViewModel::isBlank);
+    }
+
+    private static boolean isBlank(String value) {
+        return value == null || value.trim().isEmpty();
+    }
+
     //Trả lời bài trắc nghiệm bằng vị trí lựa chọn. Mỗi câu chỉ chấm một lần
     public void answerChoice(int optionIndex) {
         AiExerciseResponse.Exercise current = getCurrentExercise();
-        if (current == null || answer.getValue() != null || current.answerIndex == null) {
+        if (current == null || answer.getValue() != null || !TYPE_MULTIPLE_CHOICE.equals(current.type)
+                || optionIndex < 0 || optionIndex >= current.options.size()) {
             return;
         }
         record(new Answer(optionIndex, optionIndex == current.answerIndex));
@@ -129,7 +156,7 @@ public class AiExerciseViewModel extends AndroidViewModel {
             return false;
         }
         AiExerciseResponse.Exercise current = getCurrentExercise();
-        if (current == null || answer.getValue() != null) {
+        if (current == null || answer.getValue() != null || TYPE_MULTIPLE_CHOICE.equals(current.type)) {
             return true;
         }
         record(new Answer(-1, AiExerciseChecker.isFillBlankCorrect(input, current.answers)));
