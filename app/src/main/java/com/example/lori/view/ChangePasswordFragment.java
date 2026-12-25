@@ -81,11 +81,11 @@ public class ChangePasswordFragment extends Fragment {
         });
 
         viewModel.getCurrentError().observe(getViewLifecycleOwner(),
-                res -> layoutCurrent.setError(res == null ? null : getString(res)));
+                res -> FormErrorClearer.setError(layoutCurrent, res == null ? null : getString(res)));
         viewModel.getNewError().observe(getViewLifecycleOwner(),
-                res -> layoutNew.setError(res == null ? null : getString(res)));
+                res -> FormErrorClearer.setError(layoutNew, res == null ? null : getString(res)));
         viewModel.getConfirmError().observe(getViewLifecycleOwner(),
-                res -> layoutConfirm.setError(res == null ? null : getString(res)));
+                res -> FormErrorClearer.setError(layoutConfirm, res == null ? null : getString(res)));
         viewModel.getFormError().observe(getViewLifecycleOwner(), res -> {
             tvError.setText(res == null ? null : getString(res));
             tvError.setVisibility(res == null ? View.GONE : View.VISIBLE);

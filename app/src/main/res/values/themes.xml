@@ -1,6 +1,7 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Base application theme. -->
     <style name="Base.Theme.Lori" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="materialCardViewStyle">@style/Widget.Lori.Card</item>
         <item name="colorPrimary">@color/lori_primary</item>
         <item name="colorOnPrimary">@color/lori_on_primary</item>
         <item name="colorPrimaryContainer">@color/lori_primary_container</item>

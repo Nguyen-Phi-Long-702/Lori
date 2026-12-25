@@ -64,6 +64,7 @@ public class OnboardingActivity extends AppCompatActivity {
             @Override
             public void onPageSelected(int position) {
                 updateDots(position);
+                tvSkip.setVisibility(position == slideCount - 1 ? View.INVISIBLE : View.VISIBLE);
                 btnNext.setText(position == slideCount - 1 ? R.string.onboarding_start : R.string.onboarding_next);
             }
         });

@@ -10,22 +10,22 @@
     <string name="home_topics_label">Chủ đề</string>
     <string name="home_words_label">Từ vựng</string>
     <string name="home_lessons_label">Bài ngữ pháp</string>
-    <string name="home_progress_title">Bắt đầu hành trình học tập của bạn</string>
-    <string name="home_progress_subtitle">Chọn bài đầu tiên để bắt đầu.</string>
+    <string name="home_progress_title">Bài học đầu tiên</string>
+    <string name="home_progress_subtitle">Chọn một chủ đề từ vựng hoặc bài ngữ pháp.</string>
     <string name="home_progress_title_started">Tiếp tục học</string>
     <string name="home_progress_subtitle_format">Bạn đã hoàn thành %1$d%% nội dung học.</string>
     <string name="home_cta_button">Bắt đầu học</string>
     <string name="home_cta_button_started">Chọn bài tiếp theo</string>
 
     <string name="home_exp_label">Tổng EXP</string>
-    <string name="home_exp_format">⭐ %1$s</string>
-    <string name="home_exp_placeholder">⭐ –</string>
+    <string name="home_exp_format">%1$s</string>
+    <string name="home_exp_placeholder">–</string>
     <string name="home_exp_gain_format">+%1$s EXP</string>
     <string name="home_back_exit_hint">Nhấn Back lần nữa để thoát</string>
     <string name="home_level_format">Lv %1$d</string>
     <string name="home_level_placeholder">Lv –</string>
-    <string name="home_streak_format">🔥 %1$d ngày</string>
-    <string name="home_streak_placeholder">🔥 – ngày</string>
+    <string name="home_streak_format">%1$d ngày</string>
+    <string name="home_streak_placeholder">– ngày</string>
     <string name="home_count_placeholder">–</string>
 
 
@@ -44,7 +44,7 @@
     <string name="onboarding_desc_4">Dữ liệu học tập luôn được bảo vệ. Không chia sẻ thông tin ngoài ý muốn của bạn.</string>
 
     <string name="topic_word_count_format">%1$d từ</string>
-    <string name="topic_quiz_done">✓ Đã làm quiz</string>
+    <string name="topic_quiz_done">Đã làm bài</string>
 
     <string name="flashcard_tap_hint_front">Chạm để xem nghĩa · Vuốt để đổi thẻ</string>
     <string name="flashcard_tap_hint_back">Chạm để lật lại · Vuốt để đổi thẻ</string>
@@ -77,7 +77,7 @@
     <string name="grammar_progress_not_done">chưa học</string>
     <string name="grammar_examples_title">Ví dụ minh họa</string>
     <string name="grammar_example_wrong_label">Câu sai</string>
-    <string name="grammar_complete_button">Hoàn thành bài học ✓</string>
+    <string name="grammar_complete_button">Hoàn thành bài học</string>
     <string name="grammar_completed_label">Đã hoàn thành bài học này</string>
     <string name="nav_label_grammar_list">Ngữ pháp</string>
     <string name="nav_label_grammar_detail">Nội dung bài học</string>
@@ -119,14 +119,14 @@
     <string name="settings_clear_cache_done">Đã xóa bộ nhớ đệm</string>
     <string name="settings_about_title">Về ứng dụng</string>
     <string name="settings_about_version_format">Phiên bản %1$s</string>
-    <string name="settings_about_dialog_message">Lori giúp bạn học tiếng Anh, tra cứu từ điển và luyện thi TOEIC, IELTS.</string>
+    <string name="settings_about_dialog_message">Lori giúp bạn học từ vựng và ngữ pháp, tra từ và dịch câu, luyện đề TOEIC và IELTS. Với AI English Tutor, bạn có thể luyện hội thoại qua chat, phân tích câu và học từ mới qua nhận diện ảnh.</string>
     <string name="settings_dialog_close">Đóng</string>
     <string name="premium_badge_label">PREMIUM</string>
-    <string name="premium_prompt_upgrade_button">Nâng cấp Premium</string>
+    <string name="premium_prompt_upgrade_button">Xem các gói học</string>
     <string name="premium_prompt_later_button">Để sau</string>
-    <string name="premium_prompt_desc_format">Nâng cấp Premium để mở khóa %1$s và nhiều tính năng khác.</string>
+    <string name="premium_prompt_desc_format">Bạn có thể dùng %1$s khi nâng cấp.</string>
     <string name="premium_prompt_default_feature">tính năng này</string>
-    <string name="premium_prompt_title">Cần nâng cấp Premium</string>
+    <string name="premium_prompt_title">Mở khóa với Premium</string>
     <string name="nav_label_quiz">Kiểm tra</string>
     <string name="quiz_title_vocab">Kiểm tra từ vựng</string>
     <string name="quiz_title_grammar">Kiểm tra ngữ pháp</string>
@@ -163,8 +163,8 @@
     <string name="dictionary_synonyms_label">Đồng nghĩa: %1$s</string>
     <string name="dictionary_antonyms_label">Trái nghĩa: %1$s</string>
     <string name="dictionary_no_definition">Chưa có định nghĩa cho từ này</string>
-    <string name="translate_lang_en">🇬🇧 Anh</string>
-    <string name="translate_lang_vi">🇻🇳 Việt</string>
+    <string name="translate_lang_en">Tiếng Anh</string>
+    <string name="translate_lang_vi">Tiếng Việt</string>
     <string name="cd_translate_swap">Đổi chiều ngôn ngữ</string>
     <string name="translate_input_hint">Nhập câu hoặc đoạn văn tiếng Anh cần dịch…</string>
     <string name="translate_char_count_format">%1$d/%2$d ký tự</string>
@@ -252,7 +252,7 @@
     <string name="forgot_password_error_code_wrong">Mã không đúng hoặc đã hết hạn. Hãy kiểm tra lại hoặc gửi mã mới</string>
 
     <!-- Giao diện offline -->
-    <string name="offline_banner_message">Bạn đang offline · Từ điển và việc học vẫn dùng bình thường</string>
+    <string name="offline_banner_message">Ngoại tuyến · Vẫn học và tra từ được</string>
 
     <string name="translate_offline_hint">Cần kết nối Internet để dịch</string>
 
@@ -267,15 +267,15 @@
     <string name="premium_feature_exercises">Bài tập và lộ trình ôn tập cá nhân</string>
     <string name="premium_feature_image">Học từ và phiên âm qua hình ảnh</string>
     <string name="premium_plans_header">CHỌN GÓI</string>
-    <string name="premium_plan_monthly_name">Gói Tháng</string>
+    <string name="premium_plan_monthly_name">Gói tháng</string>
     <string name="premium_plan_monthly_price">49.000</string>
     <string name="premium_plan_monthly_unit">đ / tháng</string>
-    <string name="premium_plan_yearly_name">Gói Năm</string>
+    <string name="premium_plan_yearly_name">Gói năm</string>
     <string name="premium_plan_yearly_price">399.000</string>
     <string name="premium_plan_yearly_unit">đ / năm</string>
     <string name="premium_plan_yearly_tag">Phổ biến nhất</string>
     <string name="premium_plan_yearly_save" formatted="false">Tiết kiệm ~32% so với gói tháng</string>
-    <string name="premium_plan_lifetime_name">Vĩnh viễn</string>
+    <string name="premium_plan_lifetime_name">Gói vĩnh viễn</string>
     <string name="premium_plan_lifetime_price">999.000</string>
     <string name="premium_plan_lifetime_unit">đ / một lần</string>
     <string name="premium_plan_lifetime_save">Mua một lần, dùng trọn đời</string>
@@ -285,9 +285,9 @@
     <string name="premium_offline_note">Cần kết nối Internet để mua gói</string>
     <string name="premium_success_title">Chào mừng Premium!</string>
     <string name="premium_success_desc">Bạn đã nâng cấp thành công. Tất cả tính năng cao cấp đã được mở khóa.</string>
-    <string name="premium_success_item_exam">✓ Đề thi TOEIC / IELTS</string>
-    <string name="premium_success_item_ai">✓ AI English Tutor cá nhân&#160;hóa</string>
-    <string name="premium_success_item_image">✓ Nhận diện ảnh AI</string>
+    <string name="premium_success_item_exam">Đề thi TOEIC và IELTS</string>
+    <string name="premium_success_item_ai">AI English Tutor cá nhân hóa</string>
+    <string name="premium_success_item_image">Nhận diện ảnh</string>
     <string name="premium_success_button">Bắt đầu khám phá</string>
     <string name="auth_error_session_expired">Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại</string>
     <string name="premium_error_forbidden">Thanh toán thử chưa được bật.</string>
@@ -312,7 +312,7 @@
     <string name="exam_locked_desc">Làm đề theo thời gian thực và xem lại từng đáp án.</string>
     <string name="exam_locked_button">Xem các gói Premium</string>
     <string name="exam_premium_feature_name">đề thi TOEIC / IELTS</string>
-    <string name="exam_result_meta_format">%1$s · %2$d/%3$d câu đúng · ⏱ %4$d phút</string>
+    <string name="exam_result_meta_format">%1$s · %2$d/%3$d câu đúng · %4$d phút</string>
     <string name="exam_result_score_toeic_format">%1$d/990</string>
     <string name="exam_result_score_ielts_format">Band %1$s</string>
 
@@ -437,7 +437,7 @@
     <string name="leaderboard_period_weekly">Tuần này</string>
     <string name="leaderboard_period_monthly">Tháng này</string>
     <string name="leaderboard_rank_format">#%1$d</string>
-    <string name="leaderboard_score_format">⭐ %1$s</string>
+    <string name="leaderboard_score_format">%1$s EXP</string>
     <string name="leaderboard_empty">Chưa có ai trên bảng xếp hạng</string>
     <string name="leaderboard_retry_button">Thử lại</string>
     <string name="leaderboard_load_more_error">Không tải thêm được. Chạm để thử lại</string>
@@ -464,7 +464,6 @@
 
     <!-- Màn AI Tutor Home -->
     <string name="nav_label_ai_tutor_home">AI English Tutor</string>
-    <string name="ai_tutor_hero_eyebrow">AI ENGLISH TUTOR</string>
     <string name="ai_tutor_hero_title">Trợ lý học tiếng Anh</string>
     <string name="ai_tutor_hero_desc">Hỏi về một câu khó hoặc luyện thêm những phần bạn hay nhầm.</string>
     <string name="ai_tutor_card_chat_title">Hỏi đáp tự do</string>
@@ -474,7 +473,7 @@
     <string name="ai_tutor_card_practice_title">Bài tập cho bạn</string>
     <string name="ai_tutor_card_practice_desc">Ôn đúng điểm yếu của bạn, cập nhật mỗi ngày</string>
     <string name="ai_tutor_card_conversation_title">Hội thoại</string>
-    <string name="ai_tutor_card_conversation_desc">Luyện phản xạ qua tình huống thực tế</string>
+    <string name="ai_tutor_card_conversation_desc">Luyện hội thoại qua chat</string>
     <string name="ai_tutor_card_image_title">Nhận diện ảnh</string>
     <string name="ai_tutor_card_image_desc">Chụp ảnh đồ vật để học từ mới</string>
 
@@ -493,7 +492,7 @@
     <string name="ai_sentence_input_hint">Ví dụ: She don\'t like coffee in the morning.</string>
     <string name="ai_sentence_check_button">Kiểm tra ngay</string>
     <string name="ai_sentence_error_empty">Vui lòng nhập câu cần kiểm tra</string>
-    <string name="ai_sentence_correct_banner">✓ Câu của bạn đúng ngữ pháp</string>
+    <string name="ai_sentence_correct_banner">Câu của bạn đúng ngữ pháp</string>
     <string name="ai_sentence_original_label">CÂU GỐC</string>
     <string name="ai_sentence_corrected_label">CÂU ĐÚNG</string>
     <string name="ai_sentence_explanation_title">GIẢI THÍCH</string>
@@ -540,7 +539,7 @@
     <string name="ai_tutor_insight_desc">Trình độ ước tính · Xem điểm mạnh/yếu</string>
     <string name="learning_insight_level_caption">TRÌNH ĐỘ\nƯỚC TÍNH</string>
     <string name="learning_insight_level_unknown">–</string>
-    <string name="learning_insight_level_caption_unknown">CHƯA ĐỦ DỮ LIỆU</string>
+    <string name="learning_insight_level_caption_unknown">CHƯA ĐỦ</string>
     <string name="learning_insight_strengths_title">ĐIỂM MẠNH</string>
     <string name="learning_insight_weaknesses_title">ĐIỂM CẦN CẢI THIỆN</string>
     <string name="learning_insight_no_strengths">Chưa có chủ đề nào đạt mức thành thạo. Hãy làm thêm các bài kiểm tra nhé!</string>
@@ -650,4 +649,9 @@
     <string name="action_listen">Nghe</string>
     <string name="copy_done">Đã sao chép</string>
     <string name="tts_language_unavailable">Thiết bị chưa hỗ trợ giọng đọc này.</string>
+    <string name="password_hint_current">Nhập mật khẩu hiện tại</string>
+    <string name="password_hint_new">Nhập mật khẩu mới</string>
+    <string name="password_rule">Ít nhất 8 ký tự</string>
+    <string name="settings_logout_prompt">Đăng xuất khỏi tài khoản này?</string>
+    <string name="home_lookup">Tra từ hoặc dịch câu</string>
 </resources>

@@ -72,14 +72,6 @@
                         android:layout_weight="1"
                         android:orientation="vertical">
 
-                        <TextView
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:letterSpacing="0.08"
-                            android:text="@string/ai_tutor_hero_eyebrow"
-                            android:textColor="?attr/colorPrimary"
-                            android:textSize="12sp"
-                            android:textStyle="bold" />
 
                         <TextView
                             android:layout_width="match_parent"
@@ -186,8 +178,7 @@
                     android:clickable="true"
                     android:focusable="true"
                     android:stateListAnimator="@animator/press_scale"
-                    app:cardCornerRadius="18dp"
-                    app:cardElevation="2dp">
+                    app:cardCornerRadius="18dp">
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -230,8 +221,7 @@
                     android:clickable="true"
                     android:focusable="true"
                     android:stateListAnimator="@animator/press_scale"
-                    app:cardCornerRadius="18dp"
-                    app:cardElevation="2dp">
+                    app:cardCornerRadius="18dp">
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -243,7 +233,7 @@
                             android:layout_width="36dp"
                             android:layout_height="36dp"
                             android:contentDescription="@null"
-                            android:src="@drawable/ic_feature_writing"
+                            android:src="@drawable/ic_feature_feedback_grammar"
                             app:tint="?attr/colorPrimary" />
 
                         <TextView
@@ -281,8 +271,7 @@
                     android:clickable="true"
                     android:focusable="true"
                     android:stateListAnimator="@animator/press_scale"
-                    app:cardCornerRadius="18dp"
-                    app:cardElevation="2dp">
+                    app:cardCornerRadius="18dp">
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -325,8 +314,7 @@
                     android:clickable="true"
                     android:focusable="true"
                     android:stateListAnimator="@animator/press_scale"
-                    app:cardCornerRadius="18dp"
-                    app:cardElevation="2dp">
+                    app:cardCornerRadius="18dp">
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -370,8 +358,7 @@
                 android:clickable="true"
                 android:focusable="true"
                 android:stateListAnimator="@animator/press_scale"
-                app:cardCornerRadius="18dp"
-                app:cardElevation="2dp">
+                app:cardCornerRadius="18dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"

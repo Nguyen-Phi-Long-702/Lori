@@ -14,6 +14,22 @@ public final class FormErrorClearer {
     private FormErrorClearer() {
     }
 
+    public static void setError(TextInputLayout layout, CharSequence message) {
+        layout.setError(message);
+        if (message == null) layout.setErrorEnabled(false);
+    }
+
+    public static void focusFirstError(TextInputLayout... fields) {
+        for (TextInputLayout field : fields) {
+            if (field.getError() != null && field.getEditText() != null) {
+                field.getEditText().requestFocus();
+                field.post(() -> field.requestRectangleOnScreen(
+                        new android.graphics.Rect(0, 0, field.getWidth(), field.getHeight()), false));
+                return;
+            }
+        }
+    }
+
     public static void attach(@NonNull TextInputLayout layout) {
         EditText editText = layout.getEditText();
         if (editText == null) {
@@ -31,7 +47,7 @@ public final class FormErrorClearer {
             @Override
             public void afterTextChanged(Editable s) {
                 if (layout.getError() != null) {
-                    layout.setError(null);
+                    setError(layout, null);
                 }
             }
         });

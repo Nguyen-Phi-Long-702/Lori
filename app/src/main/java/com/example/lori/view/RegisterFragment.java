@@ -17,6 +17,7 @@ import androidx.navigation.Navigation;
 
 import com.example.lori.AuthActivity;
 import com.example.lori.R;
+import com.example.lori.viewmodel.AuthDraftViewModel;
 import com.example.lori.viewmodel.AuthViewModel;
 import com.example.lori.utils.FormErrorClearer;
 import com.example.lori.utils.GoogleSignInHelper;
@@ -59,6 +60,10 @@ public class RegisterFragment extends Fragment {
         btnGoogle.setOnClickListener(v -> startGoogleSignIn());
 
         FormErrorClearer.attach(layoutName);
+        AuthDraftViewModel draft = new ViewModelProvider(requireActivity()).get(AuthDraftViewModel.class);
+        etEmail.setText(draft.email());
+        etEmail.setSaveEnabled(false);
+        TextChanges.listen(etEmail, draft::saveEmail);
         FormErrorClearer.attach(layoutEmail);
         FormErrorClearer.attach(layoutPassword);
         FormErrorClearer.attach(layoutConfirmPassword);
@@ -66,6 +71,7 @@ public class RegisterFragment extends Fragment {
             hideKeyboard(view);
             viewModel.register(textOf(etName), textOf(etEmail),
                     textOf(etPassword), textOf(etConfirmPassword));
+            FormErrorClearer.focusFirstError(layoutName, layoutEmail, layoutPassword, layoutConfirmPassword);
         };
         btnRegister.setOnClickListener(v -> submit.run());
         //Bấm nút "Xong" trên bàn phím ở ô xác nhận mật khẩu cũng gửi form
@@ -82,13 +88,13 @@ public class RegisterFragment extends Fragment {
                 .navigate(R.id.action_registerFragment_to_loginFragment));
 
         viewModel.getNameError().observe(getViewLifecycleOwner(),
-                res -> layoutName.setError(res == null ? null : getString(res)));
+                res -> FormErrorClearer.setError(layoutName, res == null ? null : getString(res)));
         viewModel.getEmailError().observe(getViewLifecycleOwner(),
-                res -> layoutEmail.setError(res == null ? null : getString(res)));
+                res -> FormErrorClearer.setError(layoutEmail, res == null ? null : getString(res)));
         viewModel.getPasswordError().observe(getViewLifecycleOwner(),
-                res -> layoutPassword.setError(res == null ? null : getString(res)));
+                res -> FormErrorClearer.setError(layoutPassword, res == null ? null : getString(res)));
         viewModel.getConfirmPasswordError().observe(getViewLifecycleOwner(),
-                res -> layoutConfirmPassword.setError(res == null ? null : getString(res)));
+                res -> FormErrorClearer.setError(layoutConfirmPassword, res == null ? null : getString(res)));
         viewModel.getFormError().observe(getViewLifecycleOwner(), res -> {
             tvFormError.setText(res == null ? null : getString(res));
             tvFormError.setVisibility(res == null ? View.GONE : View.VISIBLE);

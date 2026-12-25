@@ -17,6 +17,7 @@ import androidx.navigation.Navigation;
 
 import com.example.lori.AuthActivity;
 import com.example.lori.R;
+import com.example.lori.viewmodel.AuthDraftViewModel;
 import com.example.lori.viewmodel.AuthViewModel;
 import com.example.lori.utils.FormErrorClearer;
 import com.example.lori.utils.GoogleSignInHelper;
@@ -54,11 +55,16 @@ public class LoginFragment extends Fragment {
         MaterialButton btnGoogle = view.findViewById(R.id.btnGoogle);
         btnGoogle.setOnClickListener(v -> startGoogleSignIn());
 
+        AuthDraftViewModel draft = new ViewModelProvider(requireActivity()).get(AuthDraftViewModel.class);
+        etEmail.setText(draft.email());
+        etEmail.setSaveEnabled(false);
+        TextChanges.listen(etEmail, draft::saveEmail);
         FormErrorClearer.attach(layoutEmail);
         FormErrorClearer.attach(layoutPassword);
         Runnable submit = () -> {
             hideKeyboard(view);
             viewModel.login(textOf(etEmail), textOf(etPassword));
+            FormErrorClearer.focusFirstError(layoutEmail, layoutPassword);
         };
         btnLogin.setOnClickListener(v -> submit.run());
         //Bấm nút "Xong" trên bàn phím ở ô mật khẩu cũng gửi form
@@ -78,9 +84,9 @@ public class LoginFragment extends Fragment {
                 .navigate(R.id.action_loginFragment_to_forgotPasswordFragment));
 
         viewModel.getEmailError().observe(getViewLifecycleOwner(),
-                res -> layoutEmail.setError(res == null ? null : getString(res)));
+                res -> FormErrorClearer.setError(layoutEmail, res == null ? null : getString(res)));
         viewModel.getPasswordError().observe(getViewLifecycleOwner(),
-                res -> layoutPassword.setError(res == null ? null : getString(res)));
+                res -> FormErrorClearer.setError(layoutPassword, res == null ? null : getString(res)));
         viewModel.getFormError().observe(getViewLifecycleOwner(), res -> {
             tvFormError.setText(res == null ? null : getString(res));
             tvFormError.setVisibility(res == null ? View.GONE : View.VISIBLE);
