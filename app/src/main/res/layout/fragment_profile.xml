@@ -226,7 +226,7 @@
                     <View
                         android:layout_width="9dp"
                         android:layout_height="9dp"
-                        android:background="?attr/colorOutline" />
+                        android:background="?attr/colorSurfaceVariant" />
 
                     <TextView
                         android:layout_width="wrap_content"

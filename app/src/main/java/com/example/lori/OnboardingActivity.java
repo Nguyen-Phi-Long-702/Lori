@@ -33,6 +33,7 @@ public class OnboardingActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        ThemeHelper.applySavedNightMode(this);
         super.onCreate(savedInstanceState);
         ThemeHelper.enableEdgeToEdge(this);
         setContentView(R.layout.activity_onboarding);

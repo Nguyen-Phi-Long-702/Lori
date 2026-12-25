@@ -44,7 +44,7 @@ public final class ThemeHelper {
         boolean android10 = Build.VERSION.SDK_INT == Build.VERSION_CODES.Q;
         boolean lightStatusBar = !android10 && activity.getResources().getBoolean(R.bool.lori_light_status_bar);
         if (android10) {
-            SystemBarStyle navy = SystemBarStyle.dark(activity.getColor(R.color.lori_inverse_surface));
+            SystemBarStyle navy = SystemBarStyle.dark(activity.getColor(R.color.lori_navy));
             EdgeToEdge.enable(activity, navy, navy);
         } else {
             EdgeToEdge.enable(activity, lightStatusBar

@@ -42,6 +42,7 @@ public class AiConversationModeAdapter extends RecyclerView.Adapter<AiConversati
         ConversationMode mode = modes.get(position);
         holder.ivIcon.setImageResource(mode.getIconRes());
         holder.tvTitle.setText(mode.getTitleRes());
+        holder.tvRole.setText(mode.getRoleRes());
         holder.itemView.setOnClickListener(v -> listener.onModeClick(mode));
     }
 
@@ -53,10 +54,12 @@ public class AiConversationModeAdapter extends RecyclerView.Adapter<AiConversati
     static class ModeViewHolder extends RecyclerView.ViewHolder {
         final ImageView ivIcon;
         final TextView tvTitle;
+        final TextView tvRole;
 
         ModeViewHolder(@NonNull View itemView) {
             super(itemView);
             ivIcon = itemView.findViewById(R.id.ivConversationModeIcon);
+            tvRole = itemView.findViewById(R.id.tvConversationModeRole);
             tvTitle = itemView.findViewById(R.id.tvConversationModeTitle);
         }
     }
