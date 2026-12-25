@@ -6,7 +6,8 @@ import androidx.annotation.NonNull;
 import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
-import androidx.lifecycle.Transformations;
+import androidx.lifecycle.MediatorLiveData;
+import androidx.core.content.ContextCompat;
 import androidx.work.WorkInfo;
 
 import com.example.lori.data.local.AppDatabase;
@@ -19,6 +20,7 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Random;
+import java.util.concurrent.Executor;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -36,9 +38,10 @@ public class QuizViewModel extends AndroidViewModel {
 
     private String quizType;
     private int itemId;
-    private final MutableLiveData<Long> savedAt = new MutableLiveData<>();
-    private final LiveData<WorkInfo> sync = Transformations.switchMap(savedAt, time ->
-            time == null ? new MutableLiveData<>() : SyncManager.syncQuiz(getApplication(), progressType(), itemId, time));
+    private final Executor mainExecutor;
+    private final MediatorLiveData<WorkInfo> sync = new MediatorLiveData<>();
+    private LiveData<WorkInfo> syncSource;
+    private int attempt;
 
     private final MutableLiveData<String> itemTitle = new MutableLiveData<>();
 
@@ -50,7 +53,12 @@ public class QuizViewModel extends AndroidViewModel {
     private final MutableLiveData<Integer> incorrectCount = new MutableLiveData<>(0);
 
     public QuizViewModel(@NonNull Application application) {
+        this(application, ContextCompat.getMainExecutor(application));
+    }
+
+    QuizViewModel(Application application, Executor mainExecutor) {
         super(application);
+        this.mainExecutor = mainExecutor;
         db = AppDatabase.getInstance(application);
     }
 
@@ -115,7 +123,12 @@ public class QuizViewModel extends AndroidViewModel {
 
     public void restart() {
         if (!Boolean.TRUE.equals(quizFinished.getValue())) return;
-        savedAt.setValue(null);
+        attempt++;
+        if (syncSource != null) {
+            sync.removeSource(syncSource);
+            syncSource = null;
+        }
+        sync.setValue(null);
         correctCount.setValue(0);
         incorrectCount.setValue(0);
         selectedAnswer.setValue(null);
@@ -136,6 +149,7 @@ public class QuizViewModel extends AndroidViewModel {
         int correct = correctCount.getValue() == null ? 0 : correctCount.getValue();
         int incorrect = incorrectCount.getValue() == null ? 0 : incorrectCount.getValue();
         int id = itemId;
+        int submittedAttempt = attempt;
 
         executor.execute(() -> {
             Date studiedAt = new Date();
@@ -159,7 +173,12 @@ public class QuizViewModel extends AndroidViewModel {
                 newProgress.isSynced = false;
                 db.progressDao().insertOrUpdate(newProgress);
             }
-            savedAt.postValue(studiedAt.getTime());
+            mainExecutor.execute(() -> {
+                LiveData<WorkInfo> work = SyncManager.syncQuiz(getApplication(), progressType, id, studiedAt.getTime());
+                if (submittedAttempt != attempt) return;
+                syncSource = work;
+                sync.addSource(work, sync::setValue);
+            });
         });
     }
 

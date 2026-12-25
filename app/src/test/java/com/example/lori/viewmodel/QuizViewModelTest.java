@@ -20,8 +20,11 @@ import android.app.Application;
 
 import androidx.arch.core.executor.testing.InstantTaskExecutorRule;
 import androidx.lifecycle.LiveData;
+import androidx.lifecycle.MutableLiveData;
+import androidx.work.WorkInfo;
 
 import com.example.lori.data.local.AppDatabase;
+import com.example.lori.data.sync.SyncManager;
 import com.example.lori.data.local.dao.ProgressDao;
 import com.example.lori.data.local.dao.QuizDao;
 import com.example.lori.data.local.entity.GrammarQuiz;
@@ -40,6 +43,8 @@ import java.util.Arrays;
 import java.util.Date;
 import java.util.HashSet;
 import java.util.List;
+import java.util.concurrent.LinkedBlockingQueue;
+import java.util.concurrent.TimeUnit;
 
 public class QuizViewModelTest {
 
@@ -54,6 +59,7 @@ public class QuizViewModelTest {
     private QuizDao quizDao;
     private ProgressDao progressDao;
     private QuizViewModel viewModel;
+    private final LinkedBlockingQueue<Runnable> callbacks = new LinkedBlockingQueue<>();
 
     @Before
     public void setUp() {
@@ -65,7 +71,7 @@ public class QuizViewModelTest {
         when(db.progressDao()).thenReturn(progressDao);
         appDatabaseStatic = Mockito.mockStatic(AppDatabase.class);
         appDatabaseStatic.when(() -> AppDatabase.getInstance(application)).thenReturn(db);
-        viewModel = new QuizViewModel(application);
+        viewModel = new QuizViewModel(application, callbacks::add);
         viewModel.setShuffleOptions(false);
     }
 
@@ -176,6 +182,35 @@ public class QuizViewModelTest {
         assertNull(viewModel.getSelectedAnswer().getValue());
         assertEquals(Boolean.FALSE, viewModel.getQuizFinished().getValue());
         verifyNoInteractions(progressDao);
+    }
+
+    @Test
+    public void syncStartsWithoutObserversAndLateResultsDoNotReachNextAttempt() throws InterruptedException {
+        loadVocab(vocabQuiz("Q1", "A"));
+        viewModel.selectAnswer("A");
+        viewModel.nextQuestion();
+        Runnable submitted = callbacks.poll(3, TimeUnit.SECONDS);
+        assertNotNull(submitted);
+        ArgumentCaptor<UserProgressLocal> stored = ArgumentCaptor.forClass(UserProgressLocal.class);
+        verify(progressDao).insertOrUpdate(stored.capture());
+        long time = stored.getValue().lastStudiedAt.getTime();
+        MutableLiveData<WorkInfo> previous = new MutableLiveData<>();
+        viewModel.restart();
+        try (MockedStatic<SyncManager> manager = Mockito.mockStatic(SyncManager.class)) {
+            manager.when(() -> SyncManager.syncQuiz(viewModel.getApplication(),
+                    UserProgressLocal.TYPE_VOCAB_QUIZ, TOPIC_ID, time)).thenReturn(previous);
+            submitted.run();
+            manager.verify(() -> SyncManager.syncQuiz(viewModel.getApplication(),
+                    UserProgressLocal.TYPE_VOCAB_QUIZ, TOPIC_ID, time));
+        }
+        androidx.lifecycle.Observer<WorkInfo> observer = info -> { };
+        viewModel.getSync().observeForever(observer);
+        try {
+            previous.setValue(mock(WorkInfo.class));
+            assertNull(viewModel.getSync().getValue());
+        } finally {
+            viewModel.getSync().removeObserver(observer);
+        }
     }
 
     @Test
