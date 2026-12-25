@@ -23,5 +23,6 @@ public record ExamResultResponse(
         BigDecimal readingScore,
         BigDecimal totalScore,
         int timeSpentSeconds,
-        Instant submittedAt) {
+        Instant submittedAt,
+        Integer expEarned) {
 }

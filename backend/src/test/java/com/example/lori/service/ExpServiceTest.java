@@ -169,7 +169,8 @@ class ExpServiceTest {
     void completedQuizOnANewStudyDayGivesBothStreakAndQuizExp() {
         when(streakService.recordStudyDay(userId, today)).thenReturn(true);
 
-        service.awardForProgress(userId, item("vocab_quiz_topic", "completed", 5, 0, noonOf(today)), null);
+        assertThat(service.awardForProgress(userId,
+                item("vocab_quiz_topic", "completed", 5, 0, noonOf(today)), null)).isEqualTo(50);
 
         verify(userRepository).addExp(userId, 20);
         verify(userRepository).addExp(userId, 30);
@@ -209,7 +210,7 @@ class ExpServiceTest {
     void firstExamOfTheDayGivesScaledExpAndTheStreakBonus() {
         when(streakService.recordStudyDay(userId, today)).thenReturn(true);
 
-        service.awardForExam(userId, paperId, 20, 40);
+        assertThat(service.awardForExam(userId, paperId, 20, 40)).isEqualTo(145);
 
         verify(examResultRepository).existsByUserIdAndPaperIdAndSubmittedAtGreaterThanEqual(
                 userId, paperId, today.atStartOfDay(StreakService.ZONE).toInstant());
@@ -229,7 +230,7 @@ class ExpServiceTest {
 
     @Test
     void examWithNoCorrectAnswerGivesNoExpAndNoStudyDay() {
-        service.awardForExam(userId, paperId, 0, 40);
+        assertThat(service.awardForExam(userId, paperId, 0, 40)).isZero();
 
         verifyNoInteractions(streakService, userRepository, leaderboardService);
     }

@@ -11,6 +11,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -39,6 +40,7 @@ public class ProgressService {
             previousStudiedAt.put(progressKey(progress.getItemType(), progress.getItemId()), progress.getLastStudiedAt());
         }
 
+        List<Integer> expByItem = new ArrayList<>();
         int applied = 0;
         for (ProgressItemRequest item : request.items()) {
             int written = userProgressRepository.upsertIfNewer(
@@ -50,15 +52,17 @@ public class ProgressService {
                     item.incorrectCount(),
                     item.lastStudiedAt());
             applied += written;
+            int earned = 0;
             if (written == 1) {
                 String key = progressKey(item.itemType(), item.itemId());
-                expService.awardForProgress(userId, item, previousStudiedAt.get(key));
+                earned = expService.awardForProgress(userId, item, previousStudiedAt.get(key));
                 learningEngineService.recordQuizAttempt(userId, item);
                 // Cap nhat de muc trung lap trong cung lo duoc so voi lan truoc cua chinh no
                 previousStudiedAt.put(key, item.lastStudiedAt());
             }
+            expByItem.add(earned);
         }
-        return new SyncProgressResponse(request.items().size(), applied);
+        return new SyncProgressResponse(request.items().size(), applied, expByItem);
     }
 
     /** Toan bo tien trinh cua user tren server. */

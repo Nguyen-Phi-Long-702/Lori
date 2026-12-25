@@ -191,7 +191,7 @@ public class ExamService {
         }
 
         // Tinh EXP + streak TRUOC khi luu ket qua, de lan nop nay chua bi tinh la "da nop hom nay"
-        expService.awardForExam(userId, paper.getId(),
+        int earned = expService.awardForExam(userId, paper.getId(),
                 listeningCorrect + readingCorrect, listeningTotal + readingTotal);
 
         ExamResult result = new ExamResult();
@@ -208,7 +208,7 @@ public class ExamService {
         long elapsedSeconds = Duration.between(startedAt, Instant.now()).getSeconds();
         result.setTimeSpentSeconds((int) Math.max(0, Math.min(elapsedSeconds, paper.getDurationMinutes() * 60L)));
         result.setAnswers(storedAnswers);
-        return toResultResponse(examResultRepository.save(result), paper);
+        return toResultResponse(examResultRepository.save(result), paper, earned);
     }
 
     // ===== Lich su + xem lai =====
@@ -224,7 +224,7 @@ public class ExamService {
         Map<UUID, ExamPaper> papers = examPaperRepository.findAllById(paperIds).stream()
                 .collect(Collectors.toMap(ExamPaper::getId, Function.identity()));
         return results.stream()
-                .map(result -> toResultResponse(result, papers.get(result.getPaperId())))
+                .map(result -> toResultResponse(result, papers.get(result.getPaperId()), null))
                 .toList();
     }
 
@@ -254,7 +254,7 @@ public class ExamService {
                         section.getPassageText()));
             }
         }
-        return new ExamResultDetailResponse(toResultResponse(result, paper), items);
+        return new ExamResultDetailResponse(toResultResponse(result, paper, null), items);
     }
     
     // ===== Ham dung chung =====
@@ -333,7 +333,7 @@ public class ExamService {
         return BigDecimal.valueOf(value).setScale(1, RoundingMode.HALF_UP);
     }
 
-    private static ExamResultResponse toResultResponse(ExamResult result, ExamPaper paper) {
+    private static ExamResultResponse toResultResponse(ExamResult result, ExamPaper paper, Integer earned) {
         return new ExamResultResponse(
                 result.getId(),
                 result.getPaperId(),
@@ -349,7 +349,7 @@ public class ExamService {
                 result.getReadingScore(),
                 result.getTotalScore(),
                 result.getTimeSpentSeconds(),
-                result.getSubmittedAt());
+                result.getSubmittedAt(), earned);
     }
 
     /** Section + cau hoi cua mot de, da sap xep. */

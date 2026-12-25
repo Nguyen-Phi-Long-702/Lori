@@ -61,10 +61,11 @@ class ProgressServiceTest {
         when(userProgressRepository.findByUserId(userId)).thenReturn(List.of(stored("grammar_lesson", 1, T0)));
         givenUpsertResult(written, 1);
         givenUpsertResult(skipped, 0);
+        when(expService.awardForProgress(userId, written, T0)).thenReturn(35);
 
         SyncProgressResponse response = service.sync(userId, new SyncProgressRequest(List.of(written, skipped)));
 
-        assertThat(response).isEqualTo(new SyncProgressResponse(2, 1));
+        assertThat(response).isEqualTo(new SyncProgressResponse(2, 1, List.of(35, 0)));
         verify(expService).awardForProgress(userId, written, T0);
         verify(learningEngineService).recordQuizAttempt(userId, written);
         verify(expService, never()).awardForProgress(eq(userId), eq(skipped), any());
@@ -92,7 +93,7 @@ class ProgressServiceTest {
 
         SyncProgressResponse response = service.sync(userId, new SyncProgressRequest(List.of(first, second)));
 
-        assertThat(response).isEqualTo(new SyncProgressResponse(2, 2));
+        assertThat(response).isEqualTo(new SyncProgressResponse(2, 2, List.of(0, 0)));
         verify(expService).awardForProgress(userId, first, T0);
         verify(expService).awardForProgress(userId, second, T1);
     }
@@ -101,7 +102,7 @@ class ProgressServiceTest {
     void emptyBatchWritesNothing() {
         when(userProgressRepository.findByUserId(userId)).thenReturn(List.of());
 
-        assertThat(service.sync(userId, new SyncProgressRequest(List.of()))).isEqualTo(new SyncProgressResponse(0, 0));
+        assertThat(service.sync(userId, new SyncProgressRequest(List.of()))).isEqualTo(new SyncProgressResponse(0, 0, List.of()));
     }
 
     @Test

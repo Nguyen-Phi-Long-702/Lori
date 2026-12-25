@@ -172,7 +172,7 @@ class AiExamAnalysisServiceTest {
             sec.questions().forEach(q -> items.add(q.item()));
         }
         ExamResultResponse result = new ExamResultResponse(resultId, paperId, examType, "Test 1", 0, 0, 1, 2, 3, 4,
-                new BigDecimal("330.0"), new BigDecimal("320.0"), new BigDecimal("650.0"), 5700, Instant.now());
+                new BigDecimal("330.0"), new BigDecimal("320.0"), new BigDecimal("650.0"), 5700, Instant.now(), null);
         when(examService.getResultDetail(userId, resultId)).thenReturn(new ExamResultDetailResponse(result, items));
         when(examService.getExam(paperId)).thenReturn(
                 new ExamDetailResponse(paperId, examType, "Test 1", "MEDIUM", 120, detailSections));

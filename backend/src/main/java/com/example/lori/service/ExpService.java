@@ -97,22 +97,24 @@ public class ExpService {
      * - Muc "completed" thuoc 3 loai da biet: cong EXP cua muc, nhung moi muc toi da 1 lan moi ngay.
      */
     @Transactional
-    public void awardForProgress(UUID userId, ProgressItemRequest item, Instant previousStudiedAt) {
+    public int awardForProgress(UUID userId, ProgressItemRequest item, Instant previousStudiedAt) {
         LocalDate today = StreakService.today();
         LocalDate day = item.lastStudiedAt().atZone(StreakService.ZONE).toLocalDate();
         if (day.isAfter(today) || day.isBefore(today.minusDays(MAX_BACKDATE_DAYS))) {
-            return;
+            return 0;
         }
-        recordStudyDay(userId, day);
+        int bonus = recordStudyDay(userId, day);
 
         if (!STATUS_COMPLETED.equals(item.status())) {
-            return;
+            return bonus;
         }
         if (previousStudiedAt != null
                 && !previousStudiedAt.atZone(StreakService.ZONE).toLocalDate().isBefore(day)) {
-            return; // muc nay da duoc tinh EXP trong ngay hoc nay
+            return bonus; // muc nay da duoc tinh EXP trong ngay hoc nay
         }
-        award(userId, progressExp(item.itemType(), item.correctCount(), item.incorrectCount()));
+        int points = progressExp(item.itemType(), item.correctCount(), item.incorrectCount());
+        award(userId, points);
+        return bonus + points;
     }
 
     /**
@@ -120,27 +122,31 @@ public class ExpService {
      * Ngay hoc = hom nay (gio VN). EXP de thi 50-200 theo ti le cau dung; moi de toi da 1 lan moi ngay. Bai 0 cau dung khong duoc gi.
      */
     @Transactional
-    public void awardForExam(UUID userId, UUID paperId, int correct, int total) {
+    public int awardForExam(UUID userId, UUID paperId, int correct, int total) {
         if (correct <= 0) {
-            return; // bai khong dung cau nao khong duoc EXP va khong tinh la ngay hoc
+            return 0; // bai khong dung cau nao khong duoc EXP va khong tinh la ngay hoc
         }
         LocalDate today = StreakService.today();
-        recordStudyDay(userId, today);
+        int bonus = recordStudyDay(userId, today);
 
         Instant startOfToday = today.atStartOfDay(StreakService.ZONE).toInstant();
         if (examResultRepository.existsByUserIdAndPaperIdAndSubmittedAtGreaterThanEqual(userId, paperId, startOfToday)) {
-            return; // de nay da nop va duoc tinh EXP trong hom nay
+            return bonus; // de nay da nop va duoc tinh EXP trong hom nay
         }
-        award(userId, scaled(EXAM_MIN_EXP, EXAM_MAX_EXP, correct, total));
+        int points = scaled(EXAM_MIN_EXP, EXAM_MAX_EXP, correct, total);
+        award(userId, points);
+        return bonus + points;
     }
 
     // ===== Ham dung chung =====
 
     // Ghi ngay hoc; la ngay moi thi cong thuong streak
-    private void recordStudyDay(UUID userId, LocalDate day) {
+    private int recordStudyDay(UUID userId, LocalDate day) {
         if (streakService.recordStudyDay(userId, day)) {
             award(userId, STREAK_DAY_EXP);
+            return STREAK_DAY_EXP;
         }
+        return 0;
     }
 
     /** EXP cua 1 muc tien trinh da hoan thanh; loai muc khong nam trong bang quy doi thi 0. */
