@@ -48,8 +48,8 @@ public class ExamTakingActivity extends AppCompatActivity {
 
     private static final String EXTRA_EXAM_ID = "exam_id";
     private static final String EXTRA_RESULT_ID = "result_id";
-    //Khi khung đoạn văn mở rộng: khung chiếm 2 phần, trang câu hỏi chiếm 3 phần của chỗ còn lại (khớp layout_weight trong activity_exam_taking.xml)
-    private static final float PASSAGE_WEIGHT = 2f;
+    //Khi khung đoạn văn mở rộng: khung chiếm 1,25 phần, trang câu hỏi chiếm 3 phần của chỗ còn lại (khớp layout_weight trong activity_exam_taking.xml)
+    private static final float PASSAGE_WEIGHT = 1.25f;
 
     private ExamTakingViewModel viewModel;
     private ExamAudioPlayer audioPlayer;

@@ -529,8 +529,8 @@
     <string name="ai_insight_overview_title">TỔNG QUAN</string>
     <string name="ai_insight_weak_title">ĐIỂM YẾU PHÁT HIỆN ĐƯỢC</string>
     <string name="ai_insight_patterns_title">KIỂU LỖI HAY GẶP</string>
-    <string name="ai_insight_no_weak">Bạn không sai câu nào lần này, nên chưa có điểm yếu để phân tích. Hãy thử thêm bài khác nhé!</string>
-    <string name="ai_insight_no_data">Chưa có câu nào được trả lời nên chưa đủ dữ liệu để phân tích. Hãy làm bài rồi quay lại nhé!</string>
+    <string name="ai_insight_no_weak">Bạn đã trả lời đúng tất cả các câu.</string>
+    <string name="ai_insight_no_data">Chưa có câu trả lời để phân tích.</string>
     <string name="ai_insight_start_button">Bắt đầu ôn tập</string>
     <string name="ai_error_not_found">Chưa tìm thấy kết quả để phân tích. Hãy thử lại sau ít phút</string>
 
@@ -632,4 +632,9 @@
     <string name="dictionary_pronoun">Đại từ</string>
     <string name="dictionary_conjunction">Liên từ</string>
     <string name="dictionary_other">Khác</string>
+    <string name="ai_insight_incomplete">Bạn đã làm đúng các câu đã trả lời. Hãy hoàn thành cả bài để đánh giá đầy đủ hơn.</string>
+    <string name="exam_nav_current">Đang xem</string>
+    <string name="exam_nav_flag">Đánh dấu</string>
+    <string name="exam_nav_done">Đã trả lời</string>
+    <string name="exam_nav_blank">Chưa làm</string>
 </resources>

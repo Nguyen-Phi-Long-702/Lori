@@ -28,6 +28,7 @@ import com.google.android.material.progressindicator.LinearProgressIndicator;
 //Nhận source ("vocab" / "grammar" cho quiz, "exam" cho bài thi), itemId (quiz) hoặc resultId (bài thi) qua arguments
 public class QuizExamAiInsightFragment extends Fragment {
 
+    static final String ARG_TOTAL = "totalQuestions";
     public static final String ARG_SOURCE = "source";
     public static final String ARG_ITEM_ID = "itemId";
     public static final String ARG_RESULT_ID = "resultId";
@@ -114,7 +115,9 @@ public class QuizExamAiInsightFragment extends Fragment {
 
             cardSummary.setVisibility(hasSummary ? View.VISIBLE : View.GONE);
             tvSummary.setText(insight.summary);
-            tvNoWeak.setText(insight.hasData ? R.string.ai_insight_no_weak : R.string.ai_insight_no_data);
+            tvNoWeak.setText(!insight.hasData ? R.string.ai_insight_no_data
+                    : fromExam && !insight.isComplete(args.getInt(ARG_TOTAL))
+                    ? R.string.ai_insight_incomplete : R.string.ai_insight_no_weak);
             tvNoWeak.setVisibility(hasWeak ? View.GONE : View.VISIBLE);
             tvWeakTitle.setVisibility(hasWeak ? View.VISIBLE : View.GONE);
             tvPatternsTitle.setVisibility(hasPatterns ? View.VISIBLE : View.GONE);

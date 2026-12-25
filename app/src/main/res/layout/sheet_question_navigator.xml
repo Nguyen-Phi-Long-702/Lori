@@ -35,6 +35,65 @@
         android:textSize="13sp"
         tools:text="Đã trả lời 24/200 · Đánh dấu 2" />
 
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:orientation="horizontal">
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_margin="2dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_exam_nav_item"
+            android:backgroundTint="@color/lori_primary"
+            android:gravity="center"
+            android:padding="4dp"
+            android:text="@string/exam_nav_current"
+            android:textColor="@color/lori_on_primary"
+            android:textSize="12sp" />
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_margin="2dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_exam_nav_item"
+            android:backgroundTint="@color/exam_question_answered"
+            android:gravity="center"
+            android:padding="4dp"
+            android:text="@string/exam_nav_done"
+            android:textColor="@color/exam_on_badge"
+            android:textSize="12sp" />
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_margin="2dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_exam_nav_item"
+            android:backgroundTint="@color/exam_question_flagged"
+            android:gravity="center"
+            android:padding="4dp"
+            android:text="@string/exam_nav_flag"
+            android:textColor="@color/exam_question_flagged_text"
+            android:textSize="12sp" />
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_margin="2dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_exam_nav_item"
+            android:backgroundTint="@color/lori_surface_container_high"
+            android:gravity="center"
+            android:padding="4dp"
+            android:text="@string/exam_nav_blank"
+            android:textColor="@color/lori_on_surface"
+            android:textSize="12sp" />
+    </LinearLayout>
+
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rvNavigatorGrid"
         android:layout_width="match_parent"

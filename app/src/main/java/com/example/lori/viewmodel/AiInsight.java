@@ -32,10 +32,16 @@ public final class AiInsight {
     public final List<AiRecommendation> recommendations;
     //false = chưa có câu nào được trả lời nên không đủ dữ liệu để nhận xét. Khác "làm đúng hết": hasData = true và không có chỗ yếu
     public final boolean hasData;
+    private final int answered;
 
-    private AiInsight(boolean hasData, String summary, List<WeakRow> weakRows, List<String> patterns,
+    public boolean isComplete(int total) {
+        return total > 0 && answered == total;
+    }
+
+    private AiInsight(int answered, String summary, List<WeakRow> weakRows, List<String> patterns,
                       List<AiRecommendation> recommendations) {
-        this.hasData = hasData;
+        this.answered = answered;
+        this.hasData = answered > 0;
         //Không có dữ liệu thì bỏ phần AI viết: AI không có gì để dựa vào nên dễ nói điều không có căn cứ
         this.summary = hasData ? summary : null;
         this.weakRows = weakRows;
@@ -50,22 +56,23 @@ public final class AiInsight {
             rows.add(new WeakRow(response.title, response.incorrectCount,
                     response.correctCount + response.incorrectCount));
         }
-        boolean hasData = response.correctCount + response.incorrectCount > 0;
-        return new AiInsight(hasData, response.summary, rows, response.patterns, response.recommendations);
+        int answered = response.correctCount + response.incorrectCount;
+        return new AiInsight(answered, response.summary, rows, response.patterns, response.recommendations);
     }
 
     //Mỗi phần của đề còn câu sai là một chỗ yếu; giữ thứ tự Backend trả (phần yếu nhất trước)
     //Backend bỏ câu bỏ trống khỏi parts nên parts rỗng nghĩa là chưa trả lời câu nào
     public static AiInsight fromExam(AiExamAnalysisResponse response) {
         List<WeakRow> rows = new ArrayList<>();
+        int answered = 0;
         if (response.parts != null) {
             for (AiExamAnalysisResponse.PartStat part : response.parts) {
+                answered += part.totalCount;
                 if (part.correctCount < part.totalCount) {
                     rows.add(new WeakRow(part.name, part.totalCount - part.correctCount, part.totalCount));
                 }
             }
         }
-        boolean hasData = response.parts != null && !response.parts.isEmpty();
-        return new AiInsight(hasData, response.summary, rows, response.patterns, response.recommendations);
+        return new AiInsight(answered, response.summary, rows, response.patterns, response.recommendations);
     }
 }

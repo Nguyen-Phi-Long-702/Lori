@@ -203,8 +203,8 @@ public class ExamTakingViewModel extends AndroidViewModel {
                 sectionNumber = SKILL_LISTENING.equals(section.skill) ? ++listeningSections : ++readingSections;
             }
             //Dải số câu của section theo đề (Backend đã xếp câu theo orderIndex tăng dần)
-            int firstNumber = section.questions.get(0).orderIndex;
-            int lastNumber = section.questions.get(section.questions.size() - 1).orderIndex;
+            int firstNumber = items.size() + 1;
+            int lastNumber = items.size() + section.questions.size();
             boolean firstOfSection = true;
             for (ExamDetailResponse.Question question : section.questions) {
                 String instruction = null;
@@ -218,7 +218,7 @@ public class ExamTakingViewModel extends AndroidViewModel {
                     }
                 }
                 ExamQuestionItem.IeltsInfo ielts = toeic ? null : new ExamQuestionItem.IeltsInfo(
-                        section.skill, sectionNumber, question.orderIndex, firstOfSection, firstNumber, lastNumber);
+                        section.skill, sectionNumber, items.size() + 1, firstOfSection, firstNumber, lastNumber);
                 items.add(new ExamQuestionItem(
                         question.id,
                         section.id,

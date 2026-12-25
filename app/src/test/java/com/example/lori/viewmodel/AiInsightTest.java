@@ -97,6 +97,9 @@ public class AiInsightTest {
         AiInsight insight = AiInsight.fromExam(response);
 
         assertTrue(insight.hasData);
+        int answered = response.parts.stream().mapToInt(part -> part.totalCount).sum();
+        assertTrue(insight.isComplete(answered));
+        assertFalse(insight.isComplete(answered + 79));
         assertTrue(insight.weakRows.isEmpty());
         assertEquals("Làm rất tốt", insight.summary);
     }

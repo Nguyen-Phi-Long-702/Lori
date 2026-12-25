@@ -301,6 +301,9 @@ public class ExamTakingViewModelTest {
         assertEquals("READING", reading.ielts.skill);
         assertEquals(1, reading.ielts.sectionNumber);
         assertTrue(reading.ielts.firstOfSection);
+        assertEquals(4, reading.ielts.firstQuestionNumber);
+        assertEquals(4, reading.ielts.lastQuestionNumber);
+        assertEquals(4, reading.ielts.questionNumber);
     }
 
     @Test

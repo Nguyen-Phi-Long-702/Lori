@@ -130,6 +130,9 @@ public class ExamResultFragment extends Fragment {
             return;
         }
         Bundle args = new Bundle();
+        ExamResultResponse result = viewModel.getResult().getValue();
+        if (result == null) return;
+        args.putInt(QuizExamAiInsightFragment.ARG_TOTAL, result.totalQuestions);
         args.putString(QuizExamAiInsightFragment.ARG_SOURCE, QuizExamAiInsightViewModel.SOURCE_EXAM);
         args.putString(QuizExamAiInsightFragment.ARG_RESULT_ID, requireArguments().getString(ARG_RESULT_ID));
         navController.navigate(R.id.action_examResultFragment_to_quizExamAiInsightFragment, args);

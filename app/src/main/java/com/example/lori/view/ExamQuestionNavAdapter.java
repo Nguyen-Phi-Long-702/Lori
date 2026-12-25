@@ -75,15 +75,25 @@ public class ExamQuestionNavAdapter extends RecyclerView.Adapter<ExamQuestionNav
         ExamQuestionItem question = questions.get(position);
         holder.tvNumber.setText(String.valueOf(position + 1));
 
+        boolean current = position == currentPosition;
+        boolean marked = flagged.contains(question.questionId);
+        boolean answered = answers.containsKey(question.questionId);
+        holder.flag.setVisibility(current && marked ? View.VISIBLE : View.GONE);
+        holder.check.setVisibility(answered && (current || marked) ? View.VISIBLE : View.GONE);
+        android.content.Context context = holder.itemView.getContext();
+        holder.tvNumber.setContentDescription((position + 1) + ", "
+                + context.getString(answered ? R.string.exam_nav_done : R.string.exam_nav_blank)
+                + (marked ? ", " + context.getString(R.string.exam_nav_flag) : "")
+                + (current ? ", " + context.getString(R.string.exam_nav_current) : ""));
         @ColorRes int backgroundColor;
         @ColorRes int textColor;
-        if (position == currentPosition) {
+        if (current) {
             backgroundColor = R.color.lori_primary;
             textColor = R.color.lori_on_primary;
-        } else if (flagged.contains(question.questionId)) {
+        } else if (marked) {
             backgroundColor = R.color.exam_question_flagged;
             textColor = R.color.exam_question_flagged_text;
-        } else if (answers.containsKey(question.questionId)) {
+        } else if (answered) {
             backgroundColor = R.color.exam_question_answered;
             textColor = R.color.exam_on_badge;
         } else {
@@ -110,9 +120,13 @@ public class ExamQuestionNavAdapter extends RecyclerView.Adapter<ExamQuestionNav
     //viewholder giữ ô số của một câu
     static class NavViewHolder extends RecyclerView.ViewHolder {
         final TextView tvNumber;
+        final View flag;
+        final View check;
 
         NavViewHolder(@NonNull View itemView) {
             super(itemView);
+            flag = itemView.findViewById(R.id.navFlag);
+            check = itemView.findViewById(R.id.navAnswered);
             tvNumber = itemView.findViewById(R.id.tvQuestionNumber);
         }
     }

@@ -258,7 +258,7 @@
             android:visibility="gone" />
 
         <!-- Khung đoạn văn (Reading): chỉ hiện khi section của câu đang xem có đoạn văn.
-        Mở rộng: chiếm 2 phần (weight) so với 3 phần của trang câu hỏi; thu gọn: chỉ còn thanh tiêu đề.
+        Mở rộng: chiếm 1,25 phần (weight) so với 3 phần của trang câu hỏi; thu gọn: chỉ còn thanh tiêu đề.
         ExamTakingActivity.renderPassage() đổi height/weight khi thu gọn - mở rộng -->
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/layoutExamPassage"
@@ -268,7 +268,7 @@
             android:layout_marginTop="4dp"
             android:layout_marginEnd="16dp"
             android:layout_marginBottom="8dp"
-            android:layout_weight="2"
+            android:layout_weight="1.25"
             android:visibility="gone"
             app:cardBackgroundColor="?attr/colorSurface"
             app:cardCornerRadius="14dp"

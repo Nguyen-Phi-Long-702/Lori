@@ -27,7 +27,8 @@
             android:layout_height="28dp"
             android:layout_marginStart="8dp"
             android:importantForAccessibility="no"
-            android:src="@drawable/ic_feature_chatbot" />
+            android:src="@drawable/ic_feature_chart"
+            app:tint="?attr/colorPrimary" />
 
         <TextView
             android:layout_width="0dp"
