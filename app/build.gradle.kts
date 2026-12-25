@@ -23,6 +23,11 @@ android {
 
     defaultConfig {
         applicationId = "com.example.lori"
+        javaCompileOptions {
+            annotationProcessorOptions {
+                arguments["room.schemaLocation"] = file("schemas").absolutePath
+            }
+        }
         minSdk = 24
         targetSdk = 36
         versionCode = 8

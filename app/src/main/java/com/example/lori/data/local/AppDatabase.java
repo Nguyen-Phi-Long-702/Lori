@@ -43,7 +43,7 @@ import com.example.lori.data.local.entity.WordRelation;
                 UserProgressLocal.class, ChatMessage.class, MyWord.class
         },
         version = 3,
-        exportSchema = false
+        exportSchema = true
 )
 @TypeConverters({Converters.class})
 public abstract class AppDatabase extends RoomDatabase {
