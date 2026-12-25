@@ -58,6 +58,7 @@ public class ImageLearningFragment extends Fragment {
 
     private PreviewView previewView;
     private TextView tvCameraHint;
+    private View captureHint;
     private FloatingActionButton btnShutter;
     private DetectionImageView imageDetection;
     private TextView tvResultTitle;
@@ -76,7 +77,7 @@ public class ImageLearningFragment extends Fragment {
     //Hết thời gian chờ chụp: mở khóa nút chụp và báo lỗi để người học thử lại
     private final Runnable captureTimeout = () -> {
         btnShutter.setEnabled(true);
-        tvCameraHint.setVisibility(View.GONE);
+        hideCameraHint();
         viewModel.showError(R.string.image_error_capture);
     };
 
@@ -115,6 +116,7 @@ public class ImageLearningFragment extends Fragment {
         View layoutLoading = view.findViewById(R.id.layoutImageLoading);
         View layoutResult = view.findViewById(R.id.layoutImageResult);
         previewView = view.findViewById(R.id.previewImage);
+        captureHint = view.findViewById(R.id.tvCaptureHint);
         tvCameraHint = view.findViewById(R.id.tvCameraHint);
         TextView tvOffline = view.findViewById(R.id.tvImageOffline);
         TextView tvError = view.findViewById(R.id.tvImageError);
@@ -317,7 +319,7 @@ public class ImageLearningFragment extends Fragment {
                     if (state.getError() != null) {
                         showCameraHint(R.string.image_camera_unavailable);
                     } else if (state.getType() == CameraState.Type.OPEN) {
-                        tvCameraHint.setVisibility(View.GONE);
+                        hideCameraHint();
                     }
                 });
             } catch (Exception e) {
@@ -335,7 +337,13 @@ public class ImageLearningFragment extends Fragment {
         imageCapture = null;
     }
 
+    private void hideCameraHint() {
+        tvCameraHint.setVisibility(View.GONE);
+        captureHint.setVisibility(View.VISIBLE);
+    }
+
     private void showCameraHint(@StringRes int messageRes) {
+        captureHint.setVisibility(View.GONE);
         tvCameraHint.setText(messageRes);
         tvCameraHint.setVisibility(View.VISIBLE);
     }
@@ -363,7 +371,7 @@ public class ImageLearningFragment extends Fragment {
                     public void onError(@NonNull ImageCaptureException exception) {
                         btnShutter.removeCallbacks(captureTimeout);
                         btnShutter.setEnabled(true);
-                        tvCameraHint.setVisibility(View.GONE);
+                        hideCameraHint();
                         viewModel.showError(R.string.image_error_capture);
                     }
                 });

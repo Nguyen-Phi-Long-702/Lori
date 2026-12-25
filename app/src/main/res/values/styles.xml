@@ -39,4 +39,8 @@
         <item name="trackStopIndicatorSize">0dp</item>
         <item name="indicatorTrackGapSize">0dp</item>
     </style>
+    <style name="ShapeAppearanceOverlay.Lori.Circle" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">50%</item>
+    </style>
 </resources>

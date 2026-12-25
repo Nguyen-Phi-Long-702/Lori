@@ -79,8 +79,10 @@
                     android:layout_height="wrap_content"
                     android:layout_gravity="center"
                     android:gravity="center"
-                    android:padding="24dp"
-                    android:textColor="?attr/colorOnSurfaceVariant"
+                    android:layout_margin="16dp"
+                    android:background="@drawable/bg_camera_hint"
+                    android:padding="16dp"
+                    android:textColor="@color/white"
                     android:textSize="13sp"
                     android:visibility="gone"
                     tools:text="@string/image_camera_unavailable" />
@@ -110,6 +112,7 @@
                 android:visibility="gone" />
 
             <TextView
+                android:id="@+id/tvCaptureHint"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="16dp"
@@ -123,6 +126,8 @@
             <FrameLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:clipChildren="false"
+                android:clipToPadding="false"
                 android:padding="16dp">
 
                 <com.google.android.material.button.MaterialButton
@@ -140,6 +145,7 @@
                     android:layout_height="wrap_content"
                     android:layout_gravity="center"
                     android:contentDescription="@string/cd_image_capture"
+                    app:shapeAppearanceOverlay="@style/ShapeAppearanceOverlay.Lori.Circle"
                     app:srcCompat="@drawable/ic_feature_camera"
                     app:tint="?attr/colorOnPrimaryContainer" />
             </FrameLayout>
