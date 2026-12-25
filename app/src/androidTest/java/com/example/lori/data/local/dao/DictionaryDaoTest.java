@@ -13,6 +13,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4;
 import com.example.lori.data.local.AppDatabase;
 import com.example.lori.data.local.entity.Definition;
 import com.example.lori.data.local.entity.DictionaryDefinition;
+import com.example.lori.data.local.entity.DictionarySuggestion;
 import com.example.lori.data.local.entity.DictionaryWord;
 import com.example.lori.data.local.entity.WordDefinition;
 import com.example.lori.data.local.entity.WordPronunciation;
@@ -78,7 +79,7 @@ public class DictionaryDaoTest {
                 newWord(3, "sad")
         ));
 
-        List<DictionaryWord> result = dictionaryDao.searchByPrefix("hap");
+        List<DictionarySuggestion> result = dictionaryDao.searchByPrefix("hap");
 
         //Chỉ các từ bắt đầu bằng prefix hap được trả về
         assertEquals(2, result.size());
@@ -91,11 +92,11 @@ public class DictionaryDaoTest {
                 newWord(2, "c_t")
         ));
 
-        List<DictionaryWord> result = dictionaryDao.searchByPrefix("c\\_t");
+        List<DictionarySuggestion> result = dictionaryDao.searchByPrefix("c\\_t");
 
         //Dấu _ đã escape chỉ khớp đúng ký tự _, không khớp chữ cái bất kỳ
         assertEquals(1, result.size());
-        assertEquals("c_t", result.get(0).word);
+        assertEquals("c_t", result.get(0).word.word);
     }
 
     @Test
@@ -121,6 +122,7 @@ public class DictionaryDaoTest {
         wd.example = "I eat an apple";
         dictionaryDao.insertWordDefinitions(Collections.singletonList(wd));
 
+        assertEquals(def.definition, dictionaryDao.searchByPrefix("app").get(0).meaning);
         List<DictionaryDefinition> results = dictionaryDao.getDefinitions(1);
 
         //Kiểm tra join lấy đúng nghĩa, từ loại và ví dụ của từ vựng

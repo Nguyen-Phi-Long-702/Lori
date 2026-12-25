@@ -9,6 +9,7 @@ import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.lori.R;
+import com.example.lori.data.local.entity.DictionarySuggestion;
 import com.example.lori.data.local.entity.DictionaryWord;
 
 import java.util.ArrayList;
@@ -21,7 +22,7 @@ public class DictionaryAdapter extends RecyclerView.Adapter<DictionaryAdapter.Di
         void onWordClick(DictionaryWord word);
     }
 
-    private List<DictionaryWord> results = new ArrayList<>();
+    private List<DictionarySuggestion> results = new ArrayList<>();
     private final OnWordClickListener listener;
 
     public DictionaryAdapter(OnWordClickListener listener) {
@@ -29,7 +30,7 @@ public class DictionaryAdapter extends RecyclerView.Adapter<DictionaryAdapter.Di
     }
 
     //Cập nhật danh sách kết quả và refresh recyclerview
-    public void setResults(List<DictionaryWord> newResults) {
+    public void setResults(List<DictionarySuggestion> newResults) {
         this.results = newResults != null ? newResults : new ArrayList<>();
         notifyDataSetChanged();
     }
@@ -44,7 +45,10 @@ public class DictionaryAdapter extends RecyclerView.Adapter<DictionaryAdapter.Di
 
     @Override
     public void onBindViewHolder(@NonNull DictionaryViewHolder holder, int position) {
-        DictionaryWord word = results.get(position);
+        DictionarySuggestion suggestion = results.get(position);
+        DictionaryWord word = suggestion.word;
+        holder.tvMeaning.setText(suggestion.meaning);
+        holder.tvMeaning.setVisibility(android.text.TextUtils.isEmpty(suggestion.meaning) ? View.GONE : View.VISIBLE);
         holder.tvWord.setText(word.word);
         //Trả sự kiện chọn từ về fragment thông qua callback
         holder.itemView.setOnClickListener(v -> {
@@ -60,9 +64,11 @@ public class DictionaryAdapter extends RecyclerView.Adapter<DictionaryAdapter.Di
     //viewholder giữ các thành phần giao diện của một dòng kết quả
     static class DictionaryViewHolder extends RecyclerView.ViewHolder {
         final TextView tvWord;
+        final TextView tvMeaning;
 
         DictionaryViewHolder(@NonNull View itemView) {
             super(itemView);
+            tvMeaning = itemView.findViewById(R.id.tvSuggestionMeaning);
             tvWord = itemView.findViewById(R.id.tvDictionaryWord);
         }
     }

@@ -28,14 +28,15 @@
 
             <TextView
                 android:id="@+id/tvTopicDetail"
+                android:textAppearance="@style/TextAppearance.Lori.Title"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:layout_marginStart="8dp"
                 android:maxLines="1"
                 android:ellipsize="end"
-                android:textSize="14sp"
-                android:textColor="?attr/colorOnSurfaceVariant"
+                android:textSize="18sp"
+                android:textColor="?attr/colorOnSurface"
                 tools:text="Chủ đề: Gia đình" />
 
         </LinearLayout>
@@ -68,13 +69,15 @@
 
             <ImageButton
                 android:id="@+id/btnSpeakDetail"
+                android:foreground="?attr/selectableItemBackgroundBorderless"
+                android:backgroundTint="?attr/colorPrimaryContainer"
                 android:layout_width="48dp"
                 android:layout_height="48dp"
                 android:layout_marginTop="12dp"
-                android:background="?attr/selectableItemBackgroundBorderless"
+                android:background="@drawable/bg_exam_audio_play"
                 android:src="@drawable/ic_speaker"
                 android:contentDescription="@string/cd_speak"
-                app:tint="?attr/colorPrimary" />
+                app:tint="?attr/colorOnPrimaryContainer" />
 
         </LinearLayout>
 
@@ -87,6 +90,8 @@
 
             <TextView
                 android:id="@+id/tvMeaningDetail"
+                android:textIsSelectable="true"
+                android:lineSpacingExtra="4dp"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:padding="20dp"

@@ -53,7 +53,13 @@ public class WordDetailFragment extends Fragment {
         MaterialButton btnStartQuiz = view.findViewById(R.id.btnStartQuiz);
 
         tvWord.setText(word);
-        tvMeaning.setText(meaning);
+        android.text.SpannableString formatted = new android.text.SpannableString(meaning == null ? "" : meaning);
+        java.util.regex.Matcher labels = java.util.regex.Pattern.compile("(?m)^\\d+\\. \\([^)]+\\)").matcher(formatted);
+        while (labels.find()) {
+            formatted.setSpan(new android.text.style.StyleSpan(android.graphics.Typeface.BOLD),
+                    labels.start(), labels.end(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        }
+        tvMeaning.setText(formatted);
         tvTopic.setText(topicId == NO_TOPIC ? topicName
                 : getString(R.string.word_detail_topic_label_format, topicName));
 

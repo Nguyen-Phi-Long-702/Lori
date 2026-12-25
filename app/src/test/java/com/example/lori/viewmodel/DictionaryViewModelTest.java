@@ -52,7 +52,7 @@ public class DictionaryViewModelTest {
     @Test
     public void clearAfterQueryFinishes_ignoresQueuedResult() throws InterruptedException {
         when(dictionaryDao.searchByPrefix("cat")).thenReturn(Collections.singletonList(
-                new com.example.lori.data.local.entity.DictionaryWord()));
+                new com.example.lori.data.local.entity.DictionarySuggestion()));
         viewModel.search("cat");
         Runnable result = callbacks.poll(3, TimeUnit.SECONDS);
         viewModel.search("");

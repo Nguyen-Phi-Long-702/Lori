@@ -331,7 +331,7 @@
     <string name="exam_submit_retry_button">Nộp lại</string>
     <string name="exam_submit_error_close">Đóng</string>
     <string name="exam_exit_title">Thoát bài thi?</string>
-    <string name="exam_exit_message">Các câu bạn đã trả lời sẽ không được lưu.</string>
+    <string name="exam_exit_message">Câu trả lời sẽ không được lưu.</string>
     <string name="exam_exit_continue">Tiếp tục làm</string>
     <string name="exam_exit_confirm">Thoát</string>
     <string name="exam_taking_error_empty">Đề thi này chưa có câu hỏi</string>
@@ -581,7 +581,7 @@
     <string name="my_words_delete_message_format">Xóa \"%1$s\" khỏi Từ vựng của tôi? Bạn có thể lưu lại từ này ở mục Nhận diện ảnh.</string>
     <string name="my_words_delete_cancel">Hủy</string>
     <string name="my_words_delete_confirm">Xóa</string>
-    <string name="my_words_empty">Bạn chưa lưu từ nào. Hãy chụp ảnh ở mục Nhận diện ảnh rồi lưu các từ vào đây</string>
+    <string name="my_words_empty">Bạn chưa lưu từ nào. Hãy chụp ảnh để thêm từ mới.</string>
 
     <!-- Hội thoại luyện tập (Tuần 14): tên tình huống và vai của AI -->
     <string name="ai_conversation_mode_restaurant">Nhà hàng</string>
@@ -654,4 +654,18 @@
     <string name="password_rule">Ít nhất 8 ký tự</string>
     <string name="settings_logout_prompt">Đăng xuất khỏi tài khoản này?</string>
     <string name="home_lookup">Tra từ hoặc dịch câu</string>
+    <string name="dictionary_recent">Từ vừa tra</string>
+    <string name="dictionary_sample">deadline</string>
+    <string name="dictionary_try_sample">Tra thử “deadline”</string>
+    <string name="topic_search">Tìm chủ đề</string>
+    <string name="search_no_match">Không có kết quả phù hợp.</string>
+    <string name="translate_sample_en">Could you show me the way to the station?</string>
+    <string name="translate_sample_vi">Bạn chỉ đường đến nhà ga giúp mình được không?</string>
+    <string name="sentence_sample">She work in a bank.</string>
+    <string name="chat_sample">Khi nào dùng “since” và “for”?</string>
+    <string name="quiz_translation_marker">nghĩa là</string>
+    <string name="my_words_review">Ôn tập</string>
+    <string name="my_words_reveal">Xem nghĩa</string>
+    <string name="my_words_next">Từ tiếp theo</string>
+    <string name="my_words_search">Tìm từ hoặc nghĩa</string>
 </resources>

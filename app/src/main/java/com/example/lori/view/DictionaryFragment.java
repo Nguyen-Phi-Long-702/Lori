@@ -3,9 +3,7 @@ package com.example.lori.view;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
-import android.text.Editable;
 import android.text.TextUtils;
-import android.text.TextWatcher;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -25,6 +23,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.example.lori.R;
 import com.example.lori.utils.ExpFormatter;
 import com.example.lori.data.local.entity.DictionaryDefinition;
+import com.example.lori.data.local.entity.DictionarySuggestion;
 import com.example.lori.data.local.entity.DictionaryWord;
 import com.example.lori.viewmodel.DictionaryViewModel;
 import com.example.lori.viewmodel.DictionaryWordDetail;
@@ -72,18 +71,10 @@ public class DictionaryFragment extends Fragment {
 
         btnClear.setOnClickListener(v -> etSearch.setText(""));
 
-        etSearch.addTextChangedListener(new TextWatcher() {
-            @Override
-            public void beforeTextChanged(CharSequence s, int start, int count, int after) { }
-
-            @Override
-            public void onTextChanged(CharSequence s, int start, int before, int count) { }
-
-            @Override
-            public void afterTextChanged(Editable s) {
-                scheduleSearch(s.toString());
-            }
-        });
+        TextChanges.listen(etSearch, this::scheduleSearch);
+        view.findViewById(R.id.btnDictionarySample).setOnClickListener(v ->
+                etSearch.setText(R.string.dictionary_sample));
+        scheduleSearch("");
 
         viewModel.getSearchResults().observe(getViewLifecycleOwner(), this::onSearchResultsChanged);
         viewModel.getWordDetail().observe(getViewLifecycleOwner(), this::onWordDetailLoaded);
@@ -104,14 +95,22 @@ public class DictionaryFragment extends Fragment {
         if (pendingSearch != null) {
             debounceHandler.removeCallbacks(pendingSearch);
         }
+        if (query.trim().isEmpty()) {
+            viewModel.search("");
+            return;
+        }
         pendingSearch = () -> viewModel.search(query);
         debounceHandler.postDelayed(pendingSearch, SEARCH_DEBOUNCE_MS);
     }
 
     //Cập nhật danh sách kết quả và thông báo "không tìm thấy" khi cần
-    private void onSearchResultsChanged(List<DictionaryWord> results) {
+    private void onSearchResultsChanged(List<DictionarySuggestion> results) {
         adapter.setResults(results);
         String currentQuery = etSearch.getText().toString().trim();
+        boolean recent = currentQuery.isEmpty() && results != null && !results.isEmpty();
+        requireView().findViewById(R.id.tvRecentWords).setVisibility(recent ? View.VISIBLE : View.GONE);
+        requireView().findViewById(R.id.btnDictionarySample).setVisibility(
+                currentQuery.isEmpty() && !recent ? View.VISIBLE : View.GONE);
         boolean showEmpty = !currentQuery.isEmpty() && results != null && results.isEmpty();
         tvEmpty.setVisibility(showEmpty ? View.VISIBLE : View.GONE);
         if (showEmpty) {
@@ -176,6 +175,13 @@ public class DictionaryFragment extends Fragment {
             sb.append("\n\n").append(getString(R.string.dictionary_antonyms_label, TextUtils.join(", ", detail.antonyms)));
         }
         return sb.toString();
+    }
+
+    @Override
+    public void onDestroyView() {
+        debounceHandler.removeCallbacksAndMessages(null);
+        pendingSearch = null;
+        super.onDestroyView();
     }
 
     @Override

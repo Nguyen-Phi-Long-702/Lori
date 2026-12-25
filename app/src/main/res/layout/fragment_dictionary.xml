@@ -82,6 +82,25 @@
     </LinearLayout>
 
     <TextView
+        android:id="@+id/tvRecentWords"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:padding="16dp"
+        android:drawablePadding="8dp"
+        app:drawableStartCompat="@drawable/ic_history"
+        app:drawableTint="?attr/colorPrimary"
+        android:gravity="center_vertical"
+        android:text="@string/dictionary_recent"
+        android:visibility="gone" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnDictionarySample"
+        style="@style/Widget.Material3.Button.TextButton"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/dictionary_try_sample" />
+
+    <TextView
         android:id="@+id/tvDictionaryEmpty"
         style="@style/Widget.Lori.StateEmpty"
         android:layout_width="match_parent"

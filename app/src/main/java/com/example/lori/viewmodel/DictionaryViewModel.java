@@ -9,6 +9,7 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
 import com.example.lori.data.local.AppDatabase;
+import com.example.lori.data.local.entity.DictionarySuggestion;
 import com.example.lori.data.local.entity.DictionaryWord;
 import com.example.lori.data.local.entity.WordPronunciation;
 
@@ -26,7 +27,8 @@ public class DictionaryViewModel extends AndroidViewModel {
     private int queryVersion;
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
 
-    private final MutableLiveData<List<DictionaryWord>> searchResults = new MutableLiveData<>();
+    private final List<DictionarySuggestion> recent = new ArrayList<>();
+    private final MutableLiveData<List<DictionarySuggestion>> searchResults = new MutableLiveData<>();
     private final MutableLiveData<DictionaryWordDetail> wordDetail = new MutableLiveData<>();
 
     public DictionaryViewModel(@NonNull Application application) {
@@ -46,13 +48,13 @@ public class DictionaryViewModel extends AndroidViewModel {
         int version = ++queryVersion;
         String normalized = query == null ? "" : query.trim().toLowerCase(Locale.ENGLISH);
         if (normalized.isEmpty()) {
-            searchResults.setValue(new ArrayList<>());
+            searchResults.setValue(new ArrayList<>(recent));
             return;
         }
         //Escape % _ \ để ký tự người dùng gõ chỉ khớp đúng ký tự đó, không thành ký tự đại diện
         String escaped = normalized.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_");
         executor.execute(() -> {
-            List<DictionaryWord> result = db.dictionaryDao().searchByPrefix(escaped);
+            List<DictionarySuggestion> result = db.dictionaryDao().searchByPrefix(escaped);
             mainExecutor.execute(() -> {
                 if (version == queryVersion) {
                     searchResults.setValue(result);
@@ -63,6 +65,16 @@ public class DictionaryViewModel extends AndroidViewModel {
 
     //Tải toàn bộ chi tiết của 1 từ (định nghĩa, phát âm, đồng nghĩa, trái nghĩa) trước khi điều hướng sang WordDetailFragment.
     public void loadWordDetail(DictionaryWord word) {
+        List<DictionarySuggestion> results = searchResults.getValue();
+        if (results != null) {
+            for (DictionarySuggestion item : results) {
+                if (item.word.id != word.id) continue;
+                recent.removeIf(previous -> previous.word.id == word.id);
+                recent.add(0, item);
+                if (recent.size() > 5) recent.remove(recent.size() - 1);
+                break;
+            }
+        }
         executor.execute(() -> {
             List<WordPronunciation> pronunciations = db.dictionaryDao().getPronunciations(word.id);
             String ipa = pronunciations.isEmpty() ? null : pronunciations.get(0).ipa;
@@ -82,7 +94,7 @@ public class DictionaryViewModel extends AndroidViewModel {
     }
 
     public LiveData<Integer> getWordCount() { return db.dictionaryDao().countEnglishWords(); }
-    public LiveData<List<DictionaryWord>> getSearchResults() { return searchResults; }
+    public LiveData<List<DictionarySuggestion>> getSearchResults() { return searchResults; }
     public LiveData<DictionaryWordDetail> getWordDetail() { return wordDetail; }
 
     @Override

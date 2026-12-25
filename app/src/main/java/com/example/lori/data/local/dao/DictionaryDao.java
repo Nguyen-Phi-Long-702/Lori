@@ -7,6 +7,7 @@ import androidx.room.Query;
 
 import com.example.lori.data.local.entity.Definition;
 import com.example.lori.data.local.entity.DictionaryDefinition;
+import com.example.lori.data.local.entity.DictionarySuggestion;
 import com.example.lori.data.local.entity.DictionaryWord;
 import com.example.lori.data.local.entity.WordDefinition;
 import com.example.lori.data.local.entity.WordPronunciation;
@@ -44,8 +45,11 @@ public interface DictionaryDao {
     DictionaryWord getExactWord(String word);
 
     //Tìm các từ tiếng Anh bắt đầu bằng chuỗi được nhập (đã escape %, _, \ bằng \), tối đa 50 kết quả
-    @Query("SELECT * FROM words WHERE lang_code = 'en' AND word LIKE :prefix || '%' ESCAPE '\\' ORDER BY word LIMIT 50")
-    List<DictionaryWord> searchByPrefix(String prefix);
+    @Query("SELECT w.*, (SELECT d.definition FROM word_definitions wd " +
+            "JOIN definitions d ON d.id = wd.definition_id WHERE wd.word_id = w.id " +
+            "ORDER BY wd.id LIMIT 1) AS meaning FROM words w " +
+            "WHERE w.lang_code = 'en' AND w.word LIKE :prefix || '%' ESCAPE '\\' ORDER BY word LIMIT 50")
+    List<DictionarySuggestion> searchByPrefix(String prefix);
 
     //Lấy toàn bộ thông tin phát âm của một từ, phiên âm IPA dạng /.../ xếp trước cách viết như "kăt"
     @Query("SELECT * FROM pronunciations WHERE word_id = :wordId ORDER BY ipa LIKE '/%' DESC, id")
