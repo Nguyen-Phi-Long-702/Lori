@@ -2,7 +2,9 @@
 <androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:clipToPadding="false"
+    android:paddingBottom="32dp">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -22,13 +24,11 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content">
 
-                <ImageView
+                <com.example.lori.view.AvatarView
+                    android:id="@+id/profileAvatar"
                     android:layout_width="72dp"
                     android:layout_height="72dp"
-                    android:layout_gravity="center"
-                    android:src="@drawable/ic_nav_profile"
-                    android:contentDescription="@null"
-                    app:tint="?attr/colorPrimary" />
+                    android:layout_gravity="center" />
 
                 <ImageButton
                     android:id="@+id/btnOpenSettings"
@@ -71,8 +71,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="6dp"
                 android:layout_weight="1"
-                app:cardCornerRadius="16dp"
-                app:cardElevation="2dp">
+                app:cardCornerRadius="16dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -85,7 +84,7 @@
                         android:id="@+id/tvCurrentStreak"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="0"
+                        android:text="@string/home_count_placeholder"
                         android:textSize="22sp"
                         android:textStyle="bold"
                         android:textColor="?attr/colorOnSurface" />
@@ -105,8 +104,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="6dp"
                 android:layout_weight="1"
-                app:cardCornerRadius="16dp"
-                app:cardElevation="2dp">
+                app:cardCornerRadius="16dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -119,7 +117,7 @@
                         android:id="@+id/tvBestStreak"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="0"
+                        android:text="@string/home_count_placeholder"
                         android:textSize="22sp"
                         android:textStyle="bold"
                         android:textColor="?attr/colorOnSurface" />

@@ -97,13 +97,13 @@
                         android:textColor="?attr/colorTertiary" />
                 </LinearLayout>
 
-                <TextView
+                <ImageView
                     android:id="@+id/tvPremiumChevron"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="›"
-                    android:textSize="18sp"
-                    android:textColor="?attr/colorOnSurfaceVariant" />
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
+                    android:src="@drawable/ic_action_chevron_right"
+                    android:contentDescription="@null"
+                    app:tint="?attr/colorOnSurfaceVariant" />
             </LinearLayout>
 
             <LinearLayout
@@ -148,12 +148,12 @@
                         android:textColor="?attr/colorOnSurfaceVariant" />
                 </LinearLayout>
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="›"
-                    android:textSize="18sp"
-                    android:textColor="?attr/colorOnSurfaceVariant" />
+                <ImageView
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
+                    android:src="@drawable/ic_action_chevron_right"
+                    android:contentDescription="@null"
+                    app:tint="?attr/colorOnSurfaceVariant" />
             </LinearLayout>
 
             <LinearLayout
@@ -198,12 +198,12 @@
                         android:textColor="?attr/colorOnSurfaceVariant" />
                 </LinearLayout>
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="›"
-                    android:textSize="18sp"
-                    android:textColor="?attr/colorOnSurfaceVariant" />
+                <ImageView
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
+                    android:src="@drawable/ic_action_chevron_right"
+                    android:contentDescription="@null"
+                    app:tint="?attr/colorOnSurfaceVariant" />
             </LinearLayout>
 
             <LinearLayout
@@ -221,7 +221,7 @@
                     android:layout_width="26dp"
                     android:layout_height="26dp"
                     android:src="@drawable/ic_settings_logout"
-                    app:tint="?attr/colorOnSurfaceVariant"
+                    app:tint="?attr/colorError"
                     android:contentDescription="@null" />
 
                 <LinearLayout
@@ -237,7 +237,7 @@
                         android:text="@string/settings_logout_title"
                         android:textSize="14.5sp"
                         android:textStyle="bold"
-                        android:textColor="?attr/colorOnSurface" />
+                        android:textColor="?attr/colorError" />
 
                     <TextView
                         android:layout_width="wrap_content"
@@ -442,12 +442,7 @@
                         tools:text="0 KB đã sử dụng" />
                 </LinearLayout>
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="›"
-                    android:textSize="18sp"
-                    android:textColor="?attr/colorOnSurfaceVariant" />
+
             </LinearLayout>
 
             <LinearLayout
@@ -494,12 +489,12 @@
                         tools:text="Phiên bản 1.0" />
                 </LinearLayout>
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="›"
-                    android:textSize="18sp"
-                    android:textColor="?attr/colorOnSurfaceVariant" />
+                <ImageView
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
+                    android:src="@drawable/ic_action_chevron_right"
+                    android:contentDescription="@null"
+                    app:tint="?attr/colorOnSurfaceVariant" />
             </LinearLayout>
 
         </LinearLayout>

@@ -58,6 +58,8 @@ public class ProfileFragment extends Fragment {
         viewModel.getBestStreak().observe(getViewLifecycleOwner(),
                 streak -> tvBestStreak.setText(String.valueOf(streak)));
         //Có tên tài khoản thì chào theo tên; chưa có (ngoại tuyến) thì giữ lời chào chung
+        AvatarView avatar = view.findViewById(R.id.profileAvatar);
+        viewModel.getDisplayName().observe(getViewLifecycleOwner(), name -> avatar.bind(name, viewModel.getAvatarUrl()));
         viewModel.getDisplayName().observe(getViewLifecycleOwner(), name -> tvGreeting.setText(
                 name == null || name.trim().isEmpty()
                         ? getString(R.string.profile_greeting)

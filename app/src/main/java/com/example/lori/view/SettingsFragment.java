@@ -67,7 +67,12 @@ public class SettingsFragment extends Fragment {
 
         //Đăng xuất: còn tiến trình chưa đồng bộ thì hỏi lại; đăng xuất xong về màn Đăng nhập, xóa hết các màn trước
         AuthViewModel authViewModel = new ViewModelProvider(this).get(AuthViewModel.class);
-        view.findViewById(R.id.rowLogout).setOnClickListener(v -> authViewModel.requestLogout());
+        view.findViewById(R.id.rowLogout).setOnClickListener(v ->
+                new MaterialAlertDialogBuilder(requireContext())
+                        .setTitle(R.string.settings_logout_prompt)
+                        .setNegativeButton(R.string.settings_logout_unsynced_cancel, null)
+                        .setPositiveButton(R.string.settings_logout_title, (dialog, which) -> authViewModel.requestLogout())
+                        .show());
         authViewModel.getLogoutWarning().observe(getViewLifecycleOwner(), warning -> {
             if (Boolean.TRUE.equals(warning)) {
                 authViewModel.consumeLogoutWarning();
@@ -95,6 +100,11 @@ public class SettingsFragment extends Fragment {
             view.findViewById(R.id.rowPremium).setClickable(!premium);
             view.findViewById(R.id.tvPremiumChevron).setVisibility(premium ? View.GONE : View.VISIBLE);
         });
+        for (int id : new int[]{R.id.switchNotification, R.id.switchSound, R.id.switchDarkMode}) {
+            MaterialSwitch toggle = view.findViewById(id);
+            View row = (View) toggle.getParent();
+            row.setOnClickListener(v -> toggle.performClick());
+        }
         setupCacheRow(view);
         setupAboutRow(view);
     }

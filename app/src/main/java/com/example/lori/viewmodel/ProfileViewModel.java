@@ -47,6 +47,10 @@ public class ProfileViewModel extends AndroidViewModel {
     //Streak do Backend tính (cùng nguồn với Trang chủ); null = chưa tải được (chưa gọi hoặc ngoại tuyến)
     private final MutableLiveData<UserStatsResponse> stats = new MutableLiveData<>();
     //Tên hiển thị của tài khoản; null = chưa biết (giao diện giữ lời chào chung)
+    private String avatarUrl;
+
+    public String getAvatarUrl() { return avatarUrl; }
+
     private final MutableLiveData<String> displayName = new MutableLiveData<>();
 
     public ProfileViewModel(@NonNull Application application) {
@@ -79,6 +83,7 @@ public class ProfileViewModel extends AndroidViewModel {
         });
         AccountSupport.observeOnce(userRepository.me(), result -> {
             if (result.isSuccess() && result.getData() != null) {
+                avatarUrl = result.getData().avatarUrl;
                 displayName.setValue(result.getData().displayName);
             }
         });
