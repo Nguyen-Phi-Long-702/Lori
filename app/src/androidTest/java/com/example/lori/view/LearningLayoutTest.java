@@ -1,13 +1,17 @@
 package com.example.lori.view;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
 import android.content.Context;
 import android.content.res.Configuration;
+import android.graphics.drawable.GradientDrawable;
 import android.view.ContextThemeWrapper;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.RadioGroup;
 import android.widget.TextView;
@@ -18,14 +22,20 @@ import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
 
 import com.example.lori.R;
+import com.example.lori.data.local.entity.Topic;
 import com.example.lori.data.remote.dto.ExamResultDetailResponse.Item;
+import com.example.lori.viewmodel.ChatItem;
 import com.example.lori.viewmodel.ExamReviewRow;
+import com.google.android.material.button.MaterialButton;
 import com.google.android.material.card.MaterialCardView;
+import com.google.android.material.textfield.TextInputLayout;
 
 import org.junit.Test;
 import org.junit.runner.RunWith;
 
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 
 @RunWith(AndroidJUnit4.class)
@@ -107,6 +117,88 @@ public class LearningLayoutTest {
             assertEquals(View.VISIBLE, holder.tvPassage.getVisibility());
             holder.passageToggle.performClick();
             assertEquals(View.GONE, holder.tvPassage.getVisibility());
+        });
+    }
+
+    @Test
+    public void levelAndRewardLabelsAreReadableInBothThemes() {
+        InstrumentationRegistry.getInstrumentation().runOnMainSync(() -> {
+            for (int mode : new int[]{Configuration.UI_MODE_NIGHT_NO, Configuration.UI_MODE_NIGHT_YES}) {
+                Context context = themedContext(mode);
+                FrameLayout parent = new FrameLayout(context);
+                LayoutInflater inflater = LayoutInflater.from(context);
+                View home = inflater.inflate(R.layout.fragment_home, parent, false);
+                View quiz = inflater.inflate(R.layout.fragment_quiz, parent, false);
+                View exam = inflater.inflate(R.layout.fragment_exam_result, parent, false);
+                for (TextView badge : new TextView[]{home.findViewById(R.id.tvLevelBadge), home.findViewById(R.id.tvExpGain),
+                        quiz.findViewById(R.id.tvQuizEarned), exam.findViewById(R.id.tvExamEarned)}) {
+                    GradientDrawable background = (GradientDrawable) badge.getBackground();
+                    assertSurface(badge, background.getColor().getDefaultColor(), mode);
+                }
+            }
+        });
+    }
+
+    @Test
+    public void topicCompletionDoesNotChangeCardHeight() {
+        InstrumentationRegistry.getInstrumentation().runOnMainSync(() -> {
+            Context context = themedContext(Configuration.UI_MODE_NIGHT_YES);
+            Topic topic = new Topic();
+            topic.id = 6;
+            topic.nameVi = "Hobbies";
+            TopicAdapter adapter = new TopicAdapter(null);
+            adapter.setTopics(Collections.singletonList(topic));
+            TopicAdapter.TopicViewHolder holder = adapter.onCreateViewHolder(new FrameLayout(context), 0);
+            int width = View.MeasureSpec.makeMeasureSpec(Math.round(160 * context.getResources()
+                    .getDisplayMetrics().density), View.MeasureSpec.EXACTLY);
+            adapter.onBindViewHolder(holder, 0);
+            assertEquals(View.GONE, holder.ivTopicStatus.getVisibility());
+            holder.itemView.measure(width, 0);
+            int height = holder.itemView.getMeasuredHeight();
+            adapter.setCompletedTopicIds(Collections.singleton(topic.id));
+            adapter.onBindViewHolder(holder, 0);
+            assertEquals(View.VISIBLE, holder.ivTopicStatus.getVisibility());
+            holder.itemView.measure(width, 0);
+            assertEquals(height, holder.itemView.getMeasuredHeight());
+        });
+    }
+
+    @Test
+    public void translationSampleCanBeClearedWithoutFocus() {
+        InstrumentationRegistry.getInstrumentation().runOnMainSync(() -> {
+            Context context = themedContext(Configuration.UI_MODE_NIGHT_NO);
+            View screen = LayoutInflater.from(context).inflate(R.layout.fragment_translate, new FrameLayout(context), false);
+            TextInputLayout layout = screen.findViewById(R.id.layoutTranslateInput);
+            EditText input = screen.findViewById(R.id.etTranslateInput);
+            TextView sample = screen.findViewById(R.id.btnSample);
+            TextChanges.suggest(input, sample);
+            TextChanges.bindClearIcon(input, layout);
+            assertFalse(layout.isEndIconVisible());
+            sample.performClick();
+            assertFalse(input.hasFocus());
+            assertTrue(layout.isEndIconVisible());
+            layout.findViewById(com.google.android.material.R.id.text_input_end_icon).performClick();
+            assertEquals(0, input.length());
+            assertFalse(layout.isEndIconVisible());
+            assertEquals(View.VISIBLE, sample.getVisibility());
+        });
+    }
+
+    @Test
+    public void onlyGreetingsHideChatActions() {
+        InstrumentationRegistry.getInstrumentation().runOnMainSync(() -> {
+            Context context = themedContext(Configuration.UI_MODE_NIGHT_NO);
+            AiChatAdapter adapter = new AiChatAdapter(context);
+            adapter.submitList(Arrays.asList(new ChatItem(1, ChatItem.TYPE_GREETING, "Hello", false),
+                    new ChatItem(2, ChatItem.TYPE_BOT, "Hello", false)));
+            AiChatAdapter.BotViewHolder holder = (AiChatAdapter.BotViewHolder) adapter.onCreateViewHolder(
+                    new FrameLayout(context), adapter.getItemViewType(0));
+            adapter.onBindViewHolder(holder, 0);
+            assertEquals(View.GONE, holder.actions.getVisibility());
+            adapter.onBindViewHolder(holder, 1);
+            assertEquals(View.VISIBLE, holder.actions.getVisibility());
+            MaterialButton copy = holder.itemView.findViewById(R.id.btnCopyText);
+            assertNotNull(copy.getIcon());
         });
     }
 
