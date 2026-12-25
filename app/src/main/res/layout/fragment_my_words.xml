@@ -66,7 +66,6 @@
             android:layout_height="wrap_content"
             android:layout_marginHorizontal="16dp"
             android:layout_marginVertical="8dp"
-            android:hint="@string/my_words_search"
             app:startIconDrawable="@drawable/ic_action_search"
             app:endIconMode="clear_text">
 
@@ -74,6 +73,7 @@
                 android:id="@+id/etWordSearch"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:hint="@string/my_words_search"
                 android:imeOptions="actionSearch"
                 android:inputType="text"
                 android:maxLines="1" />
