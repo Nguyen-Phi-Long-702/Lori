@@ -118,8 +118,7 @@ public class AiConversationChatFragment extends Fragment {
         viewModel.getItems().observe(getViewLifecycleOwner(), items ->
                 adapter.submitList(items, () -> layoutManager.scrollToPositionWithOffset(items.size() - 1, 0)));
 
-        viewModel.getSendEnabled().observe(getViewLifecycleOwner(), enabled ->
-                btnSend.setEnabled(Boolean.TRUE.equals(enabled)));
+        InputAction.bind(getViewLifecycleOwner(), etInput, btnSend, viewModel.getSendEnabled());
         //Chưa nói câu nào, đang chờ AI hoặc mất mạng thì chưa kết thúc được
         viewModel.getFinishEnabled().observe(getViewLifecycleOwner(), enabled ->
                 btnFinish.setEnabled(Boolean.TRUE.equals(enabled)));

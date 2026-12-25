@@ -49,6 +49,10 @@ public class AiChatFragment extends Fragment {
         EditText etInput = view.findViewById(R.id.etAiChatInput);
         MaterialButton btnSend = view.findViewById(R.id.btnAiChatSend);
         TextView tvOffline = view.findViewById(R.id.tvAiChatOffline);
+        View retry = view.findViewById(R.id.btnRetryChat);
+        retry.setOnClickListener(v -> viewModel.retry());
+        viewModel.getSendEnabled().observe(getViewLifecycleOwner(), enabled ->
+                retry.setEnabled(Boolean.TRUE.equals(enabled)));
         TextView tvError = view.findViewById(R.id.tvAiChatError);
 
         AiChatAdapter adapter = new AiChatAdapter(requireContext());
@@ -84,12 +88,12 @@ public class AiChatFragment extends Fragment {
                     layoutManager.scrollToPositionWithOffset(anchor, 0);
                 }));
 
-        viewModel.getSendEnabled().observe(getViewLifecycleOwner(), enabled ->
-                btnSend.setEnabled(Boolean.TRUE.equals(enabled)));
+        InputAction.bind(getViewLifecycleOwner(), etInput, btnSend, viewModel.getSendEnabled());
         viewModel.getOnline().observe(getViewLifecycleOwner(), online ->
                 tvOffline.setVisibility(Boolean.TRUE.equals(online) ? View.GONE : View.VISIBLE));
 
         viewModel.getErrorMessage().observe(getViewLifecycleOwner(), messageRes -> {
+            retry.setVisibility(messageRes == null ? View.GONE : View.VISIBLE);
             if (messageRes == null) {
                 tvError.setVisibility(View.GONE);
             } else {

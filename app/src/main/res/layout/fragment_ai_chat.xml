@@ -80,6 +80,15 @@
         android:textSize="12sp"
         android:visibility="gone" />
 
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnRetryChat"
+        style="@style/Widget.Material3.Button.TextButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_horizontal"
+        android:text="@string/ai_retry_button"
+        android:visibility="gone" />
+
     <TextView
         android:id="@+id/tvAiChatError"
         android:layout_width="match_parent"

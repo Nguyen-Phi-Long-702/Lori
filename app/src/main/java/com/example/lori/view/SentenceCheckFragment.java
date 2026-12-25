@@ -101,8 +101,7 @@ public class SentenceCheckFragment extends Fragment {
                 progress.setVisibility(Boolean.TRUE.equals(loading) ? View.VISIBLE : View.INVISIBLE));
 
         //Kiểm tra cần Internet: offline (hoặc đang kiểm tra) thì khóa nút; offline thì hiện thêm dòng giải thích
-        viewModel.getCheckEnabled().observe(getViewLifecycleOwner(), enabled ->
-                btnCheck.setEnabled(Boolean.TRUE.equals(enabled)));
+        InputAction.bind(getViewLifecycleOwner(), etInput, btnCheck, viewModel.getCheckEnabled());
         viewModel.getOnline().observe(getViewLifecycleOwner(), online ->
                 tvOffline.setVisibility(Boolean.TRUE.equals(online) ? View.GONE : View.VISIBLE));
 

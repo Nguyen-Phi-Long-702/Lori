@@ -91,8 +91,7 @@ public class TranslateFragment extends Fragment {
                 progress.setVisibility(Boolean.TRUE.equals(loading) ? View.VISIBLE : View.INVISIBLE));
 
         //Dịch cần Internet: offline (hoặc đang dịch) thì khóa nút; offline thì hiện thêm dòng giải thích
-        viewModel.getTranslateEnabled().observe(getViewLifecycleOwner(), enabled ->
-                btnSubmit.setEnabled(Boolean.TRUE.equals(enabled)));
+        InputAction.bind(getViewLifecycleOwner(), etInput, btnSubmit, viewModel.getTranslateEnabled());
         viewModel.getOnline().observe(getViewLifecycleOwner(), online ->
                 tvOffline.setVisibility(Boolean.TRUE.equals(online) ? View.GONE : View.VISIBLE));
 

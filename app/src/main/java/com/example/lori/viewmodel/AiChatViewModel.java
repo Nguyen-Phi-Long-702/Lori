@@ -36,6 +36,7 @@ public class AiChatViewModel extends AndroidViewModel {
     //Nút Gửi chỉ bấm được khi có mạng và không đang chờ câu trả lời
     private final MediatorLiveData<Boolean> sendEnabled = new MediatorLiveData<>();
 
+    private String failedText;
     private long nextId = 1;
 
     public AiChatViewModel(@NonNull Application application) {
@@ -56,6 +57,7 @@ public class AiChatViewModel extends AndroidViewModel {
         if (text.isEmpty() || isBusy()) {
             return false;
         }
+        failedText = null;
         errorMessage.setValue(null);
         messages.add(new ChatItem(nextId++, ChatItem.TYPE_USER, text, false));
         loading.setValue(true);
@@ -81,12 +83,20 @@ public class AiChatViewModel extends AndroidViewModel {
         } else if (apiResult.isPremiumRequired()) {
             premiumRequired.setValue(true);
         } else {
+            failedText = messages.get(messages.size() - 1).text;
             errorMessage.setValue(AiErrorMessages.of(apiResult));
         }
         publish();
     }
 
     //Đẩy danh sách mới cho giao diện: tin nhắn thật, cộng bong bóng "đang trả lời" khi còn chờ
+    public void retry() {
+        if (failedText != null && !isBusy() && Boolean.TRUE.equals(online.getValue())) {
+            messages.remove(messages.size() - 1);
+            send(failedText);
+        }
+    }
+
     private void publish() {
         List<ChatItem> list = new ArrayList<>(messages);
         if (isBusy()) {

@@ -212,6 +212,17 @@ public class AiChatViewModelTest {
     }
 
     //Giả lập Backend trả đúng kết quả này cho một lần gửi, rồi trả về mã thông báo lỗi đang hiện
+    @Test
+    public void retry_reusesFailedTextWithoutDuplicateMessages() {
+        errorAfterSending(ApiResult.timeout());
+        when(aiRepository.chat("Hello")).thenReturn(resultOf(ApiResult.success(answer("Hi", false), 200)));
+        viewModel.retry();
+        viewModel.retry();
+        assertNull(viewModel.getErrorMessage().getValue());
+        assertEquals(3, viewModel.getItems().getValue().size());
+        assertEquals("Hi", viewModel.getItems().getValue().get(2).text);
+    }
+
     private int errorAfterSending(ApiResult<AiChatResponse> result) {
         when(aiRepository.chat("Hello")).thenReturn(resultOf(result));
         viewModel.send("Hello");
