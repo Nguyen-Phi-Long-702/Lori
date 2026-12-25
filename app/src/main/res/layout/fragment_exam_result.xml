@@ -167,7 +167,7 @@
                     android:background="@drawable/bg_gold_pill"
                     android:paddingHorizontal="12dp"
                     android:paddingVertical="5dp"
-                    android:textColor="@color/exam_question_flagged_text"
+                    android:textColor="?attr/colorOnTertiaryContainer"
                     android:textStyle="bold"
                     android:textSize="14sp"
                     android:visibility="gone" />
@@ -455,6 +455,8 @@
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
+                            app:drawableEndCompat="@drawable/ic_action_chevron_right"
+                            app:drawableTint="?attr/colorPrimary"
                             android:text="@string/quiz_ai_insight_title"
                             android:textColor="?attr/colorOnSurface"
                             android:textSize="16sp"

@@ -70,6 +70,8 @@
 
                 <TextView
                     android:id="@+id/tvQuizQuestion"
+                    android:breakStrategy="balanced"
+                    android:hyphenationFrequency="none"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
@@ -211,7 +213,7 @@
                     android:background="@drawable/bg_gold_pill"
                     android:paddingHorizontal="12dp"
                     android:paddingVertical="5dp"
-                    android:textColor="@color/exam_question_flagged_text"
+                    android:textColor="?attr/colorOnTertiaryContainer"
                     android:textStyle="bold"
                     android:textSize="14sp"
                     android:visibility="gone" />

@@ -460,7 +460,7 @@
 
     <!-- Thẻ AI English Tutor ở Home -->
     <string name="home_ai_tutor_title">AI English Tutor</string>
-    <string name="home_ai_tutor_desc">Hỏi đáp · Phân tích câu · Ôn tập theo điểm yếu</string>
+    <string name="home_ai_tutor_desc">Hỏi đáp · Phân tích câu · Ôn tập</string>
     <string name="ai_tutor_feature_name">AI English Tutor</string>
 
     <!-- Màn AI Tutor Home -->
@@ -592,8 +592,8 @@
     <string name="ai_conversation_mode_teacher">Giáo viên tiếng Anh</string>
     <string name="ai_conversation_mode_partner">Bạn luyện hội thoại</string>
     <string name="ai_conversation_mode_ielts_speaking">IELTS Speaking qua tin nhắn</string>
-    <string name="ai_conversation_role_restaurant">AI đóng vai nhân viên phục vụ</string>
-    <string name="ai_conversation_role_airport">AI đóng vai nhân viên sân bay</string>
+    <string name="ai_conversation_role_restaurant">AI đóng vai bồi bàn</string>
+    <string name="ai_conversation_role_airport">AI là nhân viên sân bay</string>
     <string name="ai_conversation_role_interview">AI đóng vai nhà tuyển dụng</string>
     <string name="ai_conversation_role_daily">AI trò chuyện cùng bạn về cuộc sống hằng ngày</string>
     <string name="ai_conversation_role_teacher">AI đóng vai giáo viên, nhắc bạn khi mắc lỗi</string>

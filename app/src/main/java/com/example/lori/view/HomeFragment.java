@@ -29,6 +29,8 @@ import com.google.android.material.progressindicator.LinearProgressIndicator;
 //Fragment hiển thị tổng quan tiến độ, EXP, cấp độ, streak và dữ liệu học tập
 public class HomeFragment extends Fragment {
 
+    private static final int MIN_BAR_PERCENT = 3;
+
     //Hiệu ứng "+XX EXP": bật lên → giữ → bay lên và mờ dần
     private static final long EXP_POP_DURATION_MS = 350;
     private static final long EXP_HOLD_DURATION_MS = 900;
@@ -122,7 +124,8 @@ public class HomeFragment extends Fragment {
             tvProgressSubtitle.setText(started
                     ? getString(R.string.home_progress_subtitle_format, percent)
                     : getString(R.string.home_progress_subtitle));
-            progressStudy.setVisibility(started ? View.VISIBLE : View.GONE);
+            //Khi phần tô ngắn hơn hai đầu bo tròn, chỉ hiện phần trăm trong phụ đề.
+            progressStudy.setVisibility(started && percent >= MIN_BAR_PERCENT ? View.VISIBLE : View.GONE);
             progressStudy.setProgressCompat(started ? percent : 0, true);
             //Nút mở danh sách chủ đề/bài học để chọn bài tiếp, không tự nhảy vào bài đang học dở nên không ghi "Bắt đầu" khi đã có tiến độ
             btnStartLearning.setText(started ? R.string.home_cta_button_started : R.string.home_cta_button);
