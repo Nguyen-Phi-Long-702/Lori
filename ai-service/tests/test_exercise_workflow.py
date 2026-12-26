@@ -118,6 +118,12 @@ def test_neutral_question_is_dropped_only_when_the_answer_has_a_matching_alterna
     ("nephew", "niece", "My sister's son is my ___."),
     ("niece", "nephew", "My brother has a DAUGHTER. She is my ___."),
     ("niece", "nephew", "My sister has a baby. She's my ___."),
+    ("niece", "nephew", "My sister has a child. I call her my ___."),
+    ("niece", "nephew", "My brother has a baby. I met her. The baby is my ___."),
+    ("wife", "husband", "My mother is my father's ___."),
+    ("husband", "wife", "My father is my mother's ___."),
+    ("wife", "husband", "My mum is my dad’s ___."),
+    ("husband", "wife", "My dad is my mom's ___."),
     ("uncle", "aunt", "My mother's brother is my ___."),
     ("grandmother", "grandfather", "My father's mother is my ___."),
     ("sister", "brother", "My female sibling is my ___."),
@@ -127,6 +133,20 @@ def test_gender_clue_for_the_target_person_is_accepted(answer, alternative, ques
     item = {**MC, "question": question, "options": [answer, alternative, "friend", "neighbor"],
             "explanation": f"The answer is {answer}."}
     assert run([item])["exercises"] == [item]
+
+
+@pytest.mark.parametrize("answer, alternative, question", [
+    ("niece", "nephew", "My sister has a child. Her baby is my ___."),
+    ("wife", "husband", "My mother is my ___."),
+    ("husband", "wife", "My father is my ___."),
+    ("husband", "wife", "My mother is my father's ___."),
+    ("wife", "husband", "My father is my mother's ___."),
+    ("wife", "husband", "My mother is my dad's best friend. My spouse is my ___."),
+])
+def test_gender_of_another_person_does_not_resolve_the_answer(answer, alternative, question):
+    item = {**MC, "question": question, "options": [answer, alternative, "friend", "neighbor"],
+            "explanation": f"The answer is {answer}."}
+    assert run([item, MC])["exercises"] == [MC]
 
 
 def test_all_malformed_is_a_provider_error():

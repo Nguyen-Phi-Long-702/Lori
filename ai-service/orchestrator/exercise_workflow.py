@@ -8,6 +8,10 @@ OPTION_COUNT = 4
 MAX_ANSWERS = 3
 _BLANK = re.compile(r"_{3,}")
 _BRACKET = re.compile(r"\(([^)]*)\)")
+_SPOUSE_CLUES = {
+    "husband": re.compile(r"my (?:father|dad) is my (?:mother|mom|mum)'s _{3,}[.?!]?"),
+    "wife": re.compile(r"my (?:mother|mom|mum) is my (?:father|dad)'s _{3,}[.?!]?"),
+}
 
 
 # Khong qua sanitize_input: payload la du lieu co cau truc do Backend dung, khong co van ban tu do cua hoc vien
@@ -58,12 +62,18 @@ def _ambiguous_gender(question: str, answer: str, options: set[str]) -> bool:
     for male, female in EXERCISE_GENDER_PAIRS:
         if answer not in (male, female) or male not in options or female not in options:
             continue
+        text = _key(question).replace("’", "'")
+        if answer in _SPOUSE_CLUES and _SPOUSE_CLUES[answer].fullmatch(text):
+            return False
         # "My sister's baby" va "My sister has a baby" khong cho biet gioi tinh cua em be.
-        words = set(re.findall(r"\b[a-z]+(?:'s)?\b(?!\s+(?:has|had)\b)", question.lower().replace("’", "'")))
+        words = set(re.findall(r"\b[a-z]+(?:'s)?\b(?!\s+(?:has|had)\b)", text))
         if answer == male:
             clues = {"boy", "son", "male", "man", "he", "he's", "him"}
         else:
-            clues = {"girl", "daughter", "female", "woman", "she", "she's"}
+            clues = {"girl", "daughter", "female", "woman", "she", "she's", "her"}
+            # "I call her my ___" dung her lam tan ngu, con "her baby" khong cho biet gioi tinh em be.
+            if "her" in words and not re.search(r"\bher(?:[.,!?]|$| (?:as )?my\b)", text):
+                clues.remove("her")
         if male == "uncle":
             clues.add("brother" if answer == male else "sister")
         elif male == "grandfather":
