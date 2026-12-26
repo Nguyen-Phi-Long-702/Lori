@@ -695,4 +695,5 @@
     <string name="profile_streak_legend_today">Dấu chấm đánh dấu ngày đã học. Ô có viền là hôm nay.</string>
     <string name="cd_sentence_clear">Xóa nội dung câu</string>
     <string name="profile_study_period">30 ngày gần đây · %1$s – %2$s</string>
+    <string name="exam_loading">Đang tải đề thi…</string>
 </resources>

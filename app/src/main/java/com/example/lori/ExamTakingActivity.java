@@ -275,8 +275,12 @@ public class ExamTakingActivity extends AppCompatActivity {
 
     private void observeViewModel() {
         LinearProgressIndicator progress = findViewById(R.id.progressExamTaking);
-        viewModel.getLoading().observe(this, loading ->
-                progress.setVisibility(Boolean.TRUE.equals(loading) ? View.VISIBLE : View.INVISIBLE));
+        View loadingMessage = findViewById(R.id.tvExamLoading);
+        viewModel.getLoading().observe(this, loading -> {
+            boolean busy = Boolean.TRUE.equals(loading);
+            progress.setVisibility(busy ? View.VISIBLE : View.INVISIBLE);
+            loadingMessage.setVisibility(busy ? View.VISIBLE : View.GONE);
+        });
 
         viewModel.getErrorMessage().observe(this, messageRes -> {
             if (messageRes == null) {
