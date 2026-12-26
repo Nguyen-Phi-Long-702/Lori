@@ -1,6 +1,9 @@
 import re
+from collections import Counter
+from dataclasses import dataclass, field
 
 from context.context_builder import EXERCISE_COUNT, EXERCISE_GENDER_PAIRS, build_exercise_prompt
+from guardrails.sanitized_log import log_exercise_batch
 from orchestrator.reply_parsing import is_text, parse_json_object
 from providers.base import AiProvider, ProviderError
 
@@ -14,34 +17,59 @@ _SPOUSE_CLUES = {
 }
 
 
+@dataclass
+class _Batch:
+    received: int = 0
+    exercises: list[dict] = field(default_factory=list)
+    rejected: Counter[str] = field(default_factory=Counter)
+    error: str | None = None
+
+
 # Khong qua sanitize_input: payload la du lieu co cau truc do Backend dung, khong co van ban tu do cua hoc vien
 def exercise_workflow(provider: AiProvider, payload: dict) -> dict:
     earlier = list(payload.get("avoidQuestions") or [])
     seen = {_key(question) for question in earlier}
     exercises = []
-    for _ in range(2):
-        reply = provider.generate(build_exercise_prompt({**payload, "avoidQuestions": earlier}))
+    for attempt in (1, 2):
+        prompt = build_exercise_prompt({**payload, "avoidQuestions": earlier})
+        try:
+            reply = provider.generate(prompt)
+        except ProviderError:
+            log_exercise_batch(attempt, 0, 0, EXERCISE_COUNT - len(exercises), {}, "provider")
+            raise
         batch = _valid_exercises(reply.text, seen)
-        exercises.extend(batch)
-        if len(exercises) >= EXERCISE_COUNT:
+        exercises.extend(batch.exercises)
+        missing = max(0, EXERCISE_COUNT - len(exercises))
+        log_exercise_batch(attempt, batch.received, len(batch.exercises), missing, batch.rejected, batch.error)
+        if batch.error:
+            raise ProviderError("Provider khong tra danh sach bai tap hop le")
+        if not missing:
             return {"type": "exercise_set", "exercises": exercises[:EXERCISE_COUNT]}
-        earlier.extend(item["question"] for item in batch)
+        earlier.extend(item["question"] for item in batch.exercises)
     raise ProviderError("Provider khong tra du so bai tap hop le")
 
 
-def _valid_exercises(text: str, seen: set[str]) -> list[dict]:
-    items = parse_json_object(text).get("exercises")
+def _valid_exercises(text: str, seen: set[str]) -> _Batch:
+    try:
+        items = parse_json_object(text).get("exercises")
+    except ProviderError:
+        return _Batch(error="invalid_json")
     if not isinstance(items, list):
-        raise ProviderError("JSON cua provider thieu danh sach exercises")
+        return _Batch(error="missing_exercises")
 
-    exercises = []
+    batch = _Batch(received=len(items))
     for item in items:
         exercise = _to_exercise(item)
-        if exercise is None or _key(exercise["question"]) in seen:
+        if isinstance(exercise, str):
+            batch.rejected[exercise] += 1
             continue
-        seen.add(_key(exercise["question"]))
-        exercises.append(exercise)
-    return exercises
+        key = _key(exercise["question"])
+        if key in seen:
+            batch.rejected["duplicate"] += 1
+            continue
+        seen.add(key)
+        batch.exercises.append(exercise)
+    return batch
 
 
 def _key(text: str) -> str:
@@ -52,9 +80,9 @@ def _mentions(text: str, phrase: str) -> bool:
     return re.search(rf"\b{re.escape(_key(phrase))}\b", _key(text)) is not None
 
 
-def _to_exercise(item) -> dict | None:
+def _to_exercise(item) -> dict | str:
     if not (isinstance(item, dict) and is_text(item.get("question")) and is_text(item.get("explanation"))):
-        return None
+        return "invalid_item"
     exercise = {
         "type": item.get("type"),
         "question": item["question"].strip(),
@@ -64,7 +92,7 @@ def _to_exercise(item) -> dict | None:
         return _multiple_choice(exercise, item)
     if exercise["type"] == "fill_blank":
         return _fill_blank(exercise, item)
-    return None
+    return "invalid_item"
 
 
 def _ambiguous_gender(question: str, answer: str, options: set[str]) -> bool:
@@ -91,33 +119,33 @@ def _ambiguous_gender(question: str, answer: str, options: set[str]) -> bool:
     return False
 
 
-def _multiple_choice(exercise: dict, item: dict) -> dict | None:
+def _multiple_choice(exercise: dict, item: dict) -> dict | str:
     options = item.get("options")
     index = item.get("answerIndex")
     if not (isinstance(options, list) and len(options) == OPTION_COUNT and all(is_text(option) for option in options)):
-        return None
+        return "invalid_options"
     options = [option.strip() for option in options]
     keys = {_key(option) for option in options}
     if len(keys) != OPTION_COUNT:
-        return None
+        return "invalid_options"
     if not (isinstance(index, int) and not isinstance(index, bool) and 0 <= index < OPTION_COUNT):
-        return None
+        return "invalid_index"
     if _ambiguous_gender(exercise["question"], _key(options[index]), keys):
-        return None
+        return "ambiguous_gender"
     # Loi giai khong nhac den dap an dung la khoa va loi giai lech nhau: bo bai, cac bai con lai van dung duoc
     if not _mentions(exercise["explanation"], options[index]):
-        return None
+        return "answer_mismatch"
     return {**exercise, "options": options, "answerIndex": index}
 
 
-def _fill_blank(exercise: dict, item: dict) -> dict | None:
+def _fill_blank(exercise: dict, item: dict) -> dict | str:
     answers = item.get("answers")
     if len(_BLANK.findall(exercise["question"])) != 1 or not isinstance(answers, list):
-        return None
+        return "invalid_blank"
     cleaned = list(dict.fromkeys(answer.strip() for answer in answers if is_text(answer)))[:MAX_ANSWERS]
     if not cleaned:
-        return None
+        return "invalid_blank"
     # Chu trong ngoac co chua dap an la lo dap an (LORI-15): bo bai, cac bai con lai van dung duoc
     if any(_mentions(hint, answer) for hint in _BRACKET.findall(exercise["question"]) for answer in cleaned):
-        return None
+        return "answer_leak"
     return {**exercise, "question": _BLANK.sub("___", exercise["question"]), "answers": cleaned}

@@ -3,6 +3,7 @@ import json
 import pytest
 
 from context.context_builder import EXERCISE_COUNT, EXERCISE_TASK, build_exercise_prompt
+from guardrails import sanitized_log
 from orchestrator.exercise_workflow import _key, _valid_exercises, exercise_workflow
 from providers.base import ProviderError
 from providers.mock import MockProvider
@@ -35,7 +36,7 @@ class SpyProvider(MockProvider):
 
 def filter_exercises(exercises, payload=PAYLOAD):
     reply = exercises if isinstance(exercises, str) else json.dumps({"exercises": exercises})
-    return _valid_exercises(reply, {_key(q) for q in payload["avoidQuestions"]})
+    return _valid_exercises(reply, {_key(q) for q in payload["avoidQuestions"]}).exercises
 
 
 def test_valid_exercises_are_returned_with_fixed_keys():
@@ -247,3 +248,50 @@ def test_incomplete_set_is_rejected_after_one_top_up():
     with pytest.raises(ProviderError):
         exercise_workflow(provider, PAYLOAD)
     assert len(provider.prompts) == 2
+
+
+@pytest.fixture
+def batch_logs(monkeypatch, caplog):
+    monkeypatch.setattr(sanitized_log.logger, "propagate", True)
+    return caplog
+
+
+def test_batch_log_counts_rejections_without_question_text(batch_logs):
+    items = [
+        MC, MC, {}, {**MC, "answerIndex": 9}, {**MC, "answerIndex": 1},
+        {**MC, "options": ["one"]},
+        {**MC, "question": "My sibling has a baby. The baby is my ___.",
+         "options": ["niece", "nephew", "girl", "boy"], "explanation": "niece"},
+        {**FB, "answers": []}, {**FB, "question": "I ___ (have never been) to Japan."},
+    ]
+    with pytest.raises(ProviderError):
+        exercise_workflow(MockProvider(json.dumps({"exercises": items})), PAYLOAD)
+    first, second = batch_logs.messages
+    assert "exercise_batch attempt=1 received=9 accepted=1 missing=4" in first
+    for reason in ("duplicate", "invalid_item", "invalid_index", "answer_mismatch", "invalid_options",
+                   "ambiguous_gender", "invalid_blank", "answer_leak"):
+        assert f"{reason}=1" in first
+    assert "attempt=2 received=9 accepted=0 missing=4" in second
+    assert "duplicate=2" in second
+    assert "Japan" not in batch_logs.text
+    assert "niece" not in batch_logs.text
+
+
+@pytest.mark.parametrize("text, reason", [("private text", "invalid_json"), ("{}", "missing_exercises")])
+def test_bad_reply_has_specific_log_without_raw_content(text, reason, batch_logs):
+    with pytest.raises(ProviderError):
+        exercise_workflow(MockProvider(text), PAYLOAD)
+    assert f"error={reason}" in batch_logs.messages[0]
+    assert "private text" not in batch_logs.text
+
+
+def test_failed_provider_is_logged_separately_and_not_retried(batch_logs):
+    class Failing(MockProvider):
+        def generate(self, prompt):
+            raise ProviderError("private error")
+
+    with pytest.raises(ProviderError, match="private error"):
+        exercise_workflow(Failing(), PAYLOAD)
+    assert len(batch_logs.messages) == 1
+    assert "error=provider" in batch_logs.messages[0]
+    assert "private error" not in batch_logs.text

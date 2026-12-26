@@ -31,6 +31,14 @@ def _preview(value) -> str:
     return text if len(text) <= MAX_LOGGED_CHARS else text[:MAX_LOGGED_CHARS] + "..."
 
 
+def log_exercise_batch(attempt, received, accepted, missing, rejected, error=None):
+    logger.info(
+        "exercise_batch attempt=%d received=%d accepted=%d missing=%d error=%s rejected=%s",
+        attempt, received, accepted, missing, error or "-",
+        ",".join(f"{reason}={count}" for reason, count in sorted(rejected.items())) or "-",
+    )
+
+
 def log_ai_call(request_id, task_type, model_id, latency_ms, payload, response, error):
     """Lop 7: moi lan goi AI ghi mot dong, noi dung da qua PiiRedactor; khong ghi thong diep cua loi (co the chua noi dung)."""
     logger.info(
