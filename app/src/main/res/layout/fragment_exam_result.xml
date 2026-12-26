@@ -210,6 +210,7 @@
 
                             <TextView
                                 android:id="@+id/tvExamStatCorrect"
+                                android:gravity="center"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:textColor="?attr/colorOnSurface"
@@ -249,6 +250,7 @@
 
                             <TextView
                                 android:id="@+id/tvExamStatWrong"
+                                android:gravity="center"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:textColor="?attr/colorOnSurface"
@@ -287,6 +289,7 @@
 
                             <TextView
                                 android:id="@+id/tvExamStatTime"
+                                android:gravity="center"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:textColor="?attr/colorOnSurface"
@@ -449,7 +452,7 @@
                         <com.example.lori.view.PremiumBadgeView
                             android:layout_width="wrap_content"
                             android:layout_marginBottom="10dp"
-                            android:layout_gravity="center_horizontal"
+                            android:layout_gravity="start"
                             android:layout_height="wrap_content" />
 
                         <TextView

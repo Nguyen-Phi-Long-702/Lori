@@ -400,7 +400,7 @@
     <string name="exam_result_stat_correct_format">%1$d</string>
     <string name="exam_result_stat_correct_label">CÂU ĐÚNG</string>
     <string name="exam_result_stat_wrong_format">%1$d</string>
-    <string name="exam_result_stat_wrong_label">SAI / BỎ TRỐNG</string>
+    <string name="exam_result_stat_wrong_label">SAI / TRỐNG</string>
     <string name="exam_result_stat_time_format">%1$d phút</string>
     <string name="exam_result_stat_time_label">THỜI GIAN</string>
     <string name="exam_result_skills_title">Điểm theo kỹ năng</string>

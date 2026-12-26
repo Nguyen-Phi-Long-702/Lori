@@ -6,15 +6,30 @@
     android:layout_height="match_parent"
     android:orientation="vertical">
 
-    <TextView
-        android:layout_width="wrap_content"
+    <LinearLayout
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_margin="16dp"
-        android:text="@string/exam_screen_title"
-        android:textAppearance="@style/TextAppearance.Lori.Title"
-        android:textColor="?attr/colorOnSurface"
-        android:textSize="20sp"
-        android:textStyle="bold" />
+        android:gravity="center_vertical"
+        android:paddingHorizontal="16dp"
+        android:paddingVertical="6dp">
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/exam_screen_title"
+            android:textAppearance="@style/TextAppearance.Lori.Title"
+            android:textColor="?attr/colorOnSurface"
+            android:textSize="20sp"
+            android:textStyle="bold" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/chipExamHistory"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/exam_tab_history" />
+    </LinearLayout>
 
     <RadioGroup
         android:id="@+id/chipGroupExam"
@@ -42,11 +57,6 @@
             android:id="@+id/chipExamIelts"
             style="@style/Widget.Lori.Segment"
             android:text="@string/exam_filter_ielts" />
-
-        <RadioButton
-            android:id="@+id/chipExamHistory"
-            style="@style/Widget.Lori.Segment"
-            android:text="@string/exam_tab_history" />
     </RadioGroup>
 
     <!-- Thanh tiến trình khi đang tải: invisible (không phải gone) để không làm nhảy bố cục -->
@@ -71,7 +81,9 @@
             android:paddingTop="4dp"
             android:paddingBottom="12dp"
             android:visibility="gone"
-            tools:listitem="@layout/item_exam" />
+            tools:listitem="@layout/item_exam"
+            android:requiresFadingEdge="vertical"
+            android:fadingEdgeLength="10dp" />
 
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/rvResults"
@@ -81,7 +93,9 @@
             android:paddingTop="4dp"
             android:paddingBottom="12dp"
             android:visibility="gone"
-            tools:listitem="@layout/item_exam_result" />
+            tools:listitem="@layout/item_exam_result"
+            android:requiresFadingEdge="vertical"
+            android:fadingEdgeLength="10dp" />
 
         <TextView
             android:id="@+id/tvExamEmpty"

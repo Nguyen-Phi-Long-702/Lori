@@ -34,6 +34,7 @@ import java.util.List;
 public class ExamListFragment extends Fragment {
 
     private ExamListViewModel viewModel;
+    private boolean launchingExam;
 
     private RadioGroup chipGroupExam;
     private RecyclerView rvExams;
@@ -48,6 +49,7 @@ public class ExamListFragment extends Fragment {
     private final ActivityResultLauncher<Intent> examTakingLauncher = registerForActivityResult(
             new ActivityResultContracts.StartActivityForResult(),
             activityResult -> {
+                launchingExam = false;
                 if (activityResult.getResultCode() == Activity.RESULT_OK) {
                     Intent data = activityResult.getData();
                     openResult(ExamTakingActivity.getResultId(data),
@@ -80,8 +82,11 @@ public class ExamListFragment extends Fragment {
         View btnUnlock = view.findViewById(R.id.btnExamUnlock);
 
         //Bấm "Bắt đầu làm bài": mở màn làm bài của đề đó (nhận resultId khi nộp xong)
-        ExamAdapter examAdapter = new ExamAdapter(exam ->
-                examTakingLauncher.launch(ExamTakingActivity.newIntent(requireContext(), exam.id)));
+        ExamAdapter examAdapter = new ExamAdapter(exam -> {
+            if (launchingExam || !isResumed()) return;
+            launchingExam = true;
+            examTakingLauncher.launch(ExamTakingActivity.newIntent(requireContext(), exam.id));
+        });
         //Bấm một dòng Lịch sử: mở màn Kết quả của lần thi đó
         ExamResultAdapter resultAdapter = new ExamResultAdapter(item -> openResult(item.id, 0));
         //Hai thẻ "Sắp ra mắt" nối vào cuối danh sách đề; ViewModel quyết định khi nào hiện (tab Tất cả và IELTS)
@@ -91,6 +96,10 @@ public class ExamListFragment extends Fragment {
         rvResults.setLayoutManager(new LinearLayoutManager(requireContext()));
         rvResults.setAdapter(resultAdapter);
 
+        TextView historyButton = view.findViewById(R.id.chipExamHistory);
+        historyButton.setOnClickListener(v -> viewModel.selectTab(
+                ExamListViewModel.TAB_HISTORY.equals(viewModel.getSelectedTab().getValue())
+                        ? tabForChip(chipGroupExam.getCheckedRadioButtonId()) : ExamListViewModel.TAB_HISTORY));
         chipGroupExam.setOnCheckedChangeListener((group, checkedId) -> {
             if (checkedId == View.NO_ID) {
                 return;
@@ -108,7 +117,9 @@ public class ExamListFragment extends Fragment {
         viewModel.getLoading().observe(getViewLifecycleOwner(), loading ->
                 progress.setVisibility(Boolean.TRUE.equals(loading) ? View.VISIBLE : View.INVISIBLE));
         viewModel.getSelectedTab().observe(getViewLifecycleOwner(), tab -> {
-            chipGroupExam.check(chipIdForTab(tab));
+            boolean history = ExamListViewModel.TAB_HISTORY.equals(tab);
+            historyButton.setText(history ? R.string.exam_screen_title : R.string.exam_tab_history);
+            if (!history) chipGroupExam.check(chipIdForTab(tab));
             render();
         });
         TextView counts = view.findViewById(R.id.tvLockedCounts);
@@ -141,7 +152,9 @@ public class ExamListFragment extends Fragment {
     private void render() {
         boolean locked = Boolean.TRUE.equals(viewModel.getLocked().getValue());
         cardLocked.setVisibility(locked ? View.VISIBLE : View.GONE);
-        chipGroupExam.setVisibility(locked ? View.GONE : View.VISIBLE);
+        requireView().findViewById(R.id.chipExamHistory).setVisibility(locked ? View.GONE : View.VISIBLE);
+        chipGroupExam.setVisibility(locked || ExamListViewModel.TAB_HISTORY.equals(viewModel.getSelectedTab().getValue())
+                ? View.GONE : View.VISIBLE);
         if (locked) {
             rvExams.setVisibility(View.GONE);
             rvResults.setVisibility(View.GONE);
@@ -201,9 +214,6 @@ public class ExamListFragment extends Fragment {
         if (chipId == R.id.chipExamIelts) {
             return ExamListViewModel.TAB_IELTS;
         }
-        if (chipId == R.id.chipExamHistory) {
-            return ExamListViewModel.TAB_HISTORY;
-        }
         return ExamListViewModel.TAB_ALL;
     }
 
@@ -213,9 +223,6 @@ public class ExamListFragment extends Fragment {
         }
         if (ExamListViewModel.TAB_IELTS.equals(tab)) {
             return R.id.chipExamIelts;
-        }
-        if (ExamListViewModel.TAB_HISTORY.equals(tab)) {
-            return R.id.chipExamHistory;
         }
         return R.id.chipExamAll;
     }
