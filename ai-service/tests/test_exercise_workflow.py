@@ -3,7 +3,7 @@ import json
 import pytest
 
 from context.context_builder import EXERCISE_COUNT, EXERCISE_TASK, build_exercise_prompt
-from orchestrator.exercise_workflow import exercise_workflow
+from orchestrator.exercise_workflow import _key, _valid_exercises, exercise_workflow
 from providers.base import ProviderError
 from providers.mock import MockProvider
 
@@ -33,16 +33,15 @@ class SpyProvider(MockProvider):
         return super().generate(prompt)
 
 
-def run(exercises, payload=PAYLOAD):
+def filter_exercises(exercises, payload=PAYLOAD):
     reply = exercises if isinstance(exercises, str) else json.dumps({"exercises": exercises})
-    return exercise_workflow(MockProvider(reply=reply), payload)
+    return _valid_exercises(reply, {_key(q) for q in payload["avoidQuestions"]})
 
 
 def test_valid_exercises_are_returned_with_fixed_keys():
-    result = run([MC, FB])
-    assert result["type"] == "exercise_set"
-    assert result["exercises"][0] == MC
-    assert result["exercises"][1] == {
+    result = filter_exercises([MC, FB])
+    assert result[0] == MC
+    assert result[1] == {
         "type": "fill_blank",
         "question": "I ___ (never / be) to Japan.",
         "answers": ["have never been"],
@@ -51,7 +50,7 @@ def test_valid_exercises_are_returned_with_fixed_keys():
 
 
 def test_json_wrapped_in_markdown_fence_is_accepted():
-    assert len(run("```json\n" + json.dumps({"exercises": [MC]}) + "\n```")["exercises"]) == 1
+    assert len(filter_exercises("```json\n" + json.dumps({"exercises": [MC]}) + "\n```")) == 1
 
 
 @pytest.mark.parametrize(
@@ -79,7 +78,7 @@ def test_json_wrapped_in_markdown_fence_is_accepted():
     ],
 )
 def test_malformed_exercise_is_dropped_and_the_others_are_kept(bad):
-    assert run([bad, MC])["exercises"] == [MC]
+    assert filter_exercises([bad, MC]) == [MC]
 
 
 def test_gender_in_the_explanation_cannot_resolve_an_ambiguous_question():
@@ -92,9 +91,8 @@ def test_gender_in_the_explanation_cannot_resolve_an_ambiguous_question():
     }
     valid = {**ambiguous, "question": "My sister has a baby girl. The baby is my ___."}
     wrong_key = {**ambiguous, "question": "My sister has a baby boy. The baby is my ___."}
-    assert run([ambiguous, wrong_key, valid])["exercises"] == [valid]
-    with pytest.raises(ProviderError):
-        run([ambiguous])
+    assert filter_exercises([ambiguous, wrong_key, valid]) == [valid]
+    assert not filter_exercises([ambiguous])
 
 
 @pytest.mark.parametrize("first, second, question", [
@@ -111,7 +109,7 @@ def test_neutral_question_is_dropped_only_when_the_answer_has_a_matching_alterna
     item = {**MC, "question": question, "options": [first, second, "friend", "neighbor"],
             "explanation": f"The answer is {first}."}
     other = {**item, "options": [first, "teacher", "friend", "neighbor"]}
-    assert run([item, other])["exercises"] == [other]
+    assert filter_exercises([item, other]) == [other]
 
 
 @pytest.mark.parametrize("answer, alternative, question", [
@@ -132,7 +130,7 @@ def test_neutral_question_is_dropped_only_when_the_answer_has_a_matching_alterna
 def test_gender_clue_for_the_target_person_is_accepted(answer, alternative, question):
     item = {**MC, "question": question, "options": [answer, alternative, "friend", "neighbor"],
             "explanation": f"The answer is {answer}."}
-    assert run([item])["exercises"] == [item]
+    assert filter_exercises([item]) == [item]
 
 
 @pytest.mark.parametrize("answer, alternative, question", [
@@ -146,37 +144,37 @@ def test_gender_clue_for_the_target_person_is_accepted(answer, alternative, ques
 def test_gender_of_another_person_does_not_resolve_the_answer(answer, alternative, question):
     item = {**MC, "question": question, "options": [answer, alternative, "friend", "neighbor"],
             "explanation": f"The answer is {answer}."}
-    assert run([item, MC])["exercises"] == [MC]
+    assert filter_exercises([item, MC]) == [MC]
 
 
 def test_all_malformed_is_a_provider_error():
     with pytest.raises(ProviderError):
-        run([{**MC, "answerIndex": 9}])
+        exercise_workflow(MockProvider(json.dumps({"exercises": [{**MC, "answerIndex": 9}]})), PAYLOAD)
 
 
 @pytest.mark.parametrize("reply", ["not json", "[1]", json.dumps({}), json.dumps({"exercises": "none"})])
 def test_unusable_reply_is_a_provider_error(reply):
     with pytest.raises(ProviderError):
-        run(reply)
+        exercise_workflow(MockProvider(reply), PAYLOAD)
 
 
 def test_answers_are_capped_at_three_and_deduplicated():
-    result = run([{**FB, "answers": ["a", "a", "b", "c", "d"]}])
-    assert result["exercises"][0]["answers"] == ["a", "b", "c"]
+    result = filter_exercises([{**FB, "answers": ["a", "a", "b", "c", "d"]}])
+    assert result[0]["answers"] == ["a", "b", "c"]
 
 
 def test_duplicate_question_inside_the_reply_is_dropped():
-    assert len(run([MC, {**MC, "question": "SHE ___  lived here since 2020."}])["exercises"]) == 1
+    assert len(filter_exercises([MC, {**MC, "question": "SHE ___  lived here since 2020."}])) == 1
 
 
 def test_question_already_done_is_dropped():
     payload = {**PAYLOAD, "avoidQuestions": ["she ___ lived here since 2020."]}
-    assert run([MC, FB], payload)["exercises"][0]["type"] == "fill_blank"
+    assert filter_exercises([MC, FB], payload)[0]["type"] == "fill_blank"
 
 
 def test_result_is_capped_at_the_exercise_count():
     many = [{**MC, "question": f"Question {i} ___"} for i in range(EXERCISE_COUNT + 3)]
-    assert len(run(many)["exercises"]) == EXERCISE_COUNT
+    assert len(exercise_workflow(MockProvider(json.dumps({"exercises": many})), PAYLOAD)["exercises"]) == EXERCISE_COUNT
 
 
 def test_prompt_has_task_topic_level_and_message_in_order():
@@ -223,7 +221,29 @@ def test_prompt_lists_earlier_questions_without_angle_brackets_and_before_the_me
 
 
 def test_workflow_sends_one_prompt_to_the_provider():
-    provider = SpyProvider(json.dumps({"exercises": [MC]}))
+    provider = SpyProvider(json.dumps({"exercises": [{**MC, "question": f"Q{i} ___"} for i in range(EXERCISE_COUNT)]}))
     exercise_workflow(provider, PAYLOAD)
     assert len(provider.prompts) == 1
     assert 'Topic: grammar lesson "Present Perfect"' in provider.prompts[0]
+
+def test_top_up_avoids_duplicates_and_keeps_the_first_batch():
+    class TopUp(SpyProvider):
+        def generate(self, prompt):
+            if self.prompts:
+                assert MC["question"] in prompt
+                self._reply = json.dumps({"exercises": [MC] + [{**MC, "question": f"Q{i} ___"} for i in range(4)]})
+            return super().generate(prompt)
+
+    provider = TopUp(json.dumps({"exercises": [MC, {}, MC]}))
+    result = exercise_workflow(provider, PAYLOAD)
+    assert len({q["question"] for q in result["exercises"]}) == EXERCISE_COUNT
+    assert result["exercises"][0] == MC
+    assert len(provider.prompts) == 2
+    assert PAYLOAD["avoidQuestions"] == []
+
+
+def test_incomplete_set_is_rejected_after_one_top_up():
+    provider = SpyProvider(json.dumps({"exercises": [MC, FB]}))
+    with pytest.raises(ProviderError):
+        exercise_workflow(provider, PAYLOAD)
+    assert len(provider.prompts) == 2

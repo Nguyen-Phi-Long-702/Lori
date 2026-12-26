@@ -16,23 +16,32 @@ _SPOUSE_CLUES = {
 
 # Khong qua sanitize_input: payload la du lieu co cau truc do Backend dung, khong co van ban tu do cua hoc vien
 def exercise_workflow(provider: AiProvider, payload: dict) -> dict:
-    reply = provider.generate(build_exercise_prompt(payload))
-    items = parse_json_object(reply.text).get("exercises")
+    earlier = list(payload.get("avoidQuestions") or [])
+    seen = {_key(question) for question in earlier}
+    exercises = []
+    for _ in range(2):
+        reply = provider.generate(build_exercise_prompt({**payload, "avoidQuestions": earlier}))
+        batch = _valid_exercises(reply.text, seen)
+        exercises.extend(batch)
+        if len(exercises) >= EXERCISE_COUNT:
+            return {"type": "exercise_set", "exercises": exercises[:EXERCISE_COUNT]}
+        earlier.extend(item["question"] for item in batch)
+    raise ProviderError("Provider khong tra du so bai tap hop le")
+
+
+def _valid_exercises(text: str, seen: set[str]) -> list[dict]:
+    items = parse_json_object(text).get("exercises")
     if not isinstance(items, list):
         raise ProviderError("JSON cua provider thieu danh sach exercises")
 
-    seen = {_key(question) for question in payload.get("avoidQuestions") or []}
     exercises = []
     for item in items:
         exercise = _to_exercise(item)
-        # Bai sai dinh dang hoac lap lai cau da co thi bo qua, khong bao loi: cac bai con lai van dung duoc
         if exercise is None or _key(exercise["question"]) in seen:
             continue
         seen.add(_key(exercise["question"]))
         exercises.append(exercise)
-    if not exercises:
-        raise ProviderError("Provider khong tra bai tap hop le nao")
-    return {"type": "exercise_set", "exercises": exercises[:EXERCISE_COUNT]}
+    return exercises
 
 
 def _key(text: str) -> str:

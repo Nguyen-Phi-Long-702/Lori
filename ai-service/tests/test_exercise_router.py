@@ -53,15 +53,18 @@ def post(payload):
     return client.post(PATH, content=body, headers=headers)
 
 
+EXERCISES = [{**EXERCISE, "question": f"Q{i}. {EXERCISE['question']}"} for i in range(5)]
+
+
 def test_generate_exercise_returns_the_exercise_set(monkeypatch):
-    use_provider(monkeypatch, MockProvider(reply=json.dumps({"exercises": [EXERCISE]})))
+    use_provider(monkeypatch, MockProvider(reply=json.dumps({"exercises": EXERCISES})))
     response = post(REQUEST)
     assert response.status_code == 200
-    assert response.json() == {"type": "exercise_set", "exercises": [EXERCISE]}
+    assert response.json() == {"type": "exercise_set", "exercises": EXERCISES}
 
 
 def test_request_without_context_and_earlier_questions_is_accepted(monkeypatch):
-    use_provider(monkeypatch, MockProvider(reply=json.dumps({"exercises": [EXERCISE]})))
+    use_provider(monkeypatch, MockProvider(reply=json.dumps({"exercises": EXERCISES})))
     assert post({"category": "vocabulary", "topic": "Du lịch", "level": "A1"}).status_code == 200
 
 
