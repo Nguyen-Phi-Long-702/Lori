@@ -45,7 +45,17 @@ public class ForgotPasswordViewModel extends AndroidViewModel {
     }
 
     //Bước 1 (cũng dùng để gửi lại mã)
+    private long resendAfter;
+    private String lastEmail;
+
+    public int secondsUntilResend(String email) {
+        if (lastEmail == null || email == null || !lastEmail.equalsIgnoreCase(email.trim())) return 0;
+        long remaining = resendAfter - java.util.concurrent.TimeUnit.NANOSECONDS.toMillis(System.nanoTime());
+        return (int) Math.max(0L, (remaining + 999) / 1000);
+    }
+
     public void sendCode(String email) {
+        if (secondsUntilResend(email) > 0) return;
         if (isBusy()) {
             return;
         }
@@ -56,6 +66,10 @@ public class ForgotPasswordViewModel extends AndroidViewModel {
         }
         loading.setValue(true);
         AccountSupport.observeOnce(authRepository.forgotPassword(cleanEmail), result -> {
+            if (result.isSuccess() || result.getHttpCode() == 429) {
+                lastEmail = cleanEmail;
+                resendAfter = java.util.concurrent.TimeUnit.NANOSECONDS.toMillis(System.nanoTime()) + 60_000L;
+            }
             loading.setValue(false);
             if (result.isSuccess()) {
                 codeSent.setValue(true);

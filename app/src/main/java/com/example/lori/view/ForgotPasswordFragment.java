@@ -64,6 +64,7 @@ public class ForgotPasswordFragment extends Fragment {
         Runnable send = () -> {
             hideKeyboard(view);
             viewModel.sendCode(textOf(etEmail));
+            FormErrorClearer.focusFirstError(layoutEmail);
         };
         btnSend.setOnClickListener(v -> send.run());
         etEmail.setOnEditorActionListener((v, actionId, event) -> {
@@ -77,6 +78,7 @@ public class ForgotPasswordFragment extends Fragment {
         Runnable reset = () -> {
             hideKeyboard(view);
             viewModel.resetPassword(textOf(etEmail), textOf(etCode), textOf(etNew), textOf(etConfirm));
+            FormErrorClearer.focusFirstError(layoutEmail, layoutCode, layoutNew, layoutConfirm);
         };
         btnReset.setOnClickListener(v -> reset.run());
         etConfirm.setOnEditorActionListener((v, actionId, event) -> {
@@ -88,27 +90,49 @@ public class ForgotPasswordFragment extends Fragment {
         });
 
         viewModel.getEmailError().observe(getViewLifecycleOwner(),
-                res -> layoutEmail.setError(res == null ? null : getString(res)));
+                res -> FormErrorClearer.setError(layoutEmail, res == null ? null : getString(res)));
         viewModel.getCodeError().observe(getViewLifecycleOwner(),
-                res -> layoutCode.setError(res == null ? null : getString(res)));
+                res -> FormErrorClearer.setError(layoutCode, res == null ? null : getString(res)));
         viewModel.getNewPasswordError().observe(getViewLifecycleOwner(),
-                res -> layoutNew.setError(res == null ? null : getString(res)));
+                res -> FormErrorClearer.setError(layoutNew, res == null ? null : getString(res)));
         viewModel.getConfirmError().observe(getViewLifecycleOwner(),
-                res -> layoutConfirm.setError(res == null ? null : getString(res)));
+                res -> FormErrorClearer.setError(layoutConfirm, res == null ? null : getString(res)));
         viewModel.getFormError().observe(getViewLifecycleOwner(), res -> {
             tvError.setText(res == null ? null : getString(res));
             tvError.setVisibility(res == null ? View.GONE : View.VISIBLE);
         });
+        Runnable updateSend = new Runnable() {
+            @Override
+            public void run() {
+                btnSend.removeCallbacks(this);
+                int seconds = viewModel.secondsUntilResend(textOf(etEmail));
+                btnSend.setEnabled(seconds == 0 && !Boolean.TRUE.equals(viewModel.getLoading().getValue()));
+                if (seconds > 0) {
+                    btnSend.setText(getString(R.string.forgot_password_wait_seconds, seconds));
+                    btnSend.postDelayed(this, 1000L);
+                } else {
+                    btnSend.setText(Boolean.TRUE.equals(viewModel.getCodeSent().getValue())
+                            ? R.string.forgot_password_resend_button : R.string.forgot_password_send_button);
+                }
+            }
+        };
+        TextChanges.listen(etEmail, text -> updateSend.run());
+        getViewLifecycleOwner().getLifecycle().addObserver(new androidx.lifecycle.DefaultLifecycleObserver() {
+            @Override
+            public void onDestroy(@NonNull androidx.lifecycle.LifecycleOwner owner) {
+                btnSend.removeCallbacks(updateSend);
+            }
+        });
         viewModel.getLoading().observe(getViewLifecycleOwner(), loading -> {
             boolean busy = Boolean.TRUE.equals(loading);
             progress.setVisibility(busy ? View.VISIBLE : View.INVISIBLE);
-            btnSend.setEnabled(!busy);
+            updateSend.run();
             btnReset.setEnabled(!busy);
         });
         viewModel.getCodeSent().observe(getViewLifecycleOwner(), sent -> {
             boolean isSent = Boolean.TRUE.equals(sent);
             layoutReset.setVisibility(isSent ? View.VISIBLE : View.GONE);
-            btnSend.setText(isSent ? R.string.forgot_password_resend_button : R.string.forgot_password_send_button);
+            updateSend.run();
         });
         viewModel.getDone().observe(getViewLifecycleOwner(), done -> {
             if (Boolean.TRUE.equals(done)) {

@@ -70,7 +70,7 @@ public class EditProfileFragment extends Fragment {
         viewModel.getEmail().observe(getViewLifecycleOwner(), tvEmail::setText);
         //Chỉ điền tên khi ô còn trống, để không ghi đè phần người dùng đang gõ (vd sau khi xoay màn hình)
         viewModel.getDisplayName().observe(getViewLifecycleOwner(), name -> {
-            if (name != null && (etName.getText() == null || etName.getText().length() == 0)) {
+            if (savedInstanceState == null && name != null && (etName.getText() == null || etName.getText().length() == 0)) {
                 etName.setText(name);
             }
         });

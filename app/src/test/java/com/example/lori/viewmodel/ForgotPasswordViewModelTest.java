@@ -67,6 +67,10 @@ public class ForgotPasswordViewModelTest {
         viewModel.sendCode("  lan@example.com ");
 
         assertTrue(viewModel.getCodeSent().getValue());
+        assertTrue(viewModel.secondsUntilResend("LAN@example.com") > 0);
+        assertEquals(0, viewModel.secondsUntilResend("another@example.com"));
+        viewModel.sendCode("lan@example.com");
+        verify(authRepository).forgotPassword("lan@example.com");
         assertFalse(viewModel.getLoading().getValue());
     }
 
