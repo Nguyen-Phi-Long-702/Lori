@@ -25,7 +25,7 @@ import java.util.regex.Pattern;
 //Sửa dữ liệu của dictionary.db đóng sẵn trong APK. Tăng PATCH_VERSION khi thay đổi bản vá.
 final class DictionaryPatch {
 
-    private static final int PATCH_VERSION = 3;
+    private static final int PATCH_VERSION = 4;
     private static final String TAG = "DictionaryPatch";
 
     //{từ, từ loại, nghĩa}: các từ cơ bản đóng gói thiếu nghĩa (L20-09)
@@ -57,6 +57,8 @@ final class DictionaryPatch {
     };
 
     //Mã đánh dấu wiki còn sót trong nghĩa, ví dụ [[Mỹ><thgt]] hoặc [[|]] (ND-08)
+    private static final Pattern NESTED_LABEL =
+            Pattern.compile("\\(\\(([^()]+)\\)([^()]*)(?:\\(([^()]+)\\)([^()]*))?\\)");
     private static final Pattern WIKI_MARKUP = Pattern.compile("\\[\\[[^\\[\\]]*\\]\\]");
 
     //Mã phiên âm dính ở cuối nghĩa tiếng Việt, ví dụ "giuồm ghiện ỗn['brætis]." (DATA-01). Phải có ký tự IPA trong ngoặc và nằm ở cuối nghĩa, nên ngoặc hợp lệ như "[điện toán]" hay IPA trong nghĩa tiếng Anh không bị đụng tới
@@ -155,6 +157,12 @@ final class DictionaryPatch {
     private static void fixContent(SupportSQLiteDatabase db, String[][] fixes) {
         //Mỗi dòng gồm bảng, khóa nội dung, cột, giá trị cũ và giá trị mới.
         for (String[] row : fixes) {
+            if ("grammar_lessons".equals(row[0])) {
+                db.execSQL("UPDATE grammar_lessons SET content_html = replace(content_html, ?, ?) "
+                        + "WHERE title_vi = ? AND instr(content_html, ?) > 0",
+                        new Object[]{row[3], row[4], row[1], row[3]});
+                continue;
+            }
             String key = row[1] == null ? row[2] : switch (row[0]) {
                 case "grammar_examples" -> "sentence_en";
                 case "grammar_quizzes" -> "question";
@@ -236,11 +244,25 @@ final class DictionaryPatch {
         }
     }
 
+    private static String normalizeLabels(String text) {
+        if (!text.contains("((") && !text.contains("))")) return text;
+        String normalized = NESTED_LABEL.matcher(text).replaceAll("($1$2$3$4)").replace(" )", ")");
+        int balance = 0;
+        for (int i = 0; i < normalized.length(); i++) {
+            if (normalized.charAt(i) == '(') balance++;
+            if (normalized.charAt(i) == ')') balance--;
+        }
+        int extra = balance == 1 ? normalized.indexOf("((")
+                : balance == -1 ? normalized.lastIndexOf("))") : -1;
+        return extra < 0 ? normalized : normalized.substring(0, extra) + normalized.substring(extra + 1);
+    }
+
     private static void cleanDefinitions(SupportSQLiteDatabase db) {
         List<Long> ids = new ArrayList<>();
         List<String> texts = new ArrayList<>();
         try (Cursor cursor = db.query("SELECT id, definition FROM definitions "
-                + "WHERE definition LIKE '%[[%' OR definition LIKE '%]]%'")) {
+                + "WHERE definition LIKE '%[[%' OR definition LIKE '%]]%' "
+                + "OR definition LIKE '%((%' OR definition LIKE '%))%'")) {
             while (cursor.moveToNext()) {
                 ids.add(cursor.getLong(0));
                 texts.add(cursor.getString(1));
@@ -248,6 +270,7 @@ final class DictionaryPatch {
         }
         for (int i = 0; i < ids.size(); i++) {
             String cleaned = WIKI_MARKUP.matcher(texts.get(i)).replaceAll("").replaceAll("\\s{2,}", " ").trim();
+            cleaned = normalizeLabels(cleaned);
             if (!cleaned.equals(texts.get(i))) {
                 db.execSQL("UPDATE definitions SET definition = ? WHERE id = ?", new Object[]{cleaned, ids.get(i)});
             }

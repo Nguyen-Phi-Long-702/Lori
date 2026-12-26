@@ -50,11 +50,45 @@ public class AppDatabaseMigrationTest {
             try (Cursor patches = connection.query("SELECT version FROM dictionary_patch")) {
                 assertTrue(patches.moveToFirst());
             }
+            try (Cursor repeated = connection.query("SELECT 1 FROM grammar_lessons l "
+                    + "JOIN grammar_examples e ON e.lesson_id = l.id "
+                    + "WHERE instr(l.content_html, e.sentence_en) > 0")) {
+                assertFalse(repeated.moveToFirst());
+            }
+            try (Cursor table = connection.query("SELECT content_html FROM grammar_lessons WHERE id = 8")) {
+                assertTrue(table.moveToFirst());
+                assertTrue(table.getString(0).contains("<td>theirs</td>"));
+            }
+            assertTrue(copy.dictionaryDao().searchByPrefix("metrical").stream()
+                    .anyMatch(item -> "Có vận luật (thơ ca).".equals(item.meaning)));
             assertTrue(copy.dictionaryDao().searchByPrefix("apple").stream()
                     .anyMatch(item -> "apple".equals(item.word.word) && item.meaning != null));
         } finally {
             copy.close();
             context.deleteDatabase(name);
+        }
+    }
+
+    @Test
+    public void upgradePreservesNestedMeaningAndRemovesDuplicateParentheses() {
+        AppDatabase.MIGRATION_3_4.migrate(db);
+        db.execSQL("INSERT INTO dictionary_patch (version) VALUES (3)");
+        db.execSQL("INSERT INTO definitions VALUES (1, 'Sách ((nghĩa đen) & (nghĩa bóng)).', 'N'), "
+                + "(2, 'Hàm (ví dụ f(x)).', 'N'), (3, 'Người bán hàng ((cũng) shop assistant).', 'N'), "
+                + "(4, 'Tường chung (của hai căn nhà)).', 'N'), (5, 'Đánh ((quả bóng).', 'V')");
+        Context context = ApplicationProvider.getApplicationContext();
+        DictionaryPatch.apply(db, context.getResources());
+        try (Cursor rows = db.query("SELECT definition FROM definitions ORDER BY id")) {
+            assertTrue(rows.moveToFirst());
+            assertEquals("Sách (nghĩa đen & nghĩa bóng).", rows.getString(0));
+            assertTrue(rows.moveToNext());
+            assertEquals("Hàm (ví dụ f(x)).", rows.getString(0));
+            assertTrue(rows.moveToNext());
+            assertEquals("Người bán hàng (cũng shop assistant).", rows.getString(0));
+            assertTrue(rows.moveToNext());
+            assertEquals("Tường chung (của hai căn nhà).", rows.getString(0));
+            assertTrue(rows.moveToNext());
+            assertEquals("Đánh (quả bóng).", rows.getString(0));
         }
     }
 
