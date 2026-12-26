@@ -236,7 +236,7 @@
                         android:id="@+id/swatchStudyOff"
                         android:layout_width="16dp"
                         android:layout_height="16dp"
-                        android:background="@drawable/bg_streak_day" />
+                        android:background="@drawable/bg_streak_swatch" />
 
                     <TextView
                         android:layout_width="wrap_content"
@@ -251,7 +251,7 @@
                         android:id="@+id/swatchStudyOn"
                         android:layout_width="16dp"
                         android:layout_height="16dp"
-                        android:background="@drawable/bg_streak_day" />
+                        android:background="@drawable/bg_streak_swatch" />
 
                     <TextView
                         android:layout_width="wrap_content"

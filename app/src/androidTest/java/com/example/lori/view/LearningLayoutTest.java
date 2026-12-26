@@ -7,12 +7,16 @@ import static org.junit.Assert.assertTrue;
 
 import android.content.Context;
 import android.content.res.Configuration;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.view.ContextThemeWrapper;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.EditText;
 import android.widget.FrameLayout;
+import android.widget.ImageView;
 import android.widget.RadioGroup;
 import android.widget.TextView;
 
@@ -136,6 +140,47 @@ public class LearningLayoutTest {
                     assertSurface(badge, background.getColor().getDefaultColor(), mode);
                 }
             }
+        });
+    }
+
+    @Test
+    public void onlyTodayHasAnOutlineInTheStudyGrid() {
+        InstrumentationRegistry.getInstrumentation().runOnMainSync(() -> {
+            for (int mode : new int[]{Configuration.UI_MODE_NIGHT_NO, Configuration.UI_MODE_NIGHT_YES}) {
+                Context context = themedContext(mode);
+                View day = LayoutInflater.from(context).inflate(R.layout.item_streak_day, new FrameLayout(context), false);
+                Drawable background = day.getBackground();
+                int size = Math.round(36 * context.getResources().getDisplayMetrics().density);
+                Bitmap bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
+                Canvas canvas = new Canvas(bitmap);
+                background.setBounds(0, 0, size, size);
+                for (boolean studied : new boolean[]{false, true}) {
+                    day.setSelected(studied);
+                    day.setActivated(false);
+                    background.draw(canvas);
+                    int fill = bitmap.getPixel(size / 2, size / 2);
+                    assertEquals(fill, bitmap.getPixel(0, size / 2));
+                    day.setActivated(true);
+                    background.draw(canvas);
+                    assertTrue(fill != bitmap.getPixel(0, size / 2));
+                }
+            }
+        });
+    }
+
+    @Test
+    public void missingProfileUsesIconUntilNameIsAvailable() {
+        InstrumentationRegistry.getInstrumentation().runOnMainSync(() -> {
+            AvatarView avatar = new AvatarView(themedContext(Configuration.UI_MODE_NIGHT_NO));
+            ImageView photo = avatar.findViewById(R.id.ivAvatarPhoto);
+            TextView initial = avatar.findViewById(R.id.tvAvatarInitial);
+            avatar.bind(null, null);
+            assertEquals(0, initial.length());
+            assertEquals(View.VISIBLE, photo.getVisibility());
+            assertNotNull(photo.getDrawable());
+            avatar.bind("Linh", null);
+            assertEquals(View.INVISIBLE, photo.getVisibility());
+            assertEquals("L", initial.getText().toString());
         });
     }
 

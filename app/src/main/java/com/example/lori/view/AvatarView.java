@@ -67,12 +67,19 @@ public class AvatarView extends FrameLayout {
         Glide.with(getContext()).clear(ivPhoto);
         ivPhoto.setImageDrawable(null);
         ivPhoto.setVisibility(INVISIBLE);
+        ivPhoto.setScaleType(ImageView.ScaleType.CENTER_CROP);
         int index = Math.floorMod(Objects.hashCode(displayName), INITIAL_COLORS.length);
         tvInitial.setBackgroundTintList(ColorStateList.valueOf(getContext().getColor(INITIAL_COLORS[index])));
         tvInitial.setText(initialOf(displayName));
         tvInitial.setVisibility(VISIBLE);
 
         if (avatarUrl == null || avatarUrl.trim().isEmpty()) {
+            if (tvInitial.length() == 0) {
+                ivPhoto.setImageResource(R.drawable.ic_nav_profile);
+                ivPhoto.getDrawable().mutate().setTint(getContext().getColor(R.color.white));
+                ivPhoto.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
+                ivPhoto.setVisibility(VISIBLE);
+            }
             return;
         }
         Glide.with(getContext())
@@ -104,11 +111,10 @@ public class AvatarView extends FrameLayout {
         tvInitial.setTextSize(TypedValue.COMPLEX_UNIT_PX, Math.min(w, h) * INITIAL_TEXT_RATIO);
     }
 
-    //Chữ cái đầu viết hoa của tên; tên trống thì hiện "?"
     private static String initialOf(@Nullable String displayName) {
         String name = displayName == null ? "" : displayName.trim();
         if (name.isEmpty()) {
-            return "?";
+            return "";
         }
         int firstCodePoint = Character.toUpperCase(name.codePointAt(0));
         return new String(Character.toChars(firstCodePoint));
