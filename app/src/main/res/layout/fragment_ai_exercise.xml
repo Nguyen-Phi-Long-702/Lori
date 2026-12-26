@@ -227,6 +227,15 @@
                         android:textColor="?attr/colorOnSurface"
                         android:textSize="15sp" />
 
+                    <TextView
+                        android:id="@+id/tvExerciseAnswerError"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:accessibilityLiveRegion="polite"
+                        android:text="@string/ai_exercise_answer_required"
+                        android:textColor="?attr/colorError"
+                        android:visibility="gone" />
+
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnExerciseCheck"
                         android:layout_width="match_parent"

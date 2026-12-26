@@ -52,6 +52,11 @@ public class AiExerciseViewModel extends AndroidViewModel {
     private String category;
     private int topicId;
     private boolean started;
+    private final List<String> answers = new ArrayList<>();
+
+    public String answerAt(int index) { return answers.get(index); }
+
+    public boolean hasAnswers() { return !answers.isEmpty(); }
 
     public AiExerciseViewModel(@NonNull Application application) {
         super(application);
@@ -87,6 +92,7 @@ public class AiExerciseViewModel extends AndroidViewModel {
         errorMessage.setValue(null);
         exercises.setValue(null);
         answer.setValue(null);
+        answers.clear();
         currentIndex.setValue(0);
         correctCount.setValue(0);
         finished.setValue(false);
@@ -147,6 +153,7 @@ public class AiExerciseViewModel extends AndroidViewModel {
                 || optionIndex < 0 || optionIndex >= current.options.size()) {
             return;
         }
+        answers.add(current.options.get(optionIndex));
         record(new Answer(optionIndex, optionIndex == current.answerIndex));
     }
 
@@ -159,6 +166,7 @@ public class AiExerciseViewModel extends AndroidViewModel {
         if (current == null || answer.getValue() != null || TYPE_MULTIPLE_CHOICE.equals(current.type)) {
             return true;
         }
+        answers.add(input.trim());
         record(new Answer(-1, AiExerciseChecker.isFillBlankCorrect(input, current.answers)));
         return true;
     }

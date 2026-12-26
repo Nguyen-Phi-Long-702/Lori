@@ -214,6 +214,23 @@ public class QuizViewModelTest {
     }
 
     @Test
+    public void restart_changesTheFirstQuestionAndClearsReviewAnswers() throws InterruptedException {
+        viewModel.setShuffleOptions(true);
+        loadVocab(vocabQuiz("Q1", "A"), vocabQuiz("Q2", "B"));
+        assertFalse(viewModel.hasAnswers());
+        String first = viewModel.getCurrentQuestion().question;
+        String chosen = viewModel.getCurrentQuestion().optionB;
+        viewModel.selectAnswer("B");
+        viewModel.nextQuestion();
+        viewModel.selectAnswer("A");
+        viewModel.nextQuestion();
+        assertEquals(chosen, viewModel.answerAt(0));
+        viewModel.restart();
+        assertFalse(viewModel.hasAnswers());
+        assertFalse(first.equals(viewModel.getCurrentQuestion().question));
+    }
+
+    @Test
     public void restart_resetsScoreAndAllowsAnotherAttempt() throws InterruptedException {
         loadVocab(vocabQuiz("Q1", "A"));
         viewModel.selectAnswer("A");

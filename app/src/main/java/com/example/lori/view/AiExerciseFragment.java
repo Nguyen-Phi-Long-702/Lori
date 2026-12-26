@@ -117,7 +117,7 @@ public class AiExerciseFragment extends Fragment {
         OnBackPressedCallback back = new OnBackPressedCallback(true) {
             @Override
             public void handleOnBackPressed() {
-                if (!viewModel.isInProgress()) {
+                if (!viewModel.isInProgress() || !viewModel.hasAnswers()) {
                     Navigation.findNavController(view).navigateUp();
                     return;
                 }
@@ -136,12 +136,18 @@ public class AiExerciseFragment extends Fragment {
                 Navigation.findNavController(v).navigateUp());
         view.findViewById(R.id.btnExerciseRetry).setOnClickListener(v -> viewModel.retry());
         view.findViewById(R.id.btnExerciseMore).setOnClickListener(v -> viewModel.practiceMore());
-        btnNext.setOnClickListener(v -> viewModel.next());
+        btnNext.setOnClickListener(v -> {
+            hideKeyboard(v);
+            viewModel.next();
+        });
+        TextView answerError = view.findViewById(R.id.tvExerciseAnswerError);
+        TextChanges.listen(etAnswer, text -> answerError.setVisibility(View.GONE));
         btnCheck.setOnClickListener(v -> {
             //Ẩn bàn phím để thấy ngay phần giải thích bên dưới
             hideKeyboard(v);
             if (!viewModel.answerText(etAnswer.getText().toString())) {
-                etAnswer.setError(getString(R.string.ai_exercise_answer_required));
+                answerError.setVisibility(View.VISIBLE);
+                etAnswer.requestFocus();
             }
         });
         for (int i = 0; i < optionButtons.length; i++) {
@@ -188,19 +194,22 @@ public class AiExerciseFragment extends Fragment {
         groupPlaying.setVisibility(finished ? View.GONE : View.VISIBLE);
         groupResult.setVisibility(finished ? View.VISIBLE : View.GONE);
         if (finished) {
-            tvScore.setText(getString(R.string.quiz_score_format, viewModel.getCorrectCount().getValue(), list.size()));
+            hideKeyboard(etAnswer);
+            Integer count = viewModel.getCorrectCount().getValue();
+            int correct = count == null ? 0 : count;
+            tvScore.setText(getString(R.string.quiz_score_format, correct, list.size()));
             tvResultSubtitle.setText(getString(R.string.ai_exercise_result_subtitle_format, topicName));
-            int missed = list.size() - viewModel.getCorrectCount().getValue();
+            int missed = list.size() - correct;
             TextView advice = groupResult.findViewById(R.id.tvExerciseAdvice);
             advice.setText(missed == 0 ? getString(R.string.ai_exercise_perfect)
                     : getString(R.string.ai_exercise_practice, missed));
-            StringBuilder review = new StringBuilder();
+            android.text.SpannableStringBuilder review = new android.text.SpannableStringBuilder();
             for (int i = 0; i < list.size(); i++) {
                 AiExerciseResponse.Exercise item = list.get(i);
                 boolean choice = AiExerciseViewModel.TYPE_MULTIPLE_CHOICE.equals(item.type);
-                if (i > 0) review.append("\n\n");
-                review.append(getString(R.string.quiz_review_line, i + 1, item.question, correctAnswerText(item, choice)))
-                        .append("\n").append(item.explanation);
+                AnswerReview.append(review, requireContext(), i, item.question,
+                        viewModel.answerAt(i), correctAnswerText(item, choice));
+                review.append("\n").append(item.explanation);
             }
             ((TextView) groupResult.findViewById(R.id.tvExerciseReview)).setText(review);
             return;
@@ -210,7 +219,8 @@ public class AiExerciseFragment extends Fragment {
         if (exercise == null) {
             return;
         }
-        int index = viewModel.getCurrentIndex().getValue();
+        Integer index = viewModel.getCurrentIndex().getValue();
+        if (index == null) return;
         boolean multipleChoice = AiExerciseViewModel.TYPE_MULTIPLE_CHOICE.equals(exercise.type);
         if (index != shownIndex) {
             shownIndex = index;
@@ -236,7 +246,7 @@ public class AiExerciseFragment extends Fragment {
                 }
             }
         } else {
-            etAnswer.setText("");
+            etAnswer.setText(viewModel.getAnswer().getValue() == null ? "" : viewModel.answerAt(index));
         }
     }
 
@@ -260,7 +270,7 @@ public class AiExerciseFragment extends Fragment {
         btnCheck.setEnabled(!answered);
 
         tvFeedback.setVisibility(answered ? View.VISIBLE : View.GONE);
-        btnNext.setVisibility(answered ? View.VISIBLE : View.GONE);
+        btnNext.setVisibility(answered ? View.VISIBLE : View.INVISIBLE);
         btnNext.setText(lastQuestion ? R.string.ai_exercise_result_button : R.string.quiz_next_button);
         if (!answered) {
             return;

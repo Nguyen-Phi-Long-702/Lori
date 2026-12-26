@@ -109,7 +109,10 @@ public class AiExerciseViewModelTest {
     @Test
     public void exitConfirmationOnlyAppliesBeforeShowingResults() {
         assertTrue(viewModel.isInProgress());
+        assertFalse(viewModel.hasAnswers());
         viewModel.answerText("Goes");
+        assertTrue(viewModel.hasAnswers());
+        assertEquals("Goes", viewModel.answerAt(0));
         assertTrue(viewModel.isInProgress());
         viewModel.next();
         assertFalse(viewModel.isInProgress());

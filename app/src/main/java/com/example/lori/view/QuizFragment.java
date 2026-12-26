@@ -101,6 +101,10 @@ public class QuizFragment extends Fragment {
         confirmExitCallback = new OnBackPressedCallback(true) {
             @Override
             public void handleOnBackPressed() {
+                if (!viewModel.hasAnswers()) {
+                    Navigation.findNavController(requireView()).navigateUp();
+                    return;
+                }
                 DialogActions.markDestructive(new MaterialAlertDialogBuilder(requireContext())
                         .setTitle(R.string.quiz_exit_title)
                         .setMessage(R.string.quiz_exit_message)
@@ -146,11 +150,13 @@ public class QuizFragment extends Fragment {
                 review.setVisibility(View.GONE);
                 return;
             }
-            StringBuilder text = new StringBuilder();
-            int index = 0;
-            for (QuizQuestion item : viewModel.getQuestions().getValue()) {
-                if (index > 0) text.append("\n\n");
-                text.append(getString(R.string.quiz_review_line, ++index, formatQuestion(item.question), item.correctText()));
+            java.util.List<QuizQuestion> questions = viewModel.getQuestions().getValue();
+            if (questions == null) return;
+            android.text.SpannableStringBuilder text = new android.text.SpannableStringBuilder();
+            for (int i = 0; i < questions.size(); i++) {
+                QuizQuestion item = questions.get(i);
+                AnswerReview.append(text, requireContext(), i, formatQuestion(item.question),
+                        viewModel.answerAt(i), item.correctText());
             }
             review.setText(text);
             review.setVisibility(View.VISIBLE);
@@ -179,7 +185,7 @@ public class QuizFragment extends Fragment {
     //Hiển thị câu hỏi hiện tại lên giao diện
     private String formatQuestion(String question) {
         if (!QuizViewModel.TYPE_VOCAB.equals(quizType) || question == null) return question;
-        return question.replaceFirst("^'(.+)' ", "\u201c$1\u201d ");
+        return question.replaceAll("(?<![a-zA-Z])'(.+?)'(?![a-zA-Z])", "“$1”");
     }
 
     private void renderQuestion() {

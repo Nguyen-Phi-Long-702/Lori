@@ -42,6 +42,11 @@ public class QuizViewModel extends AndroidViewModel {
     private final MediatorLiveData<WorkInfo> sync = new MediatorLiveData<>();
     private LiveData<WorkInfo> syncSource;
     private int attempt;
+    private final List<String> answers = new ArrayList<>();
+
+    public boolean hasAnswers() { return !answers.isEmpty(); }
+
+    public String answerAt(int index) { return answers.get(index); }
 
     private final MutableLiveData<String> itemTitle = new MutableLiveData<>();
 
@@ -98,6 +103,7 @@ public class QuizViewModel extends AndroidViewModel {
         QuizQuestion current = getCurrentQuestion();
         if (current == null) return;
 
+        answers.add(current.optionText(letter));
         selectedAnswer.setValue(letter);
         if (current.correctAnswer.equalsIgnoreCase(letter)) {
             correctCount.setValue(correctCount.getValue() + 1);
@@ -124,6 +130,19 @@ public class QuizViewModel extends AndroidViewModel {
     public void restart() {
         if (!Boolean.TRUE.equals(quizFinished.getValue())) return;
         attempt++;
+        answers.clear();
+        List<QuizQuestion> previous = questions.getValue();
+        if (shuffleOptions && previous != null && !previous.isEmpty()) {
+            List<QuizQuestion> next = new ArrayList<>(previous);
+            java.util.Collections.shuffle(next, random);
+            if (next.size() > 1 && next.get(0) == previous.get(0)) {
+                java.util.Collections.swap(next, 0, 1);
+            }
+            for (int i = 0; i < next.size(); i++) {
+                next.set(i, next.get(i).shuffled(random));
+            }
+            questions.setValue(next);
+        }
         if (syncSource != null) {
             sync.removeSource(syncSource);
             syncSource = null;

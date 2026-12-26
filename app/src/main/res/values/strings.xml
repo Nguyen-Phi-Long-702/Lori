@@ -638,7 +638,7 @@
     <string name="exp_syncing">Chờ đồng bộ EXP…</string>
     <string name="quiz_restart">Làm lại</string>
     <string name="quiz_review_answers">Xem lại đáp án</string>
-    <string name="quiz_review_line">%1$d. %2$s\nĐáp án đúng · %3$s</string>
+    <string name="quiz_review_line">Bạn trả lời · %1$s\nĐáp án đúng · %2$s</string>
     <string name="ai_exercise_perfect">Bạn đã làm đúng cả lượt. Thử thêm một bộ câu hỏi mới nhé.</string>
     <string name="ai_exercise_practice">Còn %1$d câu cần ôn. Xem lại đáp án nhé.</string>
     <string name="ai_exercise_no_exp">Bài luyện tập này không tính EXP.</string>
@@ -687,4 +687,5 @@
     <string name="dictionary_interjection">Thán từ</string>
     <string name="dictionary_phrase">Cụm từ</string>
     <string name="dictionary_numeral">Số từ</string>
+    <string name="quiz_review_question">%1$d. %2$s</string>
 </resources>
