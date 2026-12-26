@@ -5,7 +5,7 @@ import pytest
 
 from context.context_builder import EXERCISE_COUNT, EXERCISE_TASK, build_exercise_prompt
 from guardrails import sanitized_log
-from orchestrator.exercise_workflow import _key, _valid_exercises, exercise_workflow
+from orchestrator.exercise_workflow import _question_key, _valid_exercises, exercise_workflow
 from providers.base import ProviderError
 from providers.mock import MockProvider
 
@@ -50,7 +50,7 @@ class TwoBatches(SpyProvider):
 
 def filter_exercises(exercises, payload=PAYLOAD):
     reply = exercises if isinstance(exercises, str) else json.dumps({"exercises": exercises})
-    return _valid_exercises(reply, {_key(q) for q in payload["avoidQuestions"]}).exercises
+    return _valid_exercises(reply, {_question_key(q) for q in payload["avoidQuestions"]}).exercises
 
 
 def test_valid_exercises_are_returned_with_fixed_keys():
@@ -185,6 +185,25 @@ def test_duplicate_question_inside_the_reply_is_dropped():
 def test_question_already_done_is_dropped():
     payload = {**PAYLOAD, "avoidQuestions": ["she ___ lived here since 2020."]}
     assert filter_exercises([MC, FB], payload)[0]["type"] == "fill_blank"
+
+
+def test_same_question_with_other_apostrophes_punctuation_or_blank_width_is_not_new():
+    past = {**PAYLOAD, "avoidQuestions": ["My mother's father is my ___."]}
+    repeated = {**FB, "question": "My mother’s father is my ___", "answers": ["grandfather"]}
+    first = {**MC, "question": "She ______ lived here since 2020!"}
+    assert filter_exercises([repeated, first, MC], past) == [first]
+
+
+@pytest.mark.parametrize("answer, vague, clear", [
+    ("niece", "My sister has a baby. The baby is my ___.", "My sister's daughter is my ___."),
+    ("nephew", "My brother's child is my ___.", "My brother's son is my ___."),
+    ("grandfather", "My mother's parent is my ___.", "My mother's father is my ___."),
+    ("aunt", "My father's sibling is my ___.", "My father's sister is my ___."),
+])
+def test_blank_needs_a_gender_clue_in_the_question(answer, vague, clear):
+    bad = {**FB, "question": vague, "answers": [answer], "explanation": f"Use {answer}."}
+    good = {**bad, "question": clear}
+    assert filter_exercises([bad, good]) == [good]
 
 
 def test_result_is_capped_at_the_exercise_count():

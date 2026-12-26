@@ -295,7 +295,7 @@ _EXERCISE_RULES = (
     "answerIndex is the position of the correct option, counting from 0.\n"
     "- multiple_choice: the question must contain a specific clue (purpose, body part, weather, or definition) that makes exactly one option fit. "
     "Do not use a vague sentence with only a color or opinion adjective (e.g. 'wearing a beautiful pink ___' fits both dress and hat); test every wrong option in the blank and replace any wrong option or rewrite the sentence if it also sounds natural.\n"
-    "- If the options include both words of a pair ("
+    "- If a fill_blank answer belongs to a pair or the multiple_choice options include both words of a pair ("
     f"{', '.join('/'.join(pair) for pair in EXERCISE_GENDER_PAIRS)}), "
     "state the relationship and gender of the person being asked about in the question itself. "
     "Use boy/son/male or girl/daughter/female as appropriate; baby, child or sibling alone is not enough. "

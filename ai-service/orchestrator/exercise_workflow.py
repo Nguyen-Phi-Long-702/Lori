@@ -28,7 +28,7 @@ class _Batch:
 # Khong qua sanitize_input: payload la du lieu co cau truc do Backend dung, khong co van ban tu do cua hoc vien
 def exercise_workflow(provider: AiProvider, payload: dict) -> dict:
     earlier = list(payload.get("avoidQuestions") or [])
-    seen = {_key(question) for question in earlier}
+    seen = {_question_key(question) for question in earlier}
     exercises = []
     missing = EXERCISE_COUNT
     retry_reasons = None
@@ -68,7 +68,7 @@ def _valid_exercises(text: str, seen: set[str]) -> _Batch:
         if isinstance(exercise, str):
             batch.rejected[exercise] += 1
             continue
-        key = _key(exercise["question"])
+        key = _question_key(exercise["question"])
         if key in seen:
             batch.rejected["duplicate"] += 1
             continue
@@ -79,6 +79,10 @@ def _valid_exercises(text: str, seen: set[str]) -> _Batch:
 
 def _key(text: str) -> str:
     return " ".join(text.lower().split())
+
+
+def _question_key(text: str) -> str:
+    return _BLANK.sub("___", _key(text).replace("’", "'")).rstrip(".!? ")
 
 
 def _mentions(text: str, phrase: str) -> bool:
@@ -100,9 +104,11 @@ def _to_exercise(item) -> dict | str:
     return "invalid_item"
 
 
-def _ambiguous_gender(question: str, answer: str, options: set[str]) -> bool:
+def _ambiguous_gender(question: str, answer: str, options: set[str] | None = None) -> bool:
     for male, female in EXERCISE_GENDER_PAIRS:
-        if answer not in (male, female) or male not in options or female not in options:
+        if answer not in (male, female):
+            continue
+        if options is not None and (male not in options or female not in options):
             continue
         text = _key(question).replace("’", "'")
         if answer in _SPOUSE_CLUES and _SPOUSE_CLUES[answer].fullmatch(text):
@@ -153,4 +159,6 @@ def _fill_blank(exercise: dict, item: dict) -> dict | str:
     # Chu trong ngoac co chua dap an la lo dap an (LORI-15): bo bai, cac bai con lai van dung duoc
     if any(_mentions(hint, answer) for hint in _BRACKET.findall(exercise["question"]) for answer in cleaned):
         return "answer_leak"
+    if any(_ambiguous_gender(exercise["question"], _key(answer)) for answer in cleaned):
+        return "ambiguous_gender"
     return {**exercise, "question": _BLANK.sub("___", exercise["question"]), "answers": cleaned}
