@@ -185,11 +185,12 @@ public class LearningLayoutTest {
     }
 
     @Test
-    public void spokenPhrasesSkipTemplateFields() {
-        assertEquals("I study … at ….", AiConversationFeedbackFragment.spokenPhrase(
-                "I study [subject] at [university name]."));
-        assertEquals("", AiConversationFeedbackFragment.spokenPhrase("[year]"));
-        assertEquals("I study English.", AiConversationFeedbackFragment.spokenPhrase("I study English."));
+    public void usefulPhrasesRequireCompleteExamples() {
+        assertFalse(AiConversationFeedbackFragment.isCompletePhrase("I study [subject] at [university name]."));
+        assertFalse(AiConversationFeedbackFragment.isCompletePhrase("I’m currently working as a/an [job title]."));
+        assertFalse(AiConversationFeedbackFragment.isCompletePhrase("[year]"));
+        assertFalse(AiConversationFeedbackFragment.isCompletePhrase(null));
+        assertTrue(AiConversationFeedbackFragment.isCompletePhrase("I study English."));
     }
 
     @Test

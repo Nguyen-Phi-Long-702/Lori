@@ -80,7 +80,9 @@ public class AiConversationFeedbackFragment extends Fragment {
         ((TextView) section.findViewById(R.id.tvFeedbackSectionTitle)).setText(titleRes);
         LinearLayout container = section.findViewById(R.id.layoutFeedbackItems);
 
+        boolean phrases = titleRes == R.string.ai_conversation_feedback_phrases;
         for (AiConversationResponse.FeedbackItem item : feedbackItems) {
+            if (phrases && !isCompletePhrase(item.better)) continue;
             View row = inflater.inflate(R.layout.item_conversation_feedback, container, false);
             //Nhóm Cụm từ hữu ích không có câu gốc (original = null)
             boolean hasOriginal = item.original != null && !item.original.trim().isEmpty();
@@ -97,25 +99,22 @@ public class AiConversationFeedbackFragment extends Fragment {
                     ? getString(R.string.ai_conversation_feedback_better_format, item.better)
                     : item.better);
             ((TextView) row.findViewById(R.id.tvFeedbackExplanation)).setText(item.explanation);
-            if (titleRes == R.string.ai_conversation_feedback_phrases && item.better != null) {
-                String phrase = spokenPhrase(item.better);
-                if (!phrase.isEmpty()) {
-                    View play = row.findViewById(R.id.btnSpeakPhrase);
-                    play.setVisibility(View.VISIBLE);
-                    play.setOnClickListener(v -> {
-                        if (!SpeechHelper.getInstance(requireContext()).speak(phrase, "feedback_phrase")) {
-                            Toast.makeText(requireContext(), R.string.tts_not_available, Toast.LENGTH_SHORT).show();
-                        }
-                    });
-                }
+            if (phrases) {
+                View play = row.findViewById(R.id.btnSpeakPhrase);
+                play.setVisibility(View.VISIBLE);
+                play.setOnClickListener(v -> {
+                    if (!SpeechHelper.getInstance(requireContext()).speak(item.better, "feedback_phrase")) {
+                        Toast.makeText(requireContext(), R.string.tts_not_available, Toast.LENGTH_SHORT).show();
+                    }
+                });
             }
             container.addView(row);
         }
-        parent.addView(section);
+        if (container.getChildCount() > 0) parent.addView(section);
     }
 
-    static String spokenPhrase(String phrase) {
-        String text = phrase.replaceAll("\\[[^\\]]+\\]", "…").trim();
-        return text.matches("(?s).*\\p{L}.*") ? text : "";
+    static boolean isCompletePhrase(String phrase) {
+        return phrase != null && !phrase.contains("[") && !phrase.contains("]")
+                && phrase.matches("(?s).*\\p{L}.*");
     }
 }
