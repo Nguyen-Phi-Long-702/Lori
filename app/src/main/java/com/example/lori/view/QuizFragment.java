@@ -234,7 +234,8 @@ public class QuizFragment extends Fragment {
                 && !(QuizViewModel.TYPE_VOCAB.equals(quizType)
                 && question.explanation.contains(getString(R.string.quiz_translation_marker)))) {
             tvQuizExplanation.setVisibility(View.VISIBLE);
-            tvQuizExplanation.setText(getString(R.string.quiz_explanation_format, question.explanation));
+            tvQuizExplanation.setText(android.text.TextUtils.expandTemplate(
+                    getText(R.string.quiz_explanation_format), question.explanation));
         }
 
         btnQuizNext.setEnabled(true);

@@ -90,6 +90,8 @@ public class AiExerciseViewModelTest {
         assertNull(viewModel.getAnswer().getValue());
         viewModel.answerChoice(3);
         assertTrue(viewModel.getAnswer().getValue().correct);
+        assertTrue(viewModel.answerAt(0).correct);
+        assertEquals("d", viewModel.answerAt(0).text);
     }
 
     @After
@@ -112,7 +114,7 @@ public class AiExerciseViewModelTest {
         assertFalse(viewModel.hasAnswers());
         viewModel.answerText("Goes");
         assertTrue(viewModel.hasAnswers());
-        assertEquals("Goes", viewModel.answerAt(0));
+        assertEquals("Goes", viewModel.answerAt(0).text);
         assertTrue(viewModel.isInProgress());
         viewModel.next();
         assertFalse(viewModel.isInProgress());
@@ -123,6 +125,8 @@ public class AiExerciseViewModelTest {
         assertTrue(viewModel.answerText("Goes"));
         assertNotNull(viewModel.getAnswer().getValue());
         assertTrue(viewModel.getAnswer().getValue().correct);
+        assertTrue(viewModel.answerAt(0).correct);
+        assertEquals("Goes", viewModel.answerAt(0).text);
 
         //Câu đã chấm: lần gửi thứ hai bị bỏ qua, điểm không đổi
         assertTrue(viewModel.answerText("went"));

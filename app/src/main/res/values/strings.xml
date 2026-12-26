@@ -141,7 +141,7 @@
     <string name="quiz_ai_insight_feature_name">phân tích AI chi tiết</string>
     <string name="quiz_finish_button">Quay lại</string>
     <string name="quiz_start_button">Làm bài kiểm tra</string>
-    <string name="quiz_explanation_format">Giải thích: %1$s</string>
+    <string name="quiz_explanation_format"><b>Giải thích:</b> ^1</string>
     <string name="quiz_exit_title">Thoát bài kiểm tra?</string>
     <string name="quiz_exit_message">Kết quả chưa được lưu.</string>
     <string name="quiz_exit_continue">Tiếp tục làm</string>
@@ -506,7 +506,7 @@
     <string name="ai_exercise_type_choice">TRẮC NGHIỆM</string>
     <string name="ai_exercise_type_fill">ĐIỀN VÀO CHỖ TRỐNG</string>
     <string name="ai_exercise_answer_hint">Nhập đáp án của bạn…</string>
-    <string name="ai_exercise_answer_required">Hãy nhập đáp án trước khi kiểm tra</string>
+    <string name="ai_exercise_answer_required">Hãy nhập đáp án trước khi kiểm tra.</string>
     <string name="ai_exercise_check_button">Kiểm tra đáp án</string>
     <string name="ai_exercise_feedback_correct_format">Chính xác! %1$s</string>
     <string name="ai_exercise_feedback_wrong_format">Chưa đúng. Đáp án đúng: %1$s\n%2$s</string>
@@ -697,4 +697,5 @@
     <string name="profile_study_period">30 ngày gần đây · %1$s – %2$s</string>
     <string name="exam_loading">Đang tải đề thi…</string>
     <string name="exam_weak_answered_title">Điểm cần ôn · Chỉ tính các câu đã trả lời</string>
+    <string name="ai_exercise_review_wrong">Chưa đúng. %1$s</string>
 </resources>

@@ -29,7 +29,10 @@ public class AiExerciseViewModel extends AndroidViewModel {
         public final int selectedOption;
         public final boolean correct;
 
-        Answer(int selectedOption, boolean correct) {
+        public final String text;
+
+        Answer(int selectedOption, boolean correct, String text) {
+            this.text = text;
             this.selectedOption = selectedOption;
             this.correct = correct;
         }
@@ -52,9 +55,9 @@ public class AiExerciseViewModel extends AndroidViewModel {
     private String category;
     private int topicId;
     private boolean started;
-    private final List<String> answers = new ArrayList<>();
+    private final List<Answer> answers = new ArrayList<>();
 
-    public String answerAt(int index) { return answers.get(index); }
+    public Answer answerAt(int index) { return answers.get(index); }
 
     public boolean hasAnswers() { return !answers.isEmpty(); }
 
@@ -153,8 +156,7 @@ public class AiExerciseViewModel extends AndroidViewModel {
                 || optionIndex < 0 || optionIndex >= current.options.size()) {
             return;
         }
-        answers.add(current.options.get(optionIndex));
-        record(new Answer(optionIndex, optionIndex == current.answerIndex));
+        record(new Answer(optionIndex, optionIndex == current.answerIndex, current.options.get(optionIndex)));
     }
 
     //Trả lời bài điền vào chỗ trống. Trả false khi ô trống (chưa chấm, giao diện nhắc nhập đáp án); các trường hợp còn lại trả true
@@ -166,12 +168,12 @@ public class AiExerciseViewModel extends AndroidViewModel {
         if (current == null || answer.getValue() != null || TYPE_MULTIPLE_CHOICE.equals(current.type)) {
             return true;
         }
-        answers.add(input.trim());
-        record(new Answer(-1, AiExerciseChecker.isFillBlankCorrect(input, current.answers)));
+        record(new Answer(-1, AiExerciseChecker.isFillBlankCorrect(input, current.answers), input.trim()));
         return true;
     }
 
     private void record(Answer result) {
+        answers.add(result);
         if (result.correct) {
             correctCount.setValue(correctCount.getValue() + 1);
         }

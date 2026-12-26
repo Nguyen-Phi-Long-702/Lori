@@ -4,6 +4,8 @@ import android.content.Context;
 import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.os.Bundle;
+import android.text.Spanned;
+import android.text.style.ForegroundColorSpan;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -207,9 +209,15 @@ public class AiExerciseFragment extends Fragment {
             for (int i = 0; i < list.size(); i++) {
                 AiExerciseResponse.Exercise item = list.get(i);
                 boolean choice = AiExerciseViewModel.TYPE_MULTIPLE_CHOICE.equals(item.type);
+                AiExerciseViewModel.Answer answer = viewModel.answerAt(i);
                 AnswerReview.append(review, requireContext(), i, item.question,
-                        viewModel.answerAt(i), correctAnswerText(item, choice));
-                review.append("\n").append(item.explanation);
+                        answer.text, correctAnswerText(item, choice));
+                int color = answer.correct ? R.color.quiz_correct_text : R.color.quiz_incorrect_text;
+                review.append("\n").append(getString(answer.correct
+                                ? R.string.ai_exercise_feedback_correct_format : R.string.ai_exercise_review_wrong,
+                                item.explanation),
+                        new ForegroundColorSpan(ContextCompat.getColor(requireContext(), color)),
+                        Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
             }
             ((TextView) groupResult.findViewById(R.id.tvExerciseReview)).setText(review);
             return;
@@ -246,7 +254,7 @@ public class AiExerciseFragment extends Fragment {
                 }
             }
         } else {
-            etAnswer.setText(viewModel.getAnswer().getValue() == null ? "" : viewModel.answerAt(index));
+            etAnswer.setText(viewModel.getAnswer().getValue() == null ? "" : viewModel.answerAt(index).text);
         }
     }
 
