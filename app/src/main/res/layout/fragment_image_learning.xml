@@ -65,10 +65,12 @@
                 android:layout_height="0dp"
                 android:layout_margin="16dp"
                 android:layout_weight="1"
-                android:background="?attr/colorSurfaceContainerHigh">
+                android:background="@drawable/bg_media_frame"
+                android:id="@+id/frameCameraPreview">
 
                 <androidx.camera.view.PreviewView
                     android:id="@+id/previewImage"
+                    app:implementationMode="compatible"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent" />
 
@@ -123,17 +125,20 @@
                 android:textColor="?attr/colorOnSurfaceVariant"
                 android:textSize="12sp" />
 
-            <FrameLayout
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:clipChildren="false"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
                 android:clipToPadding="false"
                 android:padding="16dp">
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnImageGallery"
                     style="@style/Widget.Material3.Button.OutlinedButton.Icon"
-                    android:layout_width="wrap_content"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:layout_marginEnd="12dp"
                     android:layout_height="wrap_content"
                     android:layout_gravity="start|center_vertical"
                     android:text="@string/image_gallery_button"
@@ -148,7 +153,7 @@
                     app:shapeAppearanceOverlay="@style/ShapeAppearanceOverlay.Lori.Circle"
                     app:srcCompat="@drawable/ic_feature_camera"
                     app:tint="?attr/colorOnPrimaryContainer" />
-            </FrameLayout>
+            </LinearLayout>
         </LinearLayout>
 
         <!-- Khu 2: đang nhận diện -->
@@ -189,7 +194,7 @@
                 android:layout_height="0dp"
                 android:layout_weight="1"
                 android:requiresFadingEdge="vertical"
-                android:fadingEdgeLength="24dp">
+                android:fadingEdgeLength="8dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"

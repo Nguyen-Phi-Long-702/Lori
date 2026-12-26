@@ -566,14 +566,14 @@
     <string name="image_result_title_format">%1$d VẬT THỂ NHẬN DIỆN ĐƯỢC</string>
     <string name="image_check_hint">AI có thể nhận nhầm vật. Hãy chọn những từ đúng trước khi lưu.</string>
     <string name="image_result_empty">Chưa nhận ra vật nào. Hãy chụp gần hơn hoặc thử ảnh khác.</string>
-    <string name="image_example_title_format">Ví dụ câu do AI tạo cho \"%1$s\"</string>
+    <string name="image_example_title_format">Ví dụ với từ “%1$s”</string>
     <string name="image_example_text_format">\"%1$s\"</string>
     <string name="image_save_selected_format">Lưu %1$d từ đã chọn</string>
     <string name="image_check_word_format">Chọn từ %1$s để lưu</string>
     <string name="image_save_done">Đã lưu</string>
     <string name="image_saved_format">Đã lưu %1$d từ mới vào Từ vựng của tôi</string>
     <string name="image_saved_already">Các từ này đã có trong Từ vựng của tôi</string>
-    <string name="image_retake_button">Chụp ảnh mới</string>
+    <string name="image_retake_button">Thử ảnh khác</string>
     <string name="nav_label_my_words">Từ vựng của tôi</string>
     <string name="cd_open_my_words">Mở Từ vựng của tôi</string>
     <string name="cd_my_word_delete">Xóa từ</string>

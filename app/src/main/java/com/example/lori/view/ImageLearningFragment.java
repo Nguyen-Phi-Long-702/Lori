@@ -146,8 +146,11 @@ public class ImageLearningFragment extends Fragment {
 
         view.findViewById(R.id.btnBackImageLearning)
                 .setOnClickListener(v -> Navigation.findNavController(v).navigateUp());
+        view.findViewById(R.id.frameCameraPreview).setClipToOutline(true);
+        androidx.appcompat.widget.TooltipCompat.setTooltipText(view.findViewById(R.id.btnOpenMyWords),
+                getString(R.string.nav_label_my_words));
         view.findViewById(R.id.btnOpenMyWords).setOnClickListener(v ->
-                Navigation.findNavController(v).navigate(R.id.action_imageLearningFragment_to_myWordsFragment));
+                NavigationActions.open(this, R.id.action_imageLearningFragment_to_myWordsFragment));
 
         adapter = new ImageWordAdapter(new ImageWordAdapter.Listener() {
             @Override
@@ -241,7 +244,7 @@ public class ImageLearningFragment extends Fragment {
         tvResultTitle.setVisibility(items.isEmpty() ? View.GONE : View.VISIBLE);
         tvCheckHint.setVisibility(items.isEmpty() ? View.GONE : View.VISIBLE);
         tvEmpty.setVisibility(items.isEmpty() ? View.VISIBLE : View.GONE);
-        btnSelectAll.setVisibility(items.isEmpty() ? View.GONE : View.VISIBLE);
+        btnSelectAll.setVisibility(items.size() < 2 ? View.GONE : View.VISIBLE);
         btnSaveAll.setVisibility(items.isEmpty() ? View.GONE : View.VISIBLE);
         renderSaveButton();
         renderSelection();
