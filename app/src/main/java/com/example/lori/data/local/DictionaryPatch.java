@@ -25,7 +25,7 @@ import java.util.regex.Pattern;
 //Sửa dữ liệu của dictionary.db đóng sẵn trong APK. Tăng PATCH_VERSION khi thay đổi bản vá.
 final class DictionaryPatch {
 
-    private static final int PATCH_VERSION = 5;
+    private static final int PATCH_VERSION = 6;
     private static final String TAG = "DictionaryPatch";
 
     //{từ, từ loại, nghĩa}: các từ cơ bản đóng gói thiếu nghĩa (L20-09)
@@ -214,6 +214,11 @@ final class DictionaryPatch {
 
     //Bỏ liên kết với nghĩa không khôi phục được sau khi gỡ mã wiki.
     private static void fixDictionaryEntries(SupportSQLiteDatabase db) {
+        db.execSQL("UPDATE OR IGNORE words SET word = 'seventy' WHERE lang_code = 'en' AND word = 'seventi'");
+        db.execSQL("UPDATE OR IGNORE words SET word = 'night commode' WHERE lang_code = 'en' AND word = 'commondo'");
+        db.execSQL("DELETE FROM word_definitions WHERE word_id = "
+                + "(SELECT id FROM words WHERE lang_code = 'en' AND word = 'night commode') "
+                + "AND definition_id IN (SELECT id FROM definitions WHERE definition = 'Tủ com mốt.')");
         addDefinition(db, "px", "X", "Viết tắt của pixel (điểm ảnh).");
         addDefinition(db, "uae", "X", "Các Tiểu vương quốc Ả Rập Thống nhất (United Arab Emirates).");
         addDefinition(db, "v.v.", "X", "Vân vân, tương đương với etc. trong tiếng Anh.");

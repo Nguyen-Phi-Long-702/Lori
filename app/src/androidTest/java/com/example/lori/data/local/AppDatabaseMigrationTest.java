@@ -2,6 +2,7 @@ package com.example.lori.data.local;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import android.content.Context;
@@ -11,6 +12,8 @@ import androidx.room.Room;
 import androidx.sqlite.db.SupportSQLiteDatabase;
 import androidx.test.core.app.ApplicationProvider;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
+
+import com.example.lori.data.local.dao.DictionaryDao;
 
 import org.junit.After;
 import org.junit.Before;
@@ -61,12 +64,41 @@ public class AppDatabaseMigrationTest {
             }
             assertTrue(copy.dictionaryDao().searchByPrefix("metrical").stream()
                     .anyMatch(item -> "Có vận luật (thơ ca).".equals(item.meaning)));
+            assertCorrectedWords(copy);
             assertTrue(copy.dictionaryDao().searchByPrefix("apple").stream()
                     .anyMatch(item -> "apple".equals(item.word.word) && item.meaning != null));
         } finally {
             copy.close();
             context.deleteDatabase(name);
         }
+    }
+
+    @Test
+    public void upgradeCorrectsWordsAfterPreviousLabelCleanup() {
+        AppDatabase.MIGRATION_3_4.migrate(db);
+        db.execSQL("INSERT INTO dictionary_patch (version) VALUES (5)");
+        db.execSQL("INSERT INTO words (id, word, lang_code) VALUES "
+                + "(1, 'commode', 'en'), (2, 'commondo', 'en'), (3, 'seventi', 'en')");
+        db.execSQL("INSERT INTO definitions (id, definition, pos) VALUES (1, 'Tủ nhiều ngăn.', 'N'), "
+                + "(2, 'Ghế đi ỉa (thủng giữa để đặt bô đi ỉa) (cũng night commondo).', 'N'), "
+                + "(3, '(the seventies) những năm bảy mươi (từ 70 đến 70 của (thế kỷ))', 'N')");
+        db.execSQL("INSERT INTO definitions (id, definition, pos) VALUES (4, 'Tủ com mốt.', 'N')");
+        db.execSQL("INSERT INTO word_definitions (word_id, definition_id) VALUES (1, 1), (2, 2), (3, 3), (2, 4)");
+        Context context = ApplicationProvider.getApplicationContext();
+        DictionaryPatch.apply(db, context.getResources());
+        assertCorrectedWords(room);
+        assertEquals("Tủ nhiều ngăn.", room.dictionaryDao().getDefinitions(1).get(0).definition);
+    }
+
+    private static void assertCorrectedWords(AppDatabase database) {
+        DictionaryDao dao = database.dictionaryDao();
+        assertNull(dao.getExactWord("commondo"));
+        assertNull(dao.getExactWord("seventi"));
+        int nightCommode = dao.getExactWord("night commode").id;
+        assertEquals(1, dao.getDefinitions(nightCommode).size());
+        assertTrue(dao.getDefinitions(nightCommode).get(0).definition.contains("night commode"));
+        assertTrue(dao.getDefinitions(dao.getExactWord("seventy").id).stream()
+                .anyMatch(item -> item.definition.contains("từ năm 70 đến năm 79")));
     }
 
     @Test
