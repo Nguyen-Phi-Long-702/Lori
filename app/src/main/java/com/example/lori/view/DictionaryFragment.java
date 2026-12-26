@@ -15,7 +15,6 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
-import androidx.navigation.Navigation;
 import androidx.recyclerview.widget.DividerItemDecoration;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -85,7 +84,7 @@ public class DictionaryFragment extends Fragment {
             requireContext().getSystemService(android.view.inputmethod.InputMethodManager.class)
                     .hideSoftInputFromWindow(etSearch.getWindowToken(), 0);
             etSearch.clearFocus();
-            Navigation.findNavController(view).navigate(R.id.action_dictionaryFragment_to_translateFragment);
+            NavigationActions.open(this, R.id.action_dictionaryFragment_to_translateFragment);
         });
     }
 
@@ -132,7 +131,7 @@ public class DictionaryFragment extends Fragment {
         args.putString("pronunciation", detail.ipa);
         args.putString("meaning", buildMeaningText(detail));
         args.putString("topicName", getString(R.string.dictionary_detail_source_label));
-        Navigation.findNavController(requireView()).navigate(R.id.action_dictionaryFragment_to_wordDetailFragment, args);
+        NavigationActions.open(this, R.id.action_dictionaryFragment_to_wordDetailFragment, args);
         //Đánh dấu đã xử lý xong để tránh mở lại màn chi tiết khi LiveData phát lại giá trị cũ (ví dụ sau khi xoay màn hình)
         viewModel.consumeWordDetail();
     }
@@ -140,6 +139,11 @@ public class DictionaryFragment extends Fragment {
     private String partOfSpeech(String pos) {
         if (pos == null) return getString(R.string.dictionary_other);
         return switch (pos) {
+            case "X" -> getString(R.string.dictionary_abbreviation);
+            case "Z" -> getString(R.string.dictionary_affix);
+            case "O" -> getString(R.string.dictionary_interjection);
+            case "S" -> getString(R.string.dictionary_phrase);
+            case "M" -> getString(R.string.dictionary_numeral);
             case "N" -> getString(R.string.dictionary_noun);
             case "V" -> getString(R.string.dictionary_verb);
             case "A" -> getString(R.string.dictionary_adjective);

@@ -25,7 +25,7 @@ import java.util.regex.Pattern;
 //Sửa dữ liệu của dictionary.db đóng sẵn trong APK. Tăng PATCH_VERSION khi thay đổi bản vá.
 final class DictionaryPatch {
 
-    private static final int PATCH_VERSION = 1;
+    private static final int PATCH_VERSION = 3;
     private static final String TAG = "DictionaryPatch";
 
     //{từ, từ loại, nghĩa}: các từ cơ bản đóng gói thiếu nghĩa (L20-09)
@@ -89,12 +89,14 @@ final class DictionaryPatch {
             removeWrongCards(db);
             removeDuplicateCards(db);
             fixGrammarExamples(db);
+            fixDictionaryEntries(db);
             cleanDefinitions(db);
             cleanPhoneticDefinitions(db);
             removeWordsWithoutMeaning(db);
             fixPronunciations(db);
             db.execSQL("UPDATE topic_words SET pronunciation = replace(replace(pronunciation, char(39), 'ˈ'), '’', 'ˈ') "
                     + "WHERE instr(pronunciation, char(39)) > 0 OR instr(pronunciation, '’') > 0");
+            normalizeCards(db);
             stripLessonHeading(db);
             db.execSQL("INSERT OR IGNORE INTO dictionary_patch (version) VALUES (?)", new Object[]{PATCH_VERSION});
             db.setTransactionSuccessful();
@@ -157,6 +159,7 @@ final class DictionaryPatch {
                 case "grammar_examples" -> "sentence_en";
                 case "grammar_quizzes" -> "question";
                 case "topic_words" -> "word";
+                case "topics" -> "name";
                 case "vocab_quizzes" -> "CASE correct_answer WHEN 'A' THEN option_a WHEN 'B' THEN option_b "
                         + "WHEN 'C' THEN option_c WHEN 'D' THEN option_d END";
                 default -> throw new IllegalArgumentException(row[0]);
@@ -200,6 +203,39 @@ final class DictionaryPatch {
     }
 
     //Bỏ liên kết với nghĩa không khôi phục được sau khi gỡ mã wiki.
+    private static void fixDictionaryEntries(SupportSQLiteDatabase db) {
+        addDefinition(db, "px", "X", "Viết tắt của pixel (điểm ảnh).");
+        addDefinition(db, "uae", "X", "Các Tiểu vương quốc Ả Rập Thống nhất (United Arab Emirates).");
+        addDefinition(db, "v.v.", "X", "Vân vân, tương đương với etc. trong tiếng Anh.");
+        addDefinition(db, "wtf", "X", "Từ viết tắt thô tục dùng để bày tỏ sự kinh ngạc hoặc bực bội.");
+        db.execSQL("DELETE FROM word_definitions WHERE definition_id IN "
+                + "(SELECT id FROM definitions WHERE definition LIKE '%|lang=%')");
+        db.execSQL("DELETE FROM word_definitions WHERE word_id IN "
+                + "(SELECT id FROM words WHERE word = 'deadline' AND lang_code = 'en') "
+                + "AND definition_id IN (SELECT id FROM definitions WHERE definition LIKE 'Đường giới hạn%' "
+                + "OR definition LIKE 'Hạn cuối cùng (trả tiền%')");
+        addDefinition(db, "deadline", "N", "Hạn chót, thời hạn cuối cùng để hoàn thành một việc.");
+        db.execSQL("INSERT INTO pronunciations (word_id, ipa) SELECT id, '/ˈdedlaɪn/' FROM words w "
+                + "WHERE word = 'deadline' AND lang_code = 'en' "
+                + "AND NOT EXISTS (SELECT 1 FROM pronunciations WHERE word_id = w.id)");
+    }
+
+    private static void normalizeCards(SupportSQLiteDatabase db) {
+        db.execSQL("UPDATE topic_words SET word = replace(replace(word, '(anh)', '(Anh)'), '(mỹ)', '(Mỹ)') "
+                + "WHERE instr(word, '(anh)') > 0 OR instr(word, '(mỹ)') > 0");
+        ContentValues meanings = new ContentValues();
+        try (Cursor cursor = db.query("SELECT id, meaning FROM topic_words WHERE length(meaning) > 0")) {
+            while (cursor.moveToNext()) {
+                String text = cursor.getString(1);
+                if (Character.isLowerCase(text.charAt(0))) {
+                    meanings.put("meaning", Character.toUpperCase(text.charAt(0)) + text.substring(1));
+                    db.update("topic_words", SQLiteDatabase.CONFLICT_NONE, meanings, "id = ?",
+                            new Object[]{cursor.getLong(0)});
+                }
+            }
+        }
+    }
+
     private static void cleanDefinitions(SupportSQLiteDatabase db) {
         List<Long> ids = new ArrayList<>();
         List<String> texts = new ArrayList<>();
@@ -256,6 +292,13 @@ final class DictionaryPatch {
     //Bỏ phiên âm bị cắt mất phần đầu (bắt đầu bằng "." hoặc "/."), rồi điền IPA còn thiếu cho từ vựng theo chủ đề từ chính bảng pronunciations.
     private static void fixPronunciations(SupportSQLiteDatabase db) {
         db.execSQL("DELETE FROM pronunciations WHERE ipa LIKE '/.%' OR ipa LIKE '.%'");
+        db.execSQL("UPDATE pronunciations SET ipa = replace(replace(ipa, char(39), 'ˈ'), '’', 'ˈ') "
+                + "WHERE instr(ipa, char(39)) > 0 OR instr(ipa, '’') > 0");
+        db.execSQL("UPDATE pronunciations SET ipa = trim(ipa, '/') "
+                + "WHERE ipa LIKE '/%/' AND ipa GLOB '*[ʹâôûêî]*' AND instr(ipa, '-') > 0");
+        db.execSQL("UPDATE pronunciations SET ipa = '/' || trim(ipa) || '/' "
+                + "WHERE ipa NOT LIKE '/%' AND ipa NOT LIKE '[%' AND instr(ipa, '/') = 0 "
+                + "AND ipa GLOB '*[əɪʊʌɒæɑɔɜɹʃʒθðŋːˈˌ]*' AND ipa NOT GLOB '*[˥˦˧˨˩ăĕĭŏŭāēīōūʹâôûêî-]*'");
         String ipaOfWord = "(SELECT p.ipa FROM words w JOIN pronunciations p ON p.word_id = w.id "
                 + "WHERE w.lang_code = 'en' AND w.word = lower(trim(topic_words.word)) AND p.ipa LIKE '/%' "
                 + "ORDER BY p.id LIMIT 1)";

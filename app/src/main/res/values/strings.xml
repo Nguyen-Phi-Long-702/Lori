@@ -683,4 +683,9 @@
     <string name="theme_system">Theo hệ thống</string>
     <string name="theme_light">Sáng</string>
     <string name="theme_dark">Tối</string>
+    <string name="dictionary_abbreviation">Viết tắt</string>
+    <string name="dictionary_affix">Phụ tố</string>
+    <string name="dictionary_interjection">Thán từ</string>
+    <string name="dictionary_phrase">Cụm từ</string>
+    <string name="dictionary_numeral">Số từ</string>
 </resources>
