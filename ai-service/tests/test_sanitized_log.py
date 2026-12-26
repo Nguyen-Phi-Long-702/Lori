@@ -45,6 +45,11 @@ def test_learning_context_and_image_bytes_are_not_logged(caplog):
     assert "<11 bytes>" in line
 
 
+def test_vocabulary_answer_history_is_not_logged(caplog):
+    log_ai_call("id", "generate_exercise", "mock", 1, {"avoidAnswers": ["aunt"]}, None, None)
+    assert "avoidAnswers" not in caplog.text and "aunt" not in caplog.text
+
+
 def test_long_content_is_cut_after_redaction(caplog):
     log_ai_call("id", "chat", "mock", 1, {"message": "a" * (MAX_LOGGED_CHARS * 3) + " a@b.co"}, None, None)
     line = caplog.records[-1].getMessage()

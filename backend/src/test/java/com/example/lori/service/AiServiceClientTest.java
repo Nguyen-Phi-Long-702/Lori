@@ -225,7 +225,8 @@ class AiServiceClientTest {
         AiServiceClient client = new AiServiceClient(baseUrl(), SECRET, OBJECT_MAPPER);
 
         AiExerciseResponse response = client.generateExercise(new AiServiceClient.ExercisePayload(
-                "grammar", "Present Perfect", "B1", List.of("Old question"), new LearningContext(null, null, null, null)));
+                "grammar", "Present Perfect", "B1", List.of("Old question"), List.of(),
+                new LearningContext(null, null, null, null)));
 
         assertThat(response.exercises()).hasSize(2);
         assertThat(response.exercises().get(0).answerIndex()).isZero();
@@ -238,6 +239,7 @@ class AiServiceClientTest {
         assertThat(sent.get("topic").asText()).isEqualTo("Present Perfect");
         assertThat(sent.get("level").asText()).isEqualTo("B1");
         assertThat(sent.get("avoidQuestions").get(0).asText()).isEqualTo("Old question");
+        assertThat(sent.get("avoidAnswers").isEmpty()).isTrue();
     }
 
     @Test

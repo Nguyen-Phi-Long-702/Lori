@@ -11,6 +11,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 
 /**
@@ -41,21 +42,34 @@ public class AiExerciseService {
         }
 
         String sourceWeakness = request.category() + ":" + request.topicId();
-        List<String> earlierQuestions = exerciseRepository
+        List<AiExerciseResponse.Exercise> earlier = exerciseRepository
                 .findTop30ByUserIdAndSourceWeaknessOrderByCreatedAtDesc(userId, sourceWeakness).stream()
-                .map(saved -> saved.getContent().question())
+                .map(AiGeneratedExercise::getContent)
                 .toList();
         AiExerciseResponse generated = aiServiceClient.generateExercise(new ExercisePayload(
                 request.category(),
                 topic,
                 learningEngineService.getLearningProfile(userId).estimatedLevel(),
-                earlierQuestions,
+                earlier.stream().map(AiExerciseResponse.Exercise::question).toList(),
+                grammar ? List.of() : earlier.stream().map(AiExerciseService::vocabularyAnswer).toList(),
                 learningContextService.build(userId, AiTaskType.GENERATE_EXERCISE)));
 
         exerciseRepository.saveAll(generated.exercises().stream()
                 .map(exercise -> toEntity(userId, sourceWeakness, exercise))
                 .toList());
         return generated;
+    }
+
+    private static String vocabularyAnswer(AiExerciseResponse.Exercise exercise) {
+        if (exercise.answers() != null && !exercise.answers().isEmpty()) {
+            return Objects.requireNonNullElse(exercise.answers().get(0), "");
+        }
+        Integer index = exercise.answerIndex();
+        List<String> options = exercise.options();
+        if (options == null || index == null || index < 0 || index >= options.size()) {
+            return "";
+        }
+        return Objects.requireNonNullElse(options.get(index), "");
     }
 
     private static AiGeneratedExercise toEntity(UUID userId, String sourceWeakness, AiExerciseResponse.Exercise exercise) {

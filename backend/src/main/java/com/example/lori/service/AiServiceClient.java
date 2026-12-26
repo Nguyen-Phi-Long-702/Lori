@@ -213,9 +213,11 @@ public class AiServiceClient {
     /**
     * Body gui /ai/generate-exercise, ten truong khop ExerciseRequest ben AI Service: topic la ten bai ngu phap / chu de
     * tu vung, level la A1-C1, avoidQuestions la cac cau da sinh truoc do (toi da 30).
+    * Voi tu vung, avoidAnswers chua dap an chinh theo cung thu tu de tranh lap y khi doi cach hoi.
     */
     public record ExercisePayload(
-        String category, String topic, String level, List<String> avoidQuestions, LearningContext learningContext) {
+        String category, String topic, String level, List<String> avoidQuestions, List<String> avoidAnswers,
+        LearningContext learningContext) {
     }
 
     /**

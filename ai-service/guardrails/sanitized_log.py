@@ -8,7 +8,7 @@ MAX_LOGGED_CHARS = 500
 # Chuoi dai hon gioi han nay khong duoc quet/ghi (Backend gioi han 4.000 ky tu moi truong dau vao)
 MAX_REDACTED_CHARS = 5_000
 # Learning Context la du lieu ca nhan cua hoc vien, khong can cho viec do chat luong AI nen khong ghi
-_EXCLUDED_KEYS = {"learningContext"}
+_EXCLUDED_KEYS = {"learningContext", "avoidAnswers"}
 
 # Logging mac dinh chi in tu WARNING tro len; Vercel chi hien dong ghi ra stdout, nen logger nay co handler stdout rieng
 logger = logging.getLogger("lori.ai_call")

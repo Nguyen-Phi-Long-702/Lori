@@ -60,7 +60,7 @@ class AiExerciseServiceTest {
         assertThat(response).isEqualTo(generated);
         verify(rateLimiter).checkGenerateExercise(userId);
         verify(aiServiceClient).generateExercise(new ExercisePayload(
-                "grammar", "Present Perfect", "B1", List.of("She ___ here."), context));
+                "grammar", "Present Perfect", "B1", List.of("She ___ here."), List.of(), context));
         ArgumentCaptor<List<AiGeneratedExercise>> rows = ArgumentCaptor.forClass((Class) List.class);
         verify(exerciseRepository).saveAll(rows.capture());
         assertThat(rows.getValue()).hasSize(2).allSatisfy(row -> {
@@ -89,7 +89,30 @@ class AiExerciseServiceTest {
         assertThat(sent.getValue().category()).isEqualTo("vocabulary");
         assertThat(sent.getValue().topic()).isEqualTo("Gia dinh");
         assertThat(sent.getValue().avoidQuestions()).isEmpty();
+        assertThat(sent.getValue().avoidAnswers()).isEmpty();
         verify(exerciseRepository).findTop30ByUserIdAndSourceWeaknessOrderByCreatedAtDesc(userId, "vocabulary:1");
+    }
+
+    @Test
+    void vocabularySendsTheKeyAlongsideEachQuestionEvenForLegacyRows() {
+        when(learningContextService.vocabTopicNames()).thenReturn(Map.of(1, "Gia đình"));
+        when(learningEngineService.getLearningProfile(userId))
+                .thenReturn(new LearningProfileResponse("A1", List.of(), List.of(), true));
+        Exercise choice = new Exercise("multiple_choice", "My father's sister is my ___.",
+                List.of("uncle", "aunt", "niece", "son"), 1, null, "Aunt.");
+        Exercise incomplete = new Exercise("multiple_choice", "Old question", List.of(), 2, null, "Old.");
+        Exercise blank = new Exercise("fill_blank", "My dad is my ___.", null, null,
+                List.of("father", "dad"), "Father.");
+        when(exerciseRepository.findTop30ByUserIdAndSourceWeaknessOrderByCreatedAtDesc(userId, "vocabulary:1"))
+                .thenReturn(List.of(saved(choice), saved(incomplete), saved(blank)));
+        when(aiServiceClient.generateExercise(any())).thenReturn(new AiExerciseResponse("exercise_set", List.of(choice)));
+
+        service.generate(userId, new AiGenerateExerciseRequest("vocabulary", 1));
+
+        ArgumentCaptor<ExercisePayload> sent = ArgumentCaptor.forClass(ExercisePayload.class);
+        verify(aiServiceClient).generateExercise(sent.capture());
+        assertThat(sent.getValue().avoidQuestions()).containsExactly(choice.question(), incomplete.question(), blank.question());
+        assertThat(sent.getValue().avoidAnswers()).containsExactly("aunt", "", "father");
     }
 
     @Test
