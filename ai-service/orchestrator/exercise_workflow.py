@@ -30,21 +30,24 @@ def exercise_workflow(provider: AiProvider, payload: dict) -> dict:
     earlier = list(payload.get("avoidQuestions") or [])
     seen = {_key(question) for question in earlier}
     exercises = []
+    missing = EXERCISE_COUNT
+    retry_reasons = None
     for attempt in (1, 2):
-        prompt = build_exercise_prompt({**payload, "avoidQuestions": earlier})
+        prompt = build_exercise_prompt(
+            {**payload, "avoidQuestions": earlier}, missing=missing, retry_reasons=retry_reasons
+        )
         try:
             reply = provider.generate(prompt)
         except ProviderError:
-            log_exercise_batch(attempt, 0, 0, EXERCISE_COUNT - len(exercises), {}, "provider")
+            log_exercise_batch(attempt, 0, 0, missing, {}, "provider")
             raise
-        batch = _valid_exercises(reply.text, seen)
+        batch = _Batch(error="truncated") if reply.truncated else _valid_exercises(reply.text, seen)
         exercises.extend(batch.exercises)
         missing = max(0, EXERCISE_COUNT - len(exercises))
         log_exercise_batch(attempt, batch.received, len(batch.exercises), missing, batch.rejected, batch.error)
-        if batch.error:
-            raise ProviderError("Provider khong tra danh sach bai tap hop le")
         if not missing:
             return {"type": "exercise_set", "exercises": exercises[:EXERCISE_COUNT]}
+        retry_reasons = [batch.error] if batch.error else list(batch.rejected)
         earlier.extend(item["question"] for item in batch.exercises)
     raise ProviderError("Provider khong tra du so bai tap hop le")
 
@@ -56,6 +59,8 @@ def _valid_exercises(text: str, seen: set[str]) -> _Batch:
         return _Batch(error="invalid_json")
     if not isinstance(items, list):
         return _Batch(error="missing_exercises")
+    if not items:
+        return _Batch(error="empty_exercises")
 
     batch = _Batch(received=len(items))
     for item in items:

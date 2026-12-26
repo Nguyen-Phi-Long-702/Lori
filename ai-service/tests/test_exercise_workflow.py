@@ -1,4 +1,5 @@
 import json
+from dataclasses import replace
 
 import pytest
 
@@ -32,6 +33,19 @@ class SpyProvider(MockProvider):
     def generate(self, prompt):
         self.prompts.append(prompt)
         return super().generate(prompt)
+
+
+class TwoBatches(SpyProvider):
+    def __init__(self, first, second, *, truncated=False):
+        super().__init__(first)
+        self.second = json.dumps({"exercises": second})
+        self.truncated = truncated
+
+    def generate(self, prompt):
+        if self.prompts:
+            self._reply = self.second
+        reply = super().generate(prompt)
+        return replace(reply, truncated=self.truncated and len(self.prompts) == 1)
 
 
 def filter_exercises(exercises, payload=PAYLOAD):
@@ -227,20 +241,73 @@ def test_workflow_sends_one_prompt_to_the_provider():
     assert len(provider.prompts) == 1
     assert 'Topic: grammar lesson "Present Perfect"' in provider.prompts[0]
 
-def test_top_up_avoids_duplicates_and_keeps_the_first_batch():
-    class TopUp(SpyProvider):
-        def generate(self, prompt):
-            if self.prompts:
-                assert MC["question"] in prompt
-                self._reply = json.dumps({"exercises": [MC] + [{**MC, "question": f"Q{i} ___"} for i in range(4)]})
-            return super().generate(prompt)
 
-    provider = TopUp(json.dumps({"exercises": [MC, {}, MC]}))
+def test_top_up_avoids_duplicates_and_keeps_the_first_batch():
+    provider = TwoBatches(
+        json.dumps({"exercises": [MC, {}, MC]}), [MC] + [{**MC, "question": f"Q{i} ___"} for i in range(4)]
+    )
     result = exercise_workflow(provider, PAYLOAD)
     assert len({q["question"] for q in result["exercises"]}) == EXERCISE_COUNT
     assert result["exercises"][0] == MC
     assert len(provider.prompts) == 2
+    assert MC["question"] in provider.prompts[1]
     assert PAYLOAD["avoidQuestions"] == []
+
+
+FIVE = [{**MC, "question": f"{name} ___ lived here since 2020."} for name in ("Mai", "An", "Tom", "Jo", "Kim")]
+
+
+@pytest.mark.parametrize("kept", range(EXERCISE_COUNT))
+def test_top_up_knows_shortfall_even_when_all_candidates_are_duplicates(kept):
+    payload = {**PAYLOAD, "avoidQuestions": [MC["question"]]}
+    first = FIVE[:kept] + [MC] * (EXERCISE_COUNT - kept)
+    provider = TwoBatches(json.dumps({"exercises": first}), FIVE[kept:])
+    assert exercise_workflow(provider, payload)["exercises"] == FIVE
+    initial, retry = provider.prompts
+    assert initial != retry
+    assert f"Still needed: {EXERCISE_COUNT - kept}" in retry
+    assert f"Write exactly {min(EXERCISE_COUNT, EXERCISE_COUNT - kept + 2)} practice exercises" in retry
+    assert "Repeated questions" in retry
+    assert MC["question"] in retry
+    assert all(item["question"] in retry for item in FIVE[:kept])
+    assert payload["avoidQuestions"] == [MC["question"]]
+
+
+def test_short_first_batch_with_no_rejections_still_gets_a_new_prompt():
+    provider = TwoBatches(json.dumps({"exercises": FIVE[:4]}), [FIVE[3], FIVE[4], MC])
+    assert exercise_workflow(provider, PAYLOAD)["exercises"] == FIVE
+    assert "Still needed: 1" in provider.prompts[1]
+    assert "Write exactly 5" not in provider.prompts[1]
+
+
+def test_retry_uses_rejection_reasons_but_never_copies_rejected_text():
+    first = [
+        {**MC, "answerIndex": 1, "question": "private question"},
+        {**FB, "question": "I ___ (have never been) to Japan."},
+        {**MC, "question": "My sibling has a baby. The baby is my ___.",
+         "options": ["niece", "nephew", "girl", "boy"], "explanation": "niece"},
+    ]
+    provider = TwoBatches(json.dumps({"exercises": first}), FIVE)
+    assert exercise_workflow(provider, PAYLOAD)["exercises"] == FIVE
+    initial, retry = provider.prompts
+    assert "private question" not in retry
+    assert "incorrect key" in retry and "revealed" in retry and "unclear gender" in retry
+    assert "incorrect key" not in initial
+
+
+@pytest.mark.parametrize("text, truncated, reason", [
+    ("broken", False, "invalid_json"),
+    ('{"exercises": {}}', False, "missing_exercises"),
+    ('{"exercises": []}', False, "empty_exercises"),
+    ('{"exercises": [', True, "truncated"),
+])
+def test_retry_repairs_bad_model_output_once(text, truncated, reason, batch_logs):
+    provider = TwoBatches(text, FIVE, truncated=truncated)
+    assert exercise_workflow(provider, PAYLOAD)["exercises"] == FIVE
+    initial, retry = provider.prompts
+    assert initial != retry and "complete JSON" in retry
+    assert f"error={reason}" in batch_logs.messages[0]
+    assert "accepted=5 missing=0" in batch_logs.messages[1]
 
 
 def test_incomplete_set_is_rejected_after_one_top_up():
