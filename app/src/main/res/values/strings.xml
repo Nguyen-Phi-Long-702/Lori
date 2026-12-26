@@ -489,7 +489,7 @@
     <!-- Màn Phân tích câu (AI Tutor) -->
     <string name="nav_label_sentence_check">Phân tích câu</string>
     <string name="ai_sentence_input_label">Nhập một câu tiếng Anh để AI kiểm tra</string>
-    <string name="ai_sentence_input_hint">Ví dụ: She don\'t like coffee in the morning.</string>
+    <string name="ai_sentence_input_hint">Ví dụ: She work in a bank.</string>
     <string name="ai_sentence_check_button">Kiểm tra ngay</string>
     <string name="ai_sentence_error_empty">Vui lòng nhập câu cần kiểm tra</string>
     <string name="ai_sentence_correct_banner">Câu của bạn đúng ngữ pháp</string>
@@ -688,4 +688,5 @@
     <string name="dictionary_phrase">Cụm từ</string>
     <string name="dictionary_numeral">Số từ</string>
     <string name="quiz_review_question">%1$d. %2$s</string>
+    <string name="try_translation">Thử dịch câu này</string>
 </resources>

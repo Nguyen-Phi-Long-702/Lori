@@ -64,7 +64,13 @@ public class TranslateFragment extends Fragment {
             viewModel.onInputChanged(text);
         });
 
-        btnSwap.setOnClickListener(v -> viewModel.swapDirection());
+        btnSwap.setOnClickListener(v -> {
+            if (Boolean.TRUE.equals(viewModel.getLoading().getValue())) return;
+            String translated = viewModel.getTranslation().getValue();
+            viewModel.swapDirection();
+            etInput.setText(translated == null ? "" : translated);
+            etInput.setSelection(etInput.length());
+        });
 
         btnSubmit.setOnClickListener(v -> {
             //Ẩn bàn phím để thấy ngay kết quả bên dưới

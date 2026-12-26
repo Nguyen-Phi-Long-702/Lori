@@ -95,8 +95,7 @@ public class SentenceCheckFragment extends Fragment {
             }
             Bundle args = new Bundle();
             args.putInt("lessonId", current.lessonId);
-            Navigation.findNavController(v)
-                    .navigate(R.id.action_sentenceCheckFragment_to_grammarDetailFragment, args);
+            NavigationActions.open(this, R.id.action_sentenceCheckFragment_to_grammarDetailFragment, args);
         });
 
         viewModel.getLoading().observe(getViewLifecycleOwner(), loading ->

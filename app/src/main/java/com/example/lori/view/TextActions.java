@@ -27,7 +27,12 @@ final class TextActions {
             clipboard.setPrimaryClip(ClipData.newPlainText(context.getString(R.string.app_name),
                     output.getText().toString()));
             if (Build.VERSION.SDK_INT < 33) {
-                Toast.makeText(context, R.string.copy_done, Toast.LENGTH_SHORT).show();
+                com.google.android.material.snackbar.Snackbar message =
+                        com.google.android.material.snackbar.Snackbar.make(v, R.string.copy_done,
+                                com.google.android.material.snackbar.Snackbar.LENGTH_SHORT);
+                View bar = v.getRootView().findViewById(R.id.bottom_nav);
+                if (bar != null && bar.isShown()) message.setAnchorView(bar);
+                message.show();
             }
         });
         parent.findViewById(R.id.btnSpeakText).setOnClickListener(v -> {
