@@ -169,7 +169,6 @@ public class GrammarDetailFragment extends Fragment {
         return color;
     }
 
-    //Chuyển màu dạng số nguyên sang chuỗi mã hex
     private void onExamplesLoaded(List<GrammarExample> examples) {
         llExamples.removeAllViews();
         if (examples == null) return;
