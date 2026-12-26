@@ -148,7 +148,6 @@ public class AuthViewModel extends AndroidViewModel {
         db.getQueryExecutor().execute(() -> {
             if (db.progressDao().getUnsyncedProgress().isEmpty()) {
                 logout();
-                loggedOut.postValue(true);
             } else {
                 //Có mạng thì đẩy ngay để lần bấm Đăng xuất sau không còn bị hỏi
                 SyncManager.syncNow(getApplication());
@@ -160,7 +159,6 @@ public class AuthViewModel extends AndroidViewModel {
     //Người dùng chọn "Vẫn đăng xuất" ở hộp thoại cảnh báo
     public void confirmLogout() {
         logout();
-        loggedOut.setValue(true);
     }
 
     public void consumeLogoutWarning() {
@@ -172,8 +170,11 @@ public class AuthViewModel extends AndroidViewModel {
         String refreshToken = sessionManager.getRefreshToken();
         sessionManager.clear();
 
-        clearAccountData();
-
+        AppDatabase db = AppDatabase.getInstance(getApplication());
+        db.getTransactionExecutor().execute(() -> {
+            clearAccountData(db);
+            loggedOut.postValue(true);
+        });
         if (refreshToken == null) {
             return;
         }
@@ -193,15 +194,12 @@ public class AuthViewModel extends AndroidViewModel {
 
     //Dọn dữ liệu gắn với tài khoản cũ để tài khoản đăng nhập sau không bị lẫn dữ liệu:
     //hủy lịch đồng bộ, đặt lại cờ Premium, xóa tiến trình học cục bộ (đăng nhập lại sẽ pull về từ server)
-    private void clearAccountData() {
+    private void clearAccountData(AppDatabase db) {
         SyncManager.cancel(getApplication());
         PremiumManager.setPremium(getApplication(), false);
-        AppDatabase db = AppDatabase.getInstance(getApplication());
-        //Dùng executor của Room (không phải của ViewModel) vì ViewModel bị hủy ngay khi màn hình đóng
-        db.getQueryExecutor().execute(() -> db.progressDao().deleteAll());
+        db.progressDao().deleteAll();
     }
 
-    //Gửi request, xử lý kết quả. unauthorizedMessage: câu hiển thị khi Backend trả 401 (mỗi chức năng một ý nghĩa)
     private void send(Call<AuthResponse> apiCall, @StringRes int unauthorizedMessage) {
         if (!networkStateManager.isOnline()) {
             loading.setValue(false);
@@ -218,15 +216,17 @@ public class AuthViewModel extends AndroidViewModel {
                 if (response.isSuccessful() && body != null
                         && body.accessToken != null && body.refreshToken != null) {
                     //Phiên cũ có thể đã bị xóa mà chưa dọn (refresh token hết hạn): vào tài khoản khác thì bỏ dữ liệu của người trước
-                    String previousUserId = sessionManager.getLastUserId();
-                    if (previousUserId != null && !previousUserId.equals(JwtSubject.of(body.accessToken))) {
-                        clearAccountData();
-                    }
-                    sessionManager.saveTokens(body.accessToken, body.refreshToken);
-                    //Đăng nhập mới (có thể là tài khoản khác): bỏ mốc EXP của phiên trước để Home không hiện nhầm "+XX EXP"
-                    ExpManager.clear(getApplication());
-                    //Giữ loading = true: màn hình sắp chuyển sang MainActivity, tránh nút bật lại trong chốc lát
-                    refreshPremiumThenAuthenticate();
+                    AppDatabase db = AppDatabase.getInstance(getApplication());
+                    db.getTransactionExecutor().execute(() -> {
+                        String previousUserId = sessionManager.getLastUserId();
+                        if (previousUserId != null && !previousUserId.equals(JwtSubject.of(body.accessToken))) {
+                            sessionManager.clear();
+                            clearAccountData(db);
+                        }
+                        sessionManager.saveTokens(body.accessToken, body.refreshToken);
+                        ExpManager.clear(getApplication());
+                        mainHandler.post(AuthViewModel.this::refreshPremiumThenAuthenticate);
+                    });
                     return;
                 }
                 loading.setValue(false);

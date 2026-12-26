@@ -42,6 +42,12 @@ public class SyncWorker extends Worker {
         return type + ":" + id + ":" + studiedAt;
     }
 
+    private String owner;
+
+    private boolean isCurrent(SessionManager session) {
+        return !isStopped() && owner != null && owner.equals(session.getUserId()) && session.isLoggedIn();
+    }
+
     private static final String TAG = "SyncWorker";
 
     private static final int OUTCOME_OK = 0;
@@ -60,7 +66,8 @@ public class SyncWorker extends Worker {
         Context context = getApplicationContext();
         SessionManager sessionManager = SessionManager.getInstance(context);
         //Chưa đăng nhập (vd vừa đăng xuất): không có gì để đồng bộ
-        if (!sessionManager.isLoggedIn()) {
+        owner = sessionManager.getUserId();
+        if (!isCurrent(sessionManager)) {
             return Result.success();
         }
 
@@ -70,7 +77,7 @@ public class SyncWorker extends Worker {
         AppDatabase db = AppDatabase.getInstance(context);
 
         try {
-            int outcome = pushUnsynced(db.progressDao(), progressApi);
+            int outcome = pushUnsynced(db.progressDao(), progressApi, sessionManager);
             if (outcome == OUTCOME_OK) {
                 outcome = pullAndMerge(db, progressApi, sessionManager);
             }
@@ -87,7 +94,7 @@ public class SyncWorker extends Worker {
     }
 
     //Bước 1: đẩy các bản ghi is_synced = 0 lên server
-    private int pushUnsynced(ProgressDao dao, ProgressApi api) throws IOException {
+    private int pushUnsynced(ProgressDao dao, ProgressApi api, SessionManager session) throws IOException {
         List<UserProgressLocal> sent = new ArrayList<>();
         List<ProgressItemRequest> items = new ArrayList<>();
         for (UserProgressLocal progress : dao.getUnsyncedProgress()) {
@@ -108,7 +115,9 @@ public class SyncWorker extends Worker {
             return OUTCOME_OK;
         }
 
-        Response<SyncProgressResponse> response = api.sync(new SyncProgressRequest(items)).execute();
+        if (!isCurrent(session)) return OUTCOME_STOP;
+        Response<SyncProgressResponse> response = api.sync(new SyncProgressRequest(items), new ProgressApi.Owner(owner)).execute();
+        if (!isCurrent(session)) return OUTCOME_STOP;
         int outcome = outcomeOf(response);
         if (outcome != OUTCOME_OK) {
             return outcome;
@@ -124,6 +133,7 @@ public class SyncWorker extends Worker {
                     && key.equals(quizKey(progress.itemType, progress.itemId, progress.lastStudiedAt.getTime()))) {
                 quizExp = body.expByItem[i];
             }
+            if (!isCurrent(session)) return OUTCOME_STOP;
             dao.markSyncedIfUnchanged(progress.itemType, progress.itemId, progress.lastStudiedAt);
         }
         return OUTCOME_OK;
@@ -131,6 +141,7 @@ public class SyncWorker extends Worker {
 
     //Bước 2: kéo toàn bộ tiến trình trên server về, bản nào server mới hơn thì ghi đè bản trên máy
     private int pullAndMerge(AppDatabase db, ProgressApi api, SessionManager sessionManager) throws IOException {
+        if (!isCurrent(sessionManager)) return OUTCOME_STOP;
         Response<List<ProgressItemResponse>> response = api.pull().execute();
         int outcome = outcomeOf(response);
         if (outcome != OUTCOME_OK) {
@@ -146,7 +157,7 @@ public class SyncWorker extends Worker {
         //Gộp trong một transaction để không xen vào giữa lúc người dùng đang lưu bài học
         db.runInTransaction(() -> {
             //Kiểm tra lại ngay trước khi ghi: nếu người dùng vừa đăng xuất thì không được ghi dữ liệu của tài khoản cũ vào máy
-            if (isStopped() || !sessionManager.isLoggedIn()) {
+            if (!isCurrent(sessionManager)) {
                 return;
             }
             for (ProgressItemResponse item : serverItems) {
@@ -188,7 +199,7 @@ public class SyncWorker extends Worker {
         try {
             Response<UserResponse> response = userApi.getMe().execute();
             UserResponse me = response.body();
-            if (response.isSuccessful() && me != null && sessionManager.isLoggedIn()) {
+            if (response.isSuccessful() && me != null && isCurrent(sessionManager)) {
                 PremiumManager.setPremium(context, me.premium);
             }
         } catch (IOException e) {

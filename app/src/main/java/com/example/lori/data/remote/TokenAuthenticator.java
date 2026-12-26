@@ -5,6 +5,8 @@ import com.example.lori.data.remote.api.AuthApi;
 import com.example.lori.data.remote.dto.AuthResponse;
 import com.example.lori.data.remote.dto.RefreshTokenRequest;
 
+import com.example.lori.data.remote.api.ProgressApi;
+
 import java.io.IOException;
 
 import okhttp3.Authenticator;
@@ -45,6 +47,8 @@ public class TokenAuthenticator implements Authenticator {
             String currentToken = tokenStore.getAccessToken();
 
             //Luồng khác đã refresh xong trong lúc ta chờ khóa → dùng luôn token mới, không refresh lại
+            ProgressApi.Owner owner = response.request().tag(ProgressApi.Owner.class);
+            if (owner != null && !owner.matches(currentToken)) return null;
             if (currentToken != null && !currentToken.equals(requestToken)) {
                 return withBearerToken(response.request(), currentToken);
             }

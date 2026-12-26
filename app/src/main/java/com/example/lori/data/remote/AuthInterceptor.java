@@ -2,6 +2,8 @@ package com.example.lori.data.remote;
 
 import com.example.lori.data.local.TokenStore;
 
+import com.example.lori.data.remote.api.ProgressApi;
+
 import java.io.IOException;
 
 import okhttp3.Interceptor;
@@ -34,6 +36,10 @@ public class AuthInterceptor implements Interceptor {
         //Các endpoint /api/auth/* không cần JWT (đăng nhập, refresh...) nên không gắn Authorization
         if (!original.url().encodedPath().startsWith(AUTH_PATH_PREFIX)) {
             String accessToken = tokenStore.getAccessToken();
+            ProgressApi.Owner owner = original.tag(ProgressApi.Owner.class);
+            if (owner != null && !owner.matches(accessToken)) {
+                throw new IOException("Phiên đồng bộ đã thay đổi");
+            }
             if (accessToken != null) {
                 builder.header("Authorization", "Bearer " + accessToken);
             }

@@ -95,6 +95,7 @@ public class AuthViewModelTest {
         //Tác vụ nền của Room chạy ngay trên luồng test
         Executor directExecutor = Runnable::run;
         when(db.getQueryExecutor()).thenReturn(directExecutor);
+        when(db.getTransactionExecutor()).thenReturn(directExecutor);
         appDatabaseStatic = Mockito.mockStatic(AppDatabase.class);
         appDatabaseStatic.when(() -> AppDatabase.getInstance(application)).thenReturn(db);
         syncManagerStatic = Mockito.mockStatic(SyncManager.class);
@@ -107,6 +108,10 @@ public class AuthViewModelTest {
                 (repository, context) -> when(repository.me()).thenReturn(meResult));
 
         viewModel = new AuthViewModel(application);
+        when(handlerConstruction.constructed().get(0).post(Mockito.any(Runnable.class))).thenAnswer(call -> {
+            call.getArgument(0, Runnable.class).run();
+            return true;
+        });
     }
 
     @After
@@ -172,9 +177,10 @@ public class AuthViewModelTest {
 
         loginWithGoogleAs("user-b");
 
-        verify(progressDao).deleteAll();
+        org.mockito.InOrder order = Mockito.inOrder(progressDao, sessionManager);
+        order.verify(progressDao).deleteAll();
+        order.verify(sessionManager).saveTokens(Mockito.anyString(), Mockito.anyString());
         premiumManagerStatic.verify(() -> PremiumManager.setPremium(application, false));
-        verify(sessionManager).saveTokens(Mockito.anyString(), Mockito.anyString());
         assertTrue(viewModel.getAuthenticated().getValue());
     }
 
