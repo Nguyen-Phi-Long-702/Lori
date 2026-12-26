@@ -185,6 +185,19 @@ public class LearningLayoutTest {
     }
 
     @Test
+    public void missingNameKeepsAnIconWhilePhotoIsUnavailable() {
+        InstrumentationRegistry.getInstrumentation().runOnMainSync(() -> {
+            AvatarView avatar = new AvatarView(themedContext(Configuration.UI_MODE_NIGHT_YES));
+            avatar.bind(" ", "file:///missing-avatar.jpg");
+            ImageView photo = avatar.findViewById(R.id.ivAvatarPhoto);
+            assertEquals(View.VISIBLE, photo.getVisibility());
+            assertNotNull(photo.getDrawable());
+            avatar.bind("Minh", null);
+            assertEquals(View.INVISIBLE, photo.getVisibility());
+        });
+    }
+
+    @Test
     public void topicCompletionDoesNotChangeCardHeight() {
         InstrumentationRegistry.getInstrumentation().runOnMainSync(() -> {
             Context context = themedContext(Configuration.UI_MODE_NIGHT_YES);

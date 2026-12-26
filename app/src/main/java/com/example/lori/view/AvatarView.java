@@ -73,23 +73,21 @@ public class AvatarView extends FrameLayout {
         tvInitial.setText(initialOf(displayName));
         tvInitial.setVisibility(VISIBLE);
 
-        if (avatarUrl == null || avatarUrl.trim().isEmpty()) {
-            if (tvInitial.length() == 0) {
-                ivPhoto.setImageResource(R.drawable.ic_nav_profile);
-                ivPhoto.getDrawable().mutate().setTint(getContext().getColor(R.color.white));
-                ivPhoto.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
-                ivPhoto.setVisibility(VISIBLE);
-            }
-            return;
+        if (tvInitial.length() == 0) {
+            ivPhoto.setImageResource(R.drawable.ic_nav_profile);
+            ivPhoto.getDrawable().mutate().setTint(getContext().getColor(R.color.white));
+            ivPhoto.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
+            ivPhoto.setVisibility(VISIBLE);
         }
+        if (avatarUrl == null || avatarUrl.trim().isEmpty()) return;
         Glide.with(getContext())
                 .load(avatarUrl)
+                .placeholder(ivPhoto.getDrawable())
                 .circleCrop()
                 .listener(new RequestListener<Drawable>() {
                     @Override
                     public boolean onLoadFailed(@Nullable GlideException e, @Nullable Object model,
                                                 @NonNull Target<Drawable> target, boolean isFirstResource) {
-                        //Lỗi thì giữ nguyên chữ cái đầu
                         return false;
                     }
 
@@ -98,6 +96,7 @@ public class AvatarView extends FrameLayout {
                                                    Target<Drawable> target, @NonNull DataSource dataSource,
                                                    boolean isFirstResource) {
                         tvInitial.setVisibility(INVISIBLE);
+                        ivPhoto.setScaleType(ImageView.ScaleType.CENTER_CROP);
                         ivPhoto.setVisibility(VISIBLE);
                         return false;
                     }
