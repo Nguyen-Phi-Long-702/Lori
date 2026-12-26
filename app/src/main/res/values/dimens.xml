@@ -2,6 +2,7 @@
 <resources>
     <!-- 0dp = không giới hạn bề ngang (điện thoại); tablet đặt giá trị khác ở values-sw600dp -->
     <dimen name="content_max_width">0dp</dimen>
+    <dimen name="onboarding_icon_size">120dp</dimen>
     <dimen name="flashcard_padding">20dp</dimen>
     <dimen name="flashcard_margin">10dp</dimen>
     <dimen name="flashcard_text_gap">8dp</dimen>

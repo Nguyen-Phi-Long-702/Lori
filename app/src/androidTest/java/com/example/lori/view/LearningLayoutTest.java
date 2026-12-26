@@ -243,6 +243,30 @@ public class LearningLayoutTest {
     }
 
     @Test
+    public void onboardingTextRemainsReadableOnShortScreens() {
+        InstrumentationRegistry.getInstrumentation().runOnMainSync(() -> {
+            Context context = themedContext(Configuration.UI_MODE_NIGHT_NO);
+            View slide = LayoutInflater.from(context).inflate(
+                    R.layout.item_onboarding_slide, new FrameLayout(context), false);
+            TextView title = slide.findViewById(R.id.tvSlideTitle);
+            TextView description = slide.findViewById(R.id.tvSlideDesc);
+            title.setText(R.string.onboarding_title_4);
+            description.setText(R.string.onboarding_desc_4);
+
+            float density = context.getResources().getDisplayMetrics().density;
+            int width = Math.round(600 * density);
+            int height = Math.round(160 * density);
+            slide.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
+                    View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.EXACTLY));
+            slide.layout(0, 0, width, height);
+
+            assertTrue(title.getHeight() >= title.getLayout().getHeight());
+            assertTrue(description.getHeight() >= description.getLayout().getHeight());
+            assertTrue(description.getBottom() <= height || slide.canScrollVertically(1));
+        });
+    }
+
+    @Test
     public void usefulPhrasesRequireCompleteExamples() {
         assertFalse(AiConversationFeedbackFragment.isCompletePhrase("I study [subject] at [university name]."));
         assertFalse(AiConversationFeedbackFragment.isCompletePhrase("I’m currently working as a/an [job title]."));
