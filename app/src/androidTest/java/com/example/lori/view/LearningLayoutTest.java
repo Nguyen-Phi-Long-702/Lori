@@ -185,7 +185,15 @@ public class LearningLayoutTest {
     }
 
     @Test
-    public void onlyGreetingsHideChatActions() {
+    public void spokenPhrasesSkipTemplateFields() {
+        assertEquals("I study … at ….", AiConversationFeedbackFragment.spokenPhrase(
+                "I study [subject] at [university name]."));
+        assertEquals("", AiConversationFeedbackFragment.spokenPhrase("[year]"));
+        assertEquals("I study English.", AiConversationFeedbackFragment.spokenPhrase("I study English."));
+    }
+
+    @Test
+    public void greetingsAndRepliesOfferTextActions() {
         InstrumentationRegistry.getInstrumentation().runOnMainSync(() -> {
             Context context = themedContext(Configuration.UI_MODE_NIGHT_NO);
             AiChatAdapter adapter = new AiChatAdapter(context);
@@ -194,9 +202,9 @@ public class LearningLayoutTest {
             AiChatAdapter.BotViewHolder holder = (AiChatAdapter.BotViewHolder) adapter.onCreateViewHolder(
                     new FrameLayout(context), adapter.getItemViewType(0));
             adapter.onBindViewHolder(holder, 0);
-            assertEquals(View.GONE, holder.actions.getVisibility());
+            assertEquals(View.VISIBLE, holder.itemView.findViewById(R.id.chatTextActions).getVisibility());
             adapter.onBindViewHolder(holder, 1);
-            assertEquals(View.VISIBLE, holder.actions.getVisibility());
+            assertEquals(View.VISIBLE, holder.itemView.findViewById(R.id.chatTextActions).getVisibility());
             MaterialButton copy = holder.itemView.findViewById(R.id.btnCopyText);
             assertNotNull(copy.getIcon());
         });

@@ -592,7 +592,7 @@
     <string name="ai_conversation_mode_partner">Bạn luyện hội thoại</string>
     <string name="ai_conversation_mode_ielts_speaking">IELTS Speaking qua tin nhắn</string>
     <string name="ai_conversation_role_restaurant">AI đóng vai bồi bàn</string>
-    <string name="ai_conversation_role_airport">AI đóng vai nhân viên sân bay</string>
+    <string name="ai_conversation_role_airport">AI đóng vai nhân viên sân bay</string>
     <string name="ai_conversation_role_interview">AI đóng vai nhà tuyển dụng</string>
     <string name="ai_conversation_role_daily">AI trò chuyện cùng bạn về cuộc sống hằng ngày</string>
     <string name="ai_conversation_role_teacher">AI đóng vai giáo viên, nhắc bạn khi mắc lỗi</string>

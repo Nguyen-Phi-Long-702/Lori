@@ -7,6 +7,7 @@ import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.annotation.DrawableRes;
 import androidx.annotation.NonNull;
@@ -19,6 +20,7 @@ import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.lori.R;
 import com.example.lori.data.remote.dto.AiConversationResponse;
+import com.example.lori.utils.SpeechHelper;
 import com.example.lori.viewmodel.AiConversationViewModel;
 
 import java.util.List;
@@ -46,7 +48,6 @@ public class AiConversationFeedbackFragment extends Fragment {
         LinearLayout layoutSections = view.findViewById(R.id.layoutConversationFeedbackSections);
 
         view.findViewById(R.id.btnBackAiConversationFeedback).setOnClickListener(v -> navController.navigateUp());
-        //Xong: về thẳng AI Tutor Home; rời graph hội thoại nên buổi này bị hủy
         view.findViewById(R.id.btnConversationDone)
                 .setOnClickListener(v -> navController.popBackStack(R.id.aiConversationFragment, false));
 
@@ -96,17 +97,25 @@ public class AiConversationFeedbackFragment extends Fragment {
                     ? getString(R.string.ai_conversation_feedback_better_format, item.better)
                     : item.better);
             ((TextView) row.findViewById(R.id.tvFeedbackExplanation)).setText(item.explanation);
-            container.addView(row);
             if (titleRes == R.string.ai_conversation_feedback_phrases && item.better != null) {
-                android.widget.ImageButton play = new android.widget.ImageButton(requireContext());
-                play.setImageResource(R.drawable.ic_speaker);
-                play.setContentDescription(getString(R.string.cd_speak));
-                int size = Math.round(48 * getResources().getDisplayMetrics().density);
-                play.setOnClickListener(v -> com.example.lori.utils.SpeechHelper.getInstance(requireContext())
-                        .speak(item.better, "feedback_phrase"));
-                container.addView(play, size, size);
+                String phrase = spokenPhrase(item.better);
+                if (!phrase.isEmpty()) {
+                    View play = row.findViewById(R.id.btnSpeakPhrase);
+                    play.setVisibility(View.VISIBLE);
+                    play.setOnClickListener(v -> {
+                        if (!SpeechHelper.getInstance(requireContext()).speak(phrase, "feedback_phrase")) {
+                            Toast.makeText(requireContext(), R.string.tts_not_available, Toast.LENGTH_SHORT).show();
+                        }
+                    });
+                }
             }
+            container.addView(row);
         }
         parent.addView(section);
+    }
+
+    static String spokenPhrase(String phrase) {
+        String text = phrase.replaceAll("\\[[^\\]]+\\]", "…").trim();
+        return text.matches("(?s).*\\p{L}.*") ? text : "";
     }
 }
