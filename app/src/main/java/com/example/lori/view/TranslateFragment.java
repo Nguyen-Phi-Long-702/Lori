@@ -70,8 +70,10 @@ public class TranslateFragment extends Fragment {
             if (Boolean.TRUE.equals(viewModel.getLoading().getValue())) return;
             String translated = viewModel.getTranslation().getValue();
             viewModel.swapDirection();
-            etInput.setText(translated == null ? "" : translated);
-            etInput.setSelection(etInput.length());
+            if (translated != null && !translated.trim().isEmpty()) {
+                etInput.setText(translated);
+                etInput.setSelection(etInput.length());
+            }
         });
 
         btnSubmit.setOnClickListener(v -> {
