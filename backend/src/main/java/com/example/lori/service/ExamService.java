@@ -23,6 +23,9 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
+
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.Duration;
@@ -137,7 +140,7 @@ public class ExamService {
     @Transactional
     public ExamResultResponse submit(UUID userId, UUID examId, SubmitExamRequest request) {
         ExamPaper paper = findPaper(examId);
-        Instant startedAt = consumeSession(request.sessionToken(), userId, examId);
+        Instant startedAt = claimSession(request.sessionToken(), userId, paper);
         PaperContent content = loadContent(paper);
 
         Map<UUID, String> given = new HashMap<>();
@@ -287,15 +290,28 @@ public class ExamService {
         return new PaperContent(sections, questionsBySection);
     }
 
-    /**
-     * Lay va XOA session trong 1 lenh (GETDEL) nen hai request nop cung luc chi co 1 request thanh cong.
-     * Tra ve thoi diem bat dau; token sai/het han/khong thuoc user nay/khong thuoc de nay -> 400.
-     */
-    private Instant consumeSession(String sessionToken, UUID userId, UUID examId) {
-        String value = redisTemplate.opsForValue().getAndDelete(SESSION_KEY_PREFIX + sessionToken);
+    private Instant claimSession(String token, UUID userId, ExamPaper paper) {
+        String session = SESSION_KEY_PREFIX + token;
+        String lock = "exam_submit:" + token;
+        Duration ttl = Duration.ofMinutes(paper.getDurationMinutes()).plus(SESSION_GRACE);
+        if (!Boolean.TRUE.equals(redisTemplate.opsForValue().setIfAbsent(lock, "1", ttl))) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Invalid or expired exam session");
+        }
+        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+            @Override
+            public void afterCompletion(int status) {
+                if (status == STATUS_COMMITTED) {
+                    redisTemplate.delete(session);
+                } else if (status != STATUS_ROLLED_BACK) {
+                    return;
+                }
+                redisTemplate.delete(lock);
+            }
+        });
+        String value = redisTemplate.opsForValue().get(session);
         if (value != null) {
             String[] parts = value.split(":");
-            if (parts.length == 3 && parts[0].equals(userId.toString()) && parts[1].equals(examId.toString())) {
+            if (parts.length == 3 && parts[0].equals(userId.toString()) && parts[1].equals(paper.getId().toString())) {
                 return Instant.ofEpochSecond(Long.parseLong(parts[2]));
             }
         }

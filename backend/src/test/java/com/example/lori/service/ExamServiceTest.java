@@ -14,6 +14,7 @@ import com.example.lori.repository.ExamPaperRepository;
 import com.example.lori.repository.ExamQuestionRepository;
 import com.example.lori.repository.ExamResultRepository;
 import com.example.lori.repository.ExamSectionRepository;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -23,6 +24,9 @@ import org.springframework.data.redis.core.ValueOperations;
 import org.springframework.http.HttpStatus;
 
 import java.time.Duration;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
+
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -60,8 +64,14 @@ class ExamServiceTest {
     private final UUID userId = UUID.randomUUID();
     private final UUID examId = UUID.randomUUID();
 
+    @AfterEach
+    void clearTransaction() {
+        TransactionSynchronizationManager.clearSynchronization();
+    }
+
     @BeforeEach
     void stubRedisAndResultSave() {
+        TransactionSynchronizationManager.initSynchronization();
         when(redisTemplate.opsForValue()).thenReturn(valueOps);
         // Gia lap DB: ket qua moi duoc gan id luc luu
         when(examResultRepository.save(any(ExamResult.class))).thenAnswer(invocation -> {
@@ -302,6 +312,34 @@ class ExamServiceTest {
     }
 
     @Test
+    void sessionSurvivesRollbackAndIsRemovedOnlyAfterCommit() {
+        givenTwoListeningAndTwoReadingQuestions("TOEIC");
+        givenSession("token", validSession(Instant.now().getEpochSecond()));
+        service.submit(userId, examId, request("token"));
+        var callbacks = TransactionSynchronizationManager.getSynchronizations();
+        assertThat(callbacks).hasSize(1);
+        callbacks.get(0).afterCompletion(TransactionSynchronization.STATUS_ROLLED_BACK);
+        verify(redisTemplate).delete("exam_submit:token");
+        verify(redisTemplate, never()).delete("exam_session:token");
+
+        service.submit(userId, examId, request("token"));
+        verify(redisTemplate, never()).delete("exam_session:token");
+        TransactionSynchronizationManager.getSynchronizations().get(1)
+                .afterCompletion(TransactionSynchronization.STATUS_COMMITTED);
+        verify(redisTemplate).delete("exam_session:token");
+    }
+
+    @Test
+    void concurrentSubmissionDoesNotAwardPoints() {
+        givenTwoListeningAndTwoReadingQuestions("TOEIC");
+        givenSession("token", validSession(Instant.now().getEpochSecond()));
+        when(valueOps.setIfAbsent(eq("exam_submit:token"), eq("1"), any(Duration.class))).thenReturn(false);
+        assertApiException(() -> service.submit(userId, examId, request("token")),
+                HttpStatus.BAD_REQUEST, "Invalid or expired exam session");
+        verifyNoInteractions(expService);
+    }
+
+    @Test
     void submitWithMissingOrExpiredSessionIsRejected() {
         assertSessionRejected(null);
     }
@@ -506,7 +544,8 @@ class ExamServiceTest {
     }
 
     private void givenSession(String token, String redisValue) {
-        when(valueOps.getAndDelete("exam_session:" + token)).thenReturn(redisValue);
+        when(valueOps.setIfAbsent(eq("exam_submit:" + token), eq("1"), any(Duration.class))).thenReturn(true);
+        when(valueOps.get("exam_session:" + token)).thenReturn(redisValue);
     }
 
     private String validSession(long startedAtEpochSeconds) {
