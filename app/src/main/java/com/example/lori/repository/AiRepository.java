@@ -29,8 +29,6 @@ import java.util.List;
 //Gọi AI Tutor qua Backend (Premium). User Free nhận HTTP_ERROR 403 với ApiResult.isPremiumRequired() = true
 public class AiRepository extends BaseRepository {
 
-    private static final String TYPE_GRAMMAR = "grammar";
-
     private final AiApi aiApi;
 
     public AiRepository(Context context) {
@@ -51,7 +49,7 @@ public class AiRepository extends BaseRepository {
 
     //Kiểm tra ngữ pháp một câu (POST /api/ai/analyze-text, type = grammar)
     public LiveData<ApiResult<AiGrammarResponse>> analyzeGrammar(String text) {
-        return execute(aiApi.analyzeGrammar(new AiAnalyzeTextRequest(TYPE_GRAMMAR, text)));
+        return execute(aiApi.analyzeGrammar(new AiAnalyzeTextRequest(text)));
     }
 
     //Phân tích kết quả một quiz đã đồng bộ lên server (POST /api/ai/analyze-quiz). quizType: "vocabulary" hoặc "grammar"

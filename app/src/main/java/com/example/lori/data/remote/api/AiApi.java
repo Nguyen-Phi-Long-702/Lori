@@ -33,7 +33,6 @@ public interface AiApi {
     @POST("api/ai/conversation")
     Call<AiConversationResponse> conversation(@Body AiConversationRequest request);
 
-    //Chỉ dùng type = "grammar"; type = "vocabulary" trả về dạng khác nên chưa có DTO
     @POST("api/ai/analyze-text")
     Call<AiGrammarResponse> analyzeGrammar(@Body AiAnalyzeTextRequest request);
 
