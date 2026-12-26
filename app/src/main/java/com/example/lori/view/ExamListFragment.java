@@ -96,6 +96,7 @@ public class ExamListFragment extends Fragment {
         rvResults.setLayoutManager(new LinearLayoutManager(requireContext()));
         rvResults.setAdapter(resultAdapter);
 
+        TextView title = view.findViewById(R.id.tvExamListTitle);
         TextView historyButton = view.findViewById(R.id.chipExamHistory);
         historyButton.setOnClickListener(v -> viewModel.selectTab(
                 ExamListViewModel.TAB_HISTORY.equals(viewModel.getSelectedTab().getValue())
@@ -118,6 +119,7 @@ public class ExamListFragment extends Fragment {
                 progress.setVisibility(Boolean.TRUE.equals(loading) ? View.VISIBLE : View.INVISIBLE));
         viewModel.getSelectedTab().observe(getViewLifecycleOwner(), tab -> {
             boolean history = ExamListViewModel.TAB_HISTORY.equals(tab);
+            title.setText(history ? R.string.exam_tab_history : R.string.exam_screen_title);
             historyButton.setText(history ? R.string.exam_screen_title : R.string.exam_tab_history);
             if (!history) chipGroupExam.check(chipIdForTab(tab));
             render();
