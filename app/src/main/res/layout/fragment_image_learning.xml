@@ -187,7 +187,9 @@
             <androidx.core.widget.NestedScrollView
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
-                android:layout_weight="1">
+                android:layout_weight="1"
+                android:requiresFadingEdge="vertical"
+                android:fadingEdgeLength="24dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -197,7 +199,7 @@
 
                     <com.example.lori.view.DetectionImageView
                         android:id="@+id/imageDetection"
-                        android:maxHeight="320dp"
+                        android:maxHeight="260dp"
                         android:adjustViewBounds="true"
                         android:layout_gravity="center"
                         android:layout_width="match_parent"

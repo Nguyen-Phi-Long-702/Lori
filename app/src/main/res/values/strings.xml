@@ -642,7 +642,7 @@
     <string name="quiz_review_answers">Xem lại đáp án</string>
     <string name="quiz_review_line">%1$d. %2$s\nĐáp án đúng · %3$s</string>
     <string name="ai_exercise_perfect">Bạn đã làm đúng cả lượt. Thử thêm một bộ câu hỏi mới nhé.</string>
-    <string name="ai_exercise_practice">Còn %1$d câu cần ôn. Đọc lại đáp án trước khi luyện thêm.</string>
+    <string name="ai_exercise_practice">Còn %1$d câu cần ôn. Xem lại đáp án nhé.</string>
     <string name="ai_exercise_no_exp">Bài luyện tập này không tính EXP.</string>
     <string name="exam_locked_counts">TOEIC · %1$d đề\nIELTS Academic · %2$d đề</string>
     <string name="exam_locked_types">TOEIC · 7 phần\nIELTS Academic · Nghe và Đọc</string>
