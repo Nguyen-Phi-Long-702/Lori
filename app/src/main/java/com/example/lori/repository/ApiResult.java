@@ -11,6 +11,7 @@ public final class ApiResult<T> {
         TIMEOUT,
         //Lỗi mạng khác (mất kết nối giữa chừng, không phân giải được tên miền...)
         NETWORK_ERROR,
+        REFRESH_ERROR,
         //Backend trả mã lỗi HTTP (4xx/5xx)
         HTTP_ERROR
     }
@@ -44,6 +45,10 @@ public final class ApiResult<T> {
 
     public static <T> ApiResult<T> networkError() {
         return new ApiResult<>(Status.NETWORK_ERROR, null, 0, null);
+    }
+
+    public static <T> ApiResult<T> refreshError() {
+        return new ApiResult<>(Status.REFRESH_ERROR, null, 0, null);
     }
 
     public static <T> ApiResult<T> httpError(int httpCode, String errorMessage) {

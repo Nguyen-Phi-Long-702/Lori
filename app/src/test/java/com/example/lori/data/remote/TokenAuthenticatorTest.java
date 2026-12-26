@@ -24,6 +24,7 @@ import okhttp3.Protocol;
 import okhttp3.Request;
 import okhttp3.Response;
 import okhttp3.ResponseBody;
+import okio.ByteString;
 import retrofit2.Call;
 
 public class TokenAuthenticatorTest {
@@ -87,16 +88,58 @@ public class TokenAuthenticatorTest {
         AuthResponse incomplete = new AuthResponse();
         incomplete.accessToken = "renewed";
         when(call.execute()).thenReturn(retrofit2.Response.success(incomplete));
-        assertThrows(IOException.class, () -> authenticator.authenticate(null, unauthorized));
+        assertThrows(TokenAuthenticator.RefreshException.class, () -> authenticator.authenticate(null, unauthorized));
         verify(store, never()).saveTokens(any(), any());
         verify(store, never()).expire();
+    }
+
+    private String accessToken(String user, String version) {
+        return "header." + ByteString.encodeUtf8("{\"sub\":\"" + user + "\"}").base64Url() + "." + version;
+    }
+
+    private Response sentWith(String token) {
+        Request request = unauthorized.request().newBuilder().header("Authorization", "Bearer " + token).build();
+        return unauthorized.newBuilder().request(request).build();
+    }
+
+    @Test
+    public void concurrentRefreshReusesTokenOnlyForSameAccount() throws IOException {
+        String current = accessToken("first", "new");
+        when(store.getAccessToken()).thenReturn(current);
+        Request retry = authenticator.authenticate(null, sentWith(accessToken("first", "old")));
+        assertEquals("Bearer " + current, retry.header("Authorization"));
+        verify(api, never()).refresh(any());
+    }
+
+    @Test
+    public void accountChangeCannotReplayPreviousRequest() {
+        when(store.getAccessToken()).thenReturn(accessToken("second", "new"));
+        Response original = sentWith(accessToken("first", "old"));
+        assertThrows(TokenAuthenticator.RefreshException.class, () -> authenticator.authenticate(null, original));
+        verify(api, never()).refresh(any());
+        verify(store, never()).expire();
+    }
+
+    @Test
+    public void secondUnauthorizedStopsWithoutDeclaringCurrentSessionExpired() {
+        Response retry = unauthorized.newBuilder().priorResponse(unauthorized).build();
+        assertThrows(TokenAuthenticator.RefreshException.class, () -> authenticator.authenticate(null, retry));
+        verify(api, never()).refresh(any());
+        verify(store, never()).expire();
+    }
+
+    @Test
+    public void authenticationEndpointsKeepTheirOwnErrors() throws IOException {
+        Request login = new Request.Builder().url("https://example.org/api/auth/login").build();
+        assertNull(authenticator.authenticate(null, unauthorized.newBuilder().request(login).build()));
+        verify(api, never()).refresh(any());
     }
 
     @Test
     public void staleRejectionDoesNotExpireNewSession() throws IOException {
         when(store.getRefreshToken()).thenReturn("old", "new");
         when(call.execute()).thenReturn(retrofit2.Response.error(401, ResponseBody.create("", null)));
-        assertNull(authenticator.authenticate(null, unauthorized));
+        assertThrows(TokenAuthenticator.RefreshException.class, () -> authenticator.authenticate(null, unauthorized));
         verify(store, never()).expire();
     }
 }

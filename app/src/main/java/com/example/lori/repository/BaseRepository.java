@@ -62,7 +62,7 @@ public abstract class BaseRepository {
                     return;
                 }
                 if (t instanceof TokenAuthenticator.RefreshException failure) {
-                    result.setValue(ApiResult.httpError(failure.code, null));
+                    result.setValue(failure.code == 429 ? ApiResult.httpError(429, null) : ApiResult.refreshError());
                     return;
                 }
                 result.setValue(t instanceof SocketTimeoutException

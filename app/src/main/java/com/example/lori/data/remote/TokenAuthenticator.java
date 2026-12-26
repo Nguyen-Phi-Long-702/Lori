@@ -2,10 +2,10 @@ package com.example.lori.data.remote;
 
 import com.example.lori.data.local.TokenStore;
 import com.example.lori.data.remote.api.AuthApi;
+import com.example.lori.data.remote.api.ProgressApi;
 import com.example.lori.data.remote.dto.AuthResponse;
 import com.example.lori.data.remote.dto.RefreshTokenRequest;
-
-import com.example.lori.data.remote.api.ProgressApi;
+import com.example.lori.utils.JwtSubject;
 
 import java.io.IOException;
 
@@ -36,26 +36,27 @@ public class TokenAuthenticator implements Authenticator {
         if (response.request().url().encodedPath().startsWith(AUTH_PATH_PREFIX)) {
             return null;
         }
-        //Đã thử lại một lần mà vẫn 401 thì dừng, tránh vòng lặp vô hạn
-        if (responseCount(response) >= MAX_ATTEMPTS) {
-            return null;
-        }
 
         //Chỉ cho một luồng refresh tại một thời điểm: refresh token xoay vòng nên refresh song song sẽ làm hỏng nhau
         synchronized (this) {
-            String requestToken = extractBearerToken(response.request());
-            String currentToken = tokenStore.getAccessToken();
+            String refreshToken;
+            synchronized (tokenStore) {
+                refreshToken = tokenStore.getRefreshToken();
+                if (refreshToken == null) return null;
+                if (responseCount(response) >= MAX_ATTEMPTS) throw new RefreshException(response.code());
 
-            //Luồng khác đã refresh xong trong lúc ta chờ khóa → dùng luôn token mới, không refresh lại
-            ProgressApi.Owner owner = response.request().tag(ProgressApi.Owner.class);
-            if (owner != null && !owner.matches(currentToken)) return null;
-            if (currentToken != null && !currentToken.equals(requestToken)) {
-                return withBearerToken(response.request(), currentToken);
-            }
-
-            String refreshToken = tokenStore.getRefreshToken();
-            if (refreshToken == null) {
-                return null;
+                Request request = response.request();
+                String requestToken = extractBearerToken(request);
+                String currentToken = tokenStore.getAccessToken();
+                ProgressApi.Owner owner = request.tag(ProgressApi.Owner.class);
+                if (owner != null && !owner.matches(currentToken)) throw new RefreshException(response.code());
+                if (currentToken != null && !currentToken.equals(requestToken)) {
+                    String user = JwtSubject.of(requestToken);
+                    if (user == null || !user.equals(JwtSubject.of(currentToken))) {
+                        throw new RefreshException(response.code());
+                    }
+                    return withBearerToken(request, currentToken);
+                }
             }
 
             retrofit2.Response<AuthResponse> refreshResponse =
@@ -64,7 +65,7 @@ public class TokenAuthenticator implements Authenticator {
             synchronized (tokenStore) {
                 //Không ghi đè phiên đã đổi hoặc đã đăng xuất trong khi chờ mạng
                 if (!refreshToken.equals(tokenStore.getRefreshToken())) {
-                    return null;
+                    throw new RefreshException(response.code());
                 }
                 AuthResponse body = refreshResponse.body();
                 if (refreshResponse.isSuccessful() && body != null
@@ -77,10 +78,7 @@ public class TokenAuthenticator implements Authenticator {
                     tokenStore.expire();
                     return null;
                 }
-                if (refreshResponse.code() >= 500 || refreshResponse.code() == 429) {
-                    throw new RefreshException(refreshResponse.code());
-                }
-                throw new IOException("Không thể làm mới phiên đăng nhập");
+                throw new RefreshException(refreshResponse.code());
             }
         }
     }

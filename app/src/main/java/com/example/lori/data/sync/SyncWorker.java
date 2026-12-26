@@ -13,6 +13,7 @@ import com.example.lori.data.local.SessionManager;
 import com.example.lori.data.local.dao.ProgressDao;
 import com.example.lori.data.local.entity.UserProgressLocal;
 import com.example.lori.data.remote.RetrofitClient;
+import com.example.lori.data.remote.TokenAuthenticator;
 import com.example.lori.data.remote.api.ProgressApi;
 import com.example.lori.data.remote.api.UserApi;
 import com.example.lori.data.remote.dto.ProgressItemRequest;
@@ -86,6 +87,8 @@ public class SyncWorker extends Worker {
                 Log.i(TAG, "Đồng bộ xong");
             }
             return toResult(outcome);
+        } catch (TokenAuthenticator.RefreshException e) {
+            return toResult(errorOutcome(e.code));
         } catch (IOException e) {
             //Mất mạng giữa chừng hoặc hết thời gian chờ (Render đang ngủ): các bước đều lặp lại an toàn nên cứ thử lại
             Log.w(TAG, "Đồng bộ gặp lỗi mạng, sẽ thử lại", e);
@@ -212,7 +215,10 @@ public class SyncWorker extends Worker {
         if (response.isSuccessful()) {
             return OUTCOME_OK;
         }
-        int code = response.code();
+        return errorOutcome(response.code());
+    }
+
+    private static int errorOutcome(int code) {
         Log.w(TAG, "Backend trả mã " + code);
         //429 và 5xx là lỗi tạm thời đáng thử lại; 400/401/403 thử lại cũng vô ích
         return (code == 429 || code >= 500) ? OUTCOME_RETRY : OUTCOME_STOP;

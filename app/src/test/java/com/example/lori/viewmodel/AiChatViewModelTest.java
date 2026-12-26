@@ -154,6 +154,7 @@ public class AiChatViewModelTest {
     @Test
     public void send_connectionProblems_mapToMessages() {
         assertEquals(R.string.ai_offline_hint, errorAfterSending(ApiResult.offline()));
+        assertEquals(R.string.auth_error_server, errorAfterSending(ApiResult.refreshError()));
         assertEquals(R.string.auth_error_timeout, errorAfterSending(ApiResult.timeout()));
         assertEquals(R.string.auth_error_network, errorAfterSending(ApiResult.networkError()));
     }
