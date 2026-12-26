@@ -104,7 +104,7 @@
                 android:id="@+id/tvMyWordsEmpty"
                 android:drawablePadding="12dp"
                 app:drawableTint="?attr/colorPrimary"
-                app:drawableTopCompat="@drawable/ic_feature_camera"
+                app:drawableTopCompat="@drawable/ic_action_bookmark_add"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:gravity="center"

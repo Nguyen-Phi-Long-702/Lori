@@ -199,6 +199,9 @@
         android:label="@string/nav_profile"
         tools:layout="@layout/fragment_profile">
         <action
+            android:id="@+id/action_profileFragment_to_myWordsFragment"
+            app:destination="@id/myWordsFragment" />
+        <action
             android:id="@+id/action_profileFragment_to_settingsFragment"
             app:destination="@id/settingsFragment"
             app:enterAnim="@anim/nav_fade_in"
@@ -494,5 +497,11 @@
         android:id="@+id/myWordsFragment"
         android:name="com.example.lori.view.MyWordsFragment"
         android:label="@string/nav_label_my_words"
-        tools:layout="@layout/fragment_my_words" />
+        tools:layout="@layout/fragment_my_words">
+        <action
+            android:id="@+id/action_myWordsFragment_to_imageLearningFragment"
+            app:destination="@id/imageLearningFragment"
+            app:popUpTo="@id/myWordsFragment"
+            app:popUpToInclusive="true" />
+    </fragment>
 </navigation>

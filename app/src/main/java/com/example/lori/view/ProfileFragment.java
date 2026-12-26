@@ -45,10 +45,12 @@ public class ProfileFragment extends Fragment {
         TextView tvBestStreak = view.findViewById(R.id.tvBestStreak);
         TextView tvGreeting = view.findViewById(R.id.tvProfileGreeting);
         RecyclerView rvStreakGrid = view.findViewById(R.id.rvStreakGrid);
+        view.findViewById(R.id.cardMyWords).setOnClickListener(v ->
+                NavigationActions.open(this, R.id.action_profileFragment_to_myWordsFragment));
         MaterialCardView cardPremiumBanner = view.findViewById(R.id.cardPremiumBanner);
         View btnOpenSettings = view.findViewById(R.id.btnOpenSettings);
 
-        rvStreakGrid.setLayoutManager(new GridLayoutManager(requireContext(), 6));
+        rvStreakGrid.setLayoutManager(new GridLayoutManager(requireContext(), 7));
         streakAdapter = new StreakDayAdapter();
         rvStreakGrid.setAdapter(streakAdapter);
 
@@ -79,7 +81,7 @@ public class ProfileFragment extends Fragment {
         });
 
         btnOpenSettings.setOnClickListener(v ->
-                Navigation.findNavController(v).navigate(R.id.action_profileFragment_to_settingsFragment));
+                NavigationActions.open(this, R.id.action_profileFragment_to_settingsFragment));
     }
 
     //Mỗi lần Hồ sơ hiện lên (kể cả quay lại từ Cài đặt) đều lấy lại streak và tên từ Backend, giống Trang chủ

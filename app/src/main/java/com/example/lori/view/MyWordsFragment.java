@@ -30,6 +30,9 @@ import java.util.List;
 public class MyWordsFragment extends Fragment {
 
     private SpeechHelper speechHelper;
+    private AlertDialog reviewDialog;
+    private int reviewIndex = -1;
+    private boolean revealed;
 
     @Nullable
     @Override
@@ -68,49 +71,97 @@ public class MyWordsFragment extends Fragment {
         EditText search = view.findViewById(R.id.etWordSearch);
         TextView count = view.findViewById(R.id.tvWordCount);
         View add = view.findViewById(R.id.btnAddWords);
-        add.setOnClickListener(v -> Navigation.findNavController(v).navigateUp());
+        add.setOnClickListener(v -> {
+            androidx.navigation.NavController nav = Navigation.findNavController(v);
+            if (nav.getPreviousBackStackEntry() != null
+                    && nav.getPreviousBackStackEntry().getDestination().getId() == R.id.imageLearningFragment) {
+                nav.navigateUp();
+            } else if (com.example.lori.utils.PremiumManager.isPremium(requireContext())) {
+                NavigationActions.open(this, R.id.action_myWordsFragment_to_imageLearningFragment);
+            } else {
+                PremiumPromptDialog.newInstance(getString(R.string.image_feature_name))
+                        .show(getChildFragmentManager(), "premium_prompt");
+            }
+        });
+        if (savedInstanceState != null) {
+            reviewIndex = savedInstanceState.getInt("reviewIndex", -1);
+            revealed = savedInstanceState.getBoolean("revealed");
+        }
         View review = view.findViewById(R.id.btnReviewWords);
         Runnable filter = () -> {
             List<MyWord> words = viewModel.getWords().getValue();
             if (words == null) return;
             List<MyWord> results = SearchText.filter(words, search.getText().toString(),
                     word -> word.word + " " + word.meaning);
-            count.setText(getString(R.string.topic_word_count_format, words.size()));
+            count.setText(getString(R.string.topic_word_count_format, results.size()));
             view.findViewById(R.id.layoutWordTools).setVisibility(words.isEmpty() ? View.GONE : View.VISIBLE);
             view.findViewById(R.id.layoutMyWordsEmpty).setVisibility(results.isEmpty() ? View.VISIBLE : View.GONE);
+            tvEmpty.setCompoundDrawablesRelativeWithIntrinsicBounds(0, words.isEmpty()
+                    ? R.drawable.ic_action_bookmark_add : R.drawable.ic_state_search_off, 0, 0);
             tvEmpty.setText(words.isEmpty() ? R.string.my_words_empty : R.string.search_no_match);
             add.setVisibility(words.isEmpty() ? View.VISIBLE : View.GONE);
             review.setEnabled(!results.isEmpty());
-            review.setOnClickListener(v -> reviewWords(results, 0));
+            review.setOnClickListener(v -> reviewWords(results, 0, false));
+            if (reviewDialog == null && reviewIndex >= 0 && reviewIndex < results.size()) {
+                reviewWords(results, reviewIndex, revealed);
+            }
             adapter.submitList(results);
         };
         TextChanges.listen(search, text -> filter.run());
         viewModel.getWords().observe(getViewLifecycleOwner(), words -> filter.run());
     }
 
-    //Hỏi xác nhận để không xóa nhầm. Xóa xong danh sách tự cập nhật (LiveData từ Room)
-    private void reviewWords(List<MyWord> words, int index) {
+    private void reviewWords(List<MyWord> words, int index, boolean showMeaning) {
         MyWord word = words.get(index);
-        boolean last = index + 1 == words.size();
+        reviewIndex = index;
+        revealed = showMeaning;
+        String ipa = word.ipa == null ? "" : word.ipa.trim();
         AlertDialog dialog = new MaterialAlertDialogBuilder(requireContext())
-                .setTitle(word.word)
-                .setMessage(word.ipa == null ? "" : word.ipa)
+                .setTitle(getString(R.string.my_words_review_title, index + 1, words.size(), word.word))
+                .setMessage(ipa)
+                .setNeutralButton(R.string.cd_speak, null)
                 .setNegativeButton(R.string.settings_dialog_close, null)
                 .setPositiveButton(R.string.my_words_reveal, null)
                 .show();
+        reviewDialog = dialog;
+        dialog.setOnDismissListener(ignored -> {
+            if (reviewDialog == dialog) {
+                reviewIndex = -1;
+                reviewDialog = null;
+            }
+        });
+        dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(v -> speak(word.word));
         android.widget.Button action = dialog.getButton(AlertDialog.BUTTON_POSITIVE);
         action.setOnClickListener(v -> {
-            dialog.setMessage(word.meaning);
-            if (last) {
+            revealed = true;
+            dialog.setMessage(ipa.isEmpty() ? word.meaning : ipa + "\n\n" + word.meaning);
+            if (index + 1 == words.size()) {
                 action.setVisibility(View.GONE);
             } else {
                 action.setText(R.string.my_words_next);
                 action.setOnClickListener(next -> {
                     dialog.dismiss();
-                    reviewWords(words, index + 1);
+                    reviewWords(words, index + 1, false);
                 });
             }
         });
+        if (showMeaning) action.performClick();
+    }
+
+    @Override
+    public void onSaveInstanceState(@NonNull Bundle state) {
+        super.onSaveInstanceState(state);
+        state.putInt("reviewIndex", reviewIndex);
+        state.putBoolean("revealed", revealed);
+    }
+
+    @Override
+    public void onDestroyView() {
+        if (reviewDialog != null) {
+            reviewDialog.dismiss();
+            reviewDialog = null;
+        }
+        super.onDestroyView();
     }
 
     private void confirmDelete(MyWordsViewModel viewModel, MyWord word) {

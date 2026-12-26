@@ -579,10 +579,10 @@
     <string name="cd_open_my_words">Mở Từ vựng của tôi</string>
     <string name="cd_my_word_delete">Xóa từ</string>
     <string name="my_words_delete_title">Xóa từ này?</string>
-    <string name="my_words_delete_message_format">Xóa \"%1$s\" khỏi Từ vựng của tôi? Bạn có thể lưu lại từ này ở mục Nhận diện ảnh.</string>
+    <string name="my_words_delete_message_format">Xóa “%1$s” khỏi danh sách từ đã lưu?</string>
     <string name="my_words_delete_cancel">Hủy</string>
     <string name="my_words_delete_confirm">Xóa</string>
-    <string name="my_words_empty">Bạn chưa lưu từ nào. Hãy chụp ảnh để thêm từ mới.</string>
+    <string name="my_words_empty">Bạn chưa lưu từ nào. Thêm từ mới bằng tính năng Nhận diện ảnh.</string>
 
     <!-- Hội thoại luyện tập (Tuần 14): tên tình huống và vai của AI -->
     <string name="ai_conversation_mode_restaurant">Nhà hàng</string>
@@ -676,4 +676,7 @@
     <string name="image_saving">Đang lưu…</string>
     <string name="ai_exercise_exit_title">Thoát bài tập?</string>
     <string name="ai_exercise_exit_message">Bạn sẽ mất phần đang làm.</string>
+    <string name="profile_my_words_desc">Xem và ôn lại những từ đã lưu trên thiết bị</string>
+    <string name="my_words_review_title">%1$d/%2$d · %3$s</string>
+    <string name="profile_streak_legend_today">Dấu chấm đánh dấu ngày đã học. Ô có viền là hôm nay.</string>
 </resources>
