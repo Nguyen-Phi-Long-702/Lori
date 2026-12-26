@@ -148,7 +148,8 @@ def test_feedback_filters_templates_before_limiting_useful_phrases():
     examples = [{"better": phrase, "explanation": "Giới thiệu bản thân."} for phrase in (
         "I work as a teacher.", "I study English.", "I'm a student.",
     )]
-    data = {**FEEDBACK, "usefulPhrases": [template, *examples]}
+    incomplete = {"better": "...", "explanation": "Giới thiệu bản thân."}
+    data = {**FEEDBACK, "usefulPhrases": [template, incomplete, *examples]}
     provider = SpyProvider(reply=json.dumps(data))
     result = conversation_workflow(provider, payload([turn("user", "Hi")], finish=True))
     assert result["usefulPhrases"] == [dict(original=None, **item) for item in examples]
