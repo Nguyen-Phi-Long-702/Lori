@@ -2,4 +2,7 @@
 <resources>
     <dimen name="flashcard_padding">6dp</dimen>
     <dimen name="flashcard_margin">2dp</dimen>
+    <dimen name="flashcard_text_gap">2dp</dimen>
+    <dimen name="flashcard_speaker_gap">4dp</dimen>
+    <dimen name="flashcard_hint_gap">4dp</dimen>
 </resources>

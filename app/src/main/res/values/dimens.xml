@@ -4,4 +4,7 @@
     <dimen name="content_max_width">0dp</dimen>
     <dimen name="flashcard_padding">20dp</dimen>
     <dimen name="flashcard_margin">10dp</dimen>
+    <dimen name="flashcard_text_gap">8dp</dimen>
+    <dimen name="flashcard_speaker_gap">16dp</dimen>
+    <dimen name="flashcard_hint_gap">24dp</dimen>
 </resources>
