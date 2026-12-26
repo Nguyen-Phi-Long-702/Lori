@@ -75,36 +75,47 @@ public class LeaderboardService {
         }
 
         long start = (long) page * size;
-        Set<ZSetOperations.TypedTuple<String>> tuples =
-                redisTemplate.opsForZSet().reverseRangeWithScores(period.getRedisKey(), start, start + size - 1);
-        if (tuples == null || tuples.isEmpty()) {
-            return List.of();
-        }
-
-        // Lay ten + avatar cua ca trang bang 1 truy van
-        List<UUID> userIds = tuples.stream().map(tuple -> UUID.fromString(tuple.getValue())).toList();
-        Map<UUID, User> users = userRepository.findAllById(userIds).stream()
-                .collect(Collectors.toMap(User::getId, Function.identity()));
-
         List<LeaderboardEntryResponse> entries = new ArrayList<>();
         long position = start;
         long rank = 0;
         long previousScore = 0;
-        for (ZSetOperations.TypedTuple<String> tuple : tuples) {
-            position++;
-            long score = tuple.getScore() == null ? 0L : Math.round(tuple.getScore());
-            // Chỉ đầu trang có thể tiếp tục nhóm đồng điểm của trang trước.
-            if (position == start + 1 && start > 0) {
-                rank = rankForScore(period, score);
-            } else if (position == 1 || score != previousScore) {
-                rank = position;
+        while (entries.size() < size) {
+            Set<ZSetOperations.TypedTuple<String>> tuples =
+                    redisTemplate.opsForZSet().reverseRangeWithScores(period.getRedisKey(), position, start + size - 1);
+            if (tuples == null || tuples.isEmpty()) {
+                break;
             }
-            previousScore = score;
-            User user = users.get(UUID.fromString(tuple.getValue()));
-            if (user == null) {
-                continue;
+
+            List<UUID> userIds = tuples.stream().map(tuple -> UUID.fromString(tuple.getValue())).toList();
+            Map<UUID, User> users = userRepository.findAllById(userIds).stream()
+                    .collect(Collectors.toMap(User::getId, Function.identity()));
+
+            int requested = size - entries.size();
+            List<String> missing = new ArrayList<>();
+            for (ZSetOperations.TypedTuple<String> tuple : tuples) {
+                User user = users.get(UUID.fromString(tuple.getValue()));
+                if (user == null) {
+                    missing.add(tuple.getValue());
+                    continue;
+                }
+                position++;
+                long score = tuple.getScore() == null ? 0L : Math.round(tuple.getScore());
+                // Chỉ đầu trang có thể tiếp tục nhóm đồng điểm của trang trước.
+                if (position == start + 1 && start > 0) {
+                    rank = rankForScore(period, score);
+                } else if (position == 1 || score != previousScore) {
+                    rank = position;
+                }
+                previousScore = score;
+                entries.add(new LeaderboardEntryResponse(user.getId(), (int) rank, user.getDisplayName(), user.getAvatarUrl(), score));
             }
-            entries.add(new LeaderboardEntryResponse((int) rank, user.getDisplayName(), user.getAvatarUrl(), score));
+            if (missing.isEmpty()) {
+                break;
+            }
+            redisTemplate.opsForZSet().remove(period.getRedisKey(), missing.toArray());
+            if (tuples.size() < requested) {
+                break;
+            }
         }
         return entries;
     }
@@ -143,8 +154,13 @@ public class LeaderboardService {
             for (Object[] row : userRepository.findAllWithExp()) {
                 tuples.add(new DefaultTypedTuple<>(String.valueOf(row[0]), ((Number) row[1]).doubleValue()));
             }
-            if (!tuples.isEmpty()) {
-                redisTemplate.opsForZSet().add(LeaderboardPeriod.GLOBAL.getRedisKey(), tuples);
+            String key = LeaderboardPeriod.GLOBAL.getRedisKey();
+            if (tuples.isEmpty()) {
+                redisTemplate.delete(key);
+            } else {
+                String staging = key + ":seed:" + UUID.randomUUID();
+                redisTemplate.opsForZSet().add(staging, tuples);
+                redisTemplate.rename(staging, key);
             }
             log.info("Nap leaderboard:global tu DB: {} user", tuples.size());
         } catch (RuntimeException e) {

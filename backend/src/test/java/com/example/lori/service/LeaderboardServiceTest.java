@@ -119,12 +119,12 @@ class LeaderboardServiceTest {
         List<LeaderboardEntryResponse> entries = service.getTopN(LeaderboardPeriod.GLOBAL, 2, 3);
 
         assertThat(entries).containsExactly(
-                new LeaderboardEntryResponse(7, "Lan", "https://avatar/lan", 120L),
-                new LeaderboardEntryResponse(8, "Minh", null, 100L));
+                new LeaderboardEntryResponse(lan.getId(), 7, "Lan", "https://avatar/lan", 120L),
+                new LeaderboardEntryResponse(minh.getId(), 8, "Minh", null, 100L));
     }
 
     @Test
-    void missingUsersAreSkippedButRanksKeepCounting() {
+    void missingUsersAreRemovedWithoutLeavingRankGaps() {
         User lan = user("Lan", null);
         User ghost = user("Ghost", null);
         User hoa = user("Hoa", null);
@@ -136,8 +136,9 @@ class LeaderboardServiceTest {
         List<LeaderboardEntryResponse> entries = service.getTopN(LeaderboardPeriod.GLOBAL, 0, 3);
 
         assertThat(entries).containsExactly(
-                new LeaderboardEntryResponse(1, "Lan", null, 300L),
-                new LeaderboardEntryResponse(3, "Hoa", null, 0L));
+                new LeaderboardEntryResponse(lan.getId(), 1, "Lan", null, 300L),
+                new LeaderboardEntryResponse(hoa.getId(), 2, "Hoa", null, 0L));
+        verify(zSetOps).remove("leaderboard:global", ghost.getId().toString());
     }
 
     @Test
@@ -199,15 +200,18 @@ class LeaderboardServiceTest {
         service.seedGlobalFromDatabase();
 
         ArgumentCaptor<Set<ZSetOperations.TypedTuple<String>>> captor = ArgumentCaptor.forClass((Class) Set.class);
-        verify(zSetOps).add(eq("leaderboard:global"), captor.capture());
+        ArgumentCaptor<String> staging = ArgumentCaptor.forClass(String.class);
+        verify(zSetOps).add(staging.capture(), captor.capture());
+        verify(redisTemplate).rename(staging.getValue(), "leaderboard:global");
         Map<String, Double> scores = captor.getValue().stream()
                 .collect(Collectors.toMap(tuple -> tuple.getValue(), tuple -> tuple.getScore()));
         assertThat(scores).containsOnly(entry(userId.toString(), 120.0), entry(other.toString(), 30.0));
     }
 
     @Test
-    void seedWithoutUsersDoesNotTouchRedis() {
+    void seedWithoutUsersClearsStaleEntries() {
         service.seedGlobalFromDatabase();
+        verify(redisTemplate).delete("leaderboard:global");
 
         verifyNoInteractions(zSetOps);
     }
