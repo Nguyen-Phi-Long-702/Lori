@@ -86,7 +86,7 @@
                         android:id="@+id/tvCurrentStreak"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="@string/home_count_placeholder"
+                        android:visibility="invisible"
                         android:textSize="22sp"
                         android:textStyle="bold"
                         android:textColor="?attr/colorOnSurface" />
@@ -119,7 +119,7 @@
                         android:id="@+id/tvBestStreak"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="@string/home_count_placeholder"
+                        android:visibility="invisible"
                         android:textSize="22sp"
                         android:textStyle="bold"
                         android:textColor="?attr/colorOnSurface" />
@@ -189,6 +189,7 @@
         </com.google.android.material.card.MaterialCardView>
 
         <TextView
+            android:id="@+id/tvStudyPeriod"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="20dp"
@@ -210,6 +211,14 @@
                 android:orientation="vertical"
                 android:padding="14dp">
 
+                <TextView
+                    android:id="@+id/tvStudyLoading"
+                    android:layout_width="match_parent"
+                    android:layout_height="210dp"
+                    android:gravity="center"
+                    android:text="@string/home_loading"
+                    android:textColor="?attr/colorOnSurfaceVariant" />
+
                 <androidx.recyclerview.widget.RecyclerView
                     android:id="@+id/rvStreakGrid"
                     android:layout_width="match_parent"
@@ -224,9 +233,10 @@
                     android:orientation="horizontal">
 
                     <View
-                        android:layout_width="9dp"
-                        android:layout_height="9dp"
-                        android:background="?attr/colorSurfaceVariant" />
+                        android:id="@+id/swatchStudyOff"
+                        android:layout_width="16dp"
+                        android:layout_height="16dp"
+                        android:background="@drawable/bg_streak_day" />
 
                     <TextView
                         android:layout_width="wrap_content"
@@ -238,9 +248,10 @@
                         android:textColor="?attr/colorOnSurfaceVariant" />
 
                     <View
-                        android:layout_width="9dp"
-                        android:layout_height="9dp"
-                        android:background="?attr/colorPrimary" />
+                        android:id="@+id/swatchStudyOn"
+                        android:layout_width="16dp"
+                        android:layout_height="16dp"
+                        android:background="@drawable/bg_streak_day" />
 
                     <TextView
                         android:layout_width="wrap_content"

@@ -91,6 +91,10 @@ public class MainActivity extends AppCompatActivity {
 
             //Tô sáng đúng tab cha cho các màn hình con không khớp trực tiếp với menu item nào
             int parentTabId = resolveParentTabId(destId, arguments);
+            if (destId == R.id.myWordsFragment && controller.getPreviousBackStackEntry() != null) {
+                parentTabId = controller.getPreviousBackStackEntry().getDestination().getId() == R.id.profileFragment
+                        ? R.id.profileFragment : R.id.homeFragment;
+            }
             if (parentTabId != -1) {
                 bottomNav.getMenu().findItem(parentTabId).setChecked(true);
             }
@@ -135,7 +139,6 @@ public class MainActivity extends AppCompatActivity {
                 || destinationId == R.id.aiPersonalizedReviewFragment
                 || destinationId == R.id.learningInsightFragment
                 || destinationId == R.id.imageLearningFragment
-                || destinationId == R.id.myWordsFragment
                 || destinationId == R.id.aiExerciseFragment) {
             return R.id.homeFragment;
         }

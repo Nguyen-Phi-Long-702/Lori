@@ -22,6 +22,10 @@ import com.example.lori.PremiumPurchaseActivity;
 import com.example.lori.viewmodel.ProfileViewModel;
 import com.google.android.material.card.MaterialCardView;
 
+import java.text.SimpleDateFormat;
+import java.util.Locale;
+import java.util.TimeZone;
+
 //Fragment hiển thị màn hình hồ sơ người dùng: avatar và lịch streak học tập
 public class ProfileFragment extends Fragment {
 
@@ -54,14 +58,32 @@ public class ProfileFragment extends Fragment {
         streakAdapter = new StreakDayAdapter();
         rvStreakGrid.setAdapter(streakAdapter);
 
-        viewModel.getStreakGrid().observe(getViewLifecycleOwner(), streakAdapter::setDays);
-        viewModel.getCurrentStreak().observe(getViewLifecycleOwner(),
-                streak -> tvCurrentStreak.setText(String.valueOf(streak)));
-        viewModel.getBestStreak().observe(getViewLifecycleOwner(),
-                streak -> tvBestStreak.setText(String.valueOf(streak)));
+        view.findViewById(R.id.swatchStudyOn).setSelected(true);
+        TextView period = view.findViewById(R.id.tvStudyPeriod);
+        viewModel.getStreakGrid().observe(getViewLifecycleOwner(), days -> {
+            streakAdapter.setDays(days);
+            if (days == null || days.isEmpty()) return;
+            view.findViewById(R.id.tvStudyLoading).setVisibility(View.GONE);
+            SimpleDateFormat format = new SimpleDateFormat("dd/MM", Locale.getDefault());
+            format.setTimeZone(TimeZone.getTimeZone("Asia/Ho_Chi_Minh"));
+            period.setText(getString(R.string.profile_study_period,
+                    format.format(days.get(0).date), format.format(days.get(days.size() - 1).date)));
+        });
+        viewModel.getCurrentStreak().observe(getViewLifecycleOwner(), streak -> {
+            tvCurrentStreak.setText(String.valueOf(streak));
+            tvCurrentStreak.setVisibility(View.VISIBLE);
+        });
+        viewModel.getBestStreak().observe(getViewLifecycleOwner(), streak -> {
+            tvBestStreak.setText(String.valueOf(streak));
+            tvBestStreak.setVisibility(View.VISIBLE);
+        });
         //Có tên tài khoản thì chào theo tên; chưa có (ngoại tuyến) thì giữ lời chào chung
         AvatarView avatar = view.findViewById(R.id.profileAvatar);
-        viewModel.getDisplayName().observe(getViewLifecycleOwner(), name -> avatar.bind(name, viewModel.getAvatarUrl()));
+        avatar.setVisibility(View.INVISIBLE);
+        viewModel.getDisplayName().observe(getViewLifecycleOwner(), name -> {
+            avatar.bind(name, viewModel.getAvatarUrl());
+            avatar.setVisibility(View.VISIBLE);
+        });
         viewModel.getDisplayName().observe(getViewLifecycleOwner(), name -> tvGreeting.setText(
                 name == null || name.trim().isEmpty()
                         ? getString(R.string.profile_greeting)

@@ -95,6 +95,8 @@ public class ProfileViewModel extends AndroidViewModel {
             if (result.isSuccess() && result.getData() != null) {
                 avatarUrl = result.getData().avatarUrl;
                 displayName.setValue(result.getData().displayName);
+            } else if (displayName.getValue() == null) {
+                displayName.setValue(null);
             }
         });
     }
