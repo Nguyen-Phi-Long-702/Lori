@@ -64,8 +64,20 @@ def test_generate_exercise_returns_the_exercise_set(monkeypatch):
 
 
 def test_request_without_context_and_earlier_questions_is_accepted(monkeypatch):
-    use_provider(monkeypatch, MockProvider(reply=json.dumps({"exercises": EXERCISES})))
-    assert post({"category": "vocabulary", "topic": "Du lịch", "level": "A1"}).status_code == 200
+    items = [
+        {"type": "fill_blank", "question": question, "answers": [word], "explanation": explanation}
+        for question, word, explanation in [
+            ("A plane takes off from an ___.", "airport", "Máy bay cất cánh từ sân bay (airport)."),
+            ("I pack my clothes in a ___.", "suitcase", "Va li đựng quần áo là suitcase."),
+        ]
+    ]
+    use_provider(monkeypatch, MockProvider(reply=json.dumps({"exercises": items})))
+    response = post({"category": "vocabulary", "topic": "Du lịch", "level": "A1"})
+    assert response.status_code == 200
+    result = response.json()["exercises"]
+    assert len(result) == 5
+    assert all(item in result for item in items)
+    assert sum(item["type"] == "multiple_choice" for item in result) == 3
 
 
 @pytest.mark.parametrize("history_size", [0, 5, 10, 20, 30])

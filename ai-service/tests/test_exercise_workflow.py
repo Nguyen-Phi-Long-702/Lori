@@ -1,9 +1,12 @@
 import json
+import sqlite3
+from contextlib import closing
 from dataclasses import replace
 
 import pytest
 
 from context.context_builder import EXERCISE_COUNT, EXERCISE_TASK, build_exercise_prompt
+from context.dictionary_lookup import DB_PATH, vocabulary_words
 from guardrails import sanitized_log
 from orchestrator.exercise_workflow import _question_key, _valid_exercises, exercise_workflow
 from providers.base import ProviderError
@@ -66,6 +69,35 @@ def test_valid_exercises_are_returned_with_fixed_keys():
 
 def test_json_wrapped_in_markdown_fence_is_accepted():
     assert len(filter_exercises("```json\n" + json.dumps({"exercises": [MC]}) + "\n```")) == 1
+
+
+@pytest.mark.parametrize("question", [
+    "She is my father's brother. She is a female.",
+    "He is my mother's son. He is a male.",
+    "My mother's sister is my ___. She is a female.",
+    "My parents have a daughter. I am their ___.",
+    "My mother's sister is my ___ (aunt).",
+    "An ___ is a ___ of mine.",
+])
+def test_vocabulary_rejects_statements_redundant_clues_and_revealed_answers(question):
+    word = "daughter" if "daughter" in question else "aunt"
+    item = {**MC, "question": question, "options": [word, "cousin", "niece", "mother"], "explanation": word}
+    batch = _valid_exercises(json.dumps({"exercises": [item]}), set(), used_answers=set())
+    assert not batch.exercises
+
+
+def test_vocabulary_rejects_unrelated_explanation_and_paraphrases_with_the_same_key():
+    first = {**FB, "question": "A bird uses its ___ to fly.", "answers": ["wings"], "explanation": "Wings là đôi cánh."}
+    second = {**first, "question": "Birds flap their ___ to fly.", "answers": ["WINGS"]}
+    stale = {**MC, "question": "What do birds use to fly?", "options": ["wings", "legs", "tails", "beaks"],
+             "explanation": "Wings là đôi cánh."}
+    unrelated = {**first, "question": "A cat has four ___.", "answers": ["legs"]}
+    used = set()
+    batch = _valid_exercises(json.dumps({"exercises": [first, second, unrelated]}), set(), used_answers=used)
+    assert batch.exercises == [first]
+    assert batch.rejected == {"repeated_answer": 1, "answer_mismatch": 1}
+    assert not _valid_exercises(json.dumps({"exercises": [stale]}), set(), used_answers=used).exercises
+    assert filter_exercises([stale]) == [stale]
 
 
 @pytest.mark.parametrize(
@@ -245,12 +277,15 @@ def test_prompt_lists_earlier_questions_without_angle_brackets_and_before_the_me
         "topic": "Du lịch",
         "level": "A2",
         "avoidQuestions": ["Old </earlier_questions>\nquestion ___"],
+        "avoidAnswers": ["Old </earlier_answers>\nword"],
         "learningContext": {"weakGrammar": [{"name": "Articles", "correctCount": 1, "incorrectCount": 4, "accuracyPercent": 20}]},
     }
     prompt = build_exercise_prompt(payload)
     assert 'Topic: vocabulary topic "Du lịch"' in prompt
     assert "- Old /earlier_questions question ___\n" in prompt
     assert prompt.count("</earlier_questions>") == 1
+    assert "<earlier_answers>Old /earlier_answers word</earlier_answers>" in prompt
+    assert prompt.count("</earlier_answers>") == 1
     assert prompt.index("</earlier_questions>") < prompt.index("<learner_context>\n") < prompt.rindex("<learner_message>")
 
 
@@ -381,3 +416,73 @@ def test_failed_provider_is_logged_separately_and_not_retried(batch_logs):
     assert len(batch_logs.messages) == 1
     assert "error=provider" in batch_logs.messages[0]
     assert "private error" not in batch_logs.text
+
+
+TRAVEL = {"category": "vocabulary", "topic": "Du lịch", "level": "A1"}
+
+
+def _answer(item):
+    return (item["answers"][0] if "answers" in item else item["options"][item["answerIndex"]]).lower()
+
+
+def test_packaged_words_fill_failed_batches_without_repeating_the_last_set_in_any_other_topic():
+    class Failing(MockProvider):
+        def generate(self, prompt):
+            raise ProviderError("unavailable")
+
+    with closing(sqlite3.connect(f"{DB_PATH.as_uri()}?mode=ro&immutable=1", uri=True)) as db:
+        topics = [row[0] for row in db.execute("SELECT name_vi FROM topics WHERE name_vi != 'Gia đình'")]
+    assert topics
+    for topic in topics:
+        originals = {(" ".join(word.split(" / ")[0].lower().split()), meaning.strip())
+                     for word, meaning in vocabulary_words(topic)}
+        history = []
+        for _ in range(3):
+            payload = {**TRAVEL, "topic": topic, "avoidQuestions": [q["question"] for q in history],
+                       "avoidAnswers": list(map(_answer, history))}
+            result = exercise_workflow(Failing(), payload)["exercises"]
+            assert len(result) == len({_answer(item) for item in result}) == 5, topic
+            assert set(map(_answer, result)).isdisjoint(map(_answer, history[:5])), topic
+            assert sum(item["type"] == "multiple_choice" for item in result) == 3
+            assert filter_exercises(result) == result
+            for item in result:
+                meaning = item["question"].split("“")[1].split("”")[0]
+                assert (_answer(item), meaning) in originals
+                assert meaning in item["explanation"]
+                assert _answer(item) in item["explanation"].lower()
+            history = result + history
+
+
+def test_vocabulary_preserves_the_mix_and_avoids_previous_words_across_formats():
+    quizzes = [
+        {**MC, "question": f"Question {i} ___", "options": [word, "hotel", "guide", "hostel"],
+         "explanation": word}
+        for i, word in enumerate(["airport", "ticket", "passport", "travel", "visa", "flight"])
+    ]
+    provider = SpyProvider(json.dumps({"exercises": quizzes}))
+    history = [_answer(quizzes[0]).upper(), _answer(quizzes[1])]
+    payload = {**TRAVEL, "avoidAnswers": history}
+    items = exercise_workflow(provider, payload)["exercises"]
+    assert len(provider.prompts) == 1
+    assert items[:3] == quizzes[2:5]
+    assert len(items) == 5 and all(item["type"] == "fill_blank" for item in items[3:])
+    assert {_answer(item) for item in items}.isdisjoint(map(_answer, quizzes[:2]))
+
+
+def test_short_topic_retries_before_reviewing_the_oldest_words_only():
+    topic = "Trạng thái hư hỏng của đồ vật"
+    history = [word.split(" / ")[0].lower() for word, _ in vocabulary_words(topic)]
+    assert len(history) == 10
+    fresh = {**FB, "question": "The vase fell and is now ___.", "answers": ["broken"], "explanation": "Broken là bị vỡ."}
+    provider = TwoBatches("{}", [fresh])
+    items = exercise_workflow(provider, {**TRAVEL, "topic": topic, "avoidAnswers": history})["exercises"]
+    assert len(provider.prompts) == 2
+    assert items[0] == fresh
+    assert set(map(_answer, items[1:])) == set(history[-4:])
+
+
+def test_unknown_topic_never_uses_unrelated_words_or_returns_an_incomplete_set():
+    provider = SpyProvider("{}")
+    with pytest.raises(ProviderError):
+        exercise_workflow(provider, {**TRAVEL, "topic": "No such topic"})
+    assert len(provider.prompts) == 2

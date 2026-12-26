@@ -6,7 +6,7 @@ from context.context_builder import EXERCISE_COUNT, EXERCISE_GENDER_PAIRS, build
 from context.reviewed_vocabulary import REVIEWED_VOCABULARY
 from guardrails.sanitized_log import log_exercise_batch
 from orchestrator.reply_parsing import is_text, parse_json_object
-from orchestrator.vocabulary_review import reviewed_exercises
+from orchestrator.vocabulary_review import CHOICE_COUNT, reviewed_exercises, supplement_vocabulary
 from providers.base import AiProvider, ProviderError
 
 OPTION_COUNT = 4
@@ -29,10 +29,12 @@ class _Batch:
 
 # Khong qua sanitize_input: payload la du lieu co cau truc do Backend dung, khong co van ban tu do cua hoc vien
 def exercise_workflow(provider: AiProvider, payload: dict) -> dict:
+    used_answers = None
     if payload["category"] == "vocabulary":
         bank = REVIEWED_VOCABULARY.get(_key(payload["topic"]))
         if bank:
             return reviewed_exercises(provider, payload, bank)
+        used_answers = {_key(answer) for answer in payload.get("avoidAnswers", []) if answer}
 
     earlier = list(payload.get("avoidQuestions") or [])
     seen = {_question_key(question) for question in earlier}
@@ -41,25 +43,40 @@ def exercise_workflow(provider: AiProvider, payload: dict) -> dict:
     retry_reasons = None
     for attempt in (1, 2):
         prompt = build_exercise_prompt(
-            {**payload, "avoidQuestions": earlier}, missing=missing, retry_reasons=retry_reasons
+            {**payload, "avoidQuestions": earlier, "avoidAnswers": sorted(used_answers or ())},
+            missing=missing, retry_reasons=retry_reasons,
         )
         try:
             reply = provider.generate(prompt)
         except ProviderError:
-            log_exercise_batch(attempt, 0, 0, missing, {}, "provider")
-            raise
-        batch = _Batch(error="truncated") if reply.truncated else _valid_exercises(reply.text, seen)
+            if used_answers is None:
+                log_exercise_batch(attempt, 0, 0, missing, {}, "provider")
+                raise
+            batch = _Batch(error="provider")
+        else:
+            batch = _Batch(error="truncated") if reply.truncated else _valid_exercises(
+                reply.text, seen, used_answers=used_answers, formats=Counter(item["type"] for item in exercises)
+            )
         exercises.extend(batch.exercises)
         missing = max(0, EXERCISE_COUNT - len(exercises))
         log_exercise_batch(attempt, batch.received, len(batch.exercises), missing, batch.rejected, batch.error)
         if not missing:
             return {"type": "exercise_set", "exercises": exercises[:EXERCISE_COUNT]}
+        if used_answers is not None:
+            final = attempt == 2 or batch.error == "provider"
+            extra = supplement_vocabulary(payload, exercises, final=final)
+            if len(extra) == missing:
+                return {"type": "exercise_set", "exercises": exercises + extra}
+            if final:
+                break
         retry_reasons = [batch.error] if batch.error else list(batch.rejected)
         earlier.extend(item["question"] for item in batch.exercises)
     raise ProviderError("Provider khong tra du so bai tap hop le")
 
 
-def _valid_exercises(text: str, seen: set[str]) -> _Batch:
+def _valid_exercises(
+    text: str, seen: set[str], *, used_answers: set[str] | None = None, formats: Counter | None = None
+) -> _Batch:
     try:
         items = parse_json_object(text).get("exercises")
     except ProviderError:
@@ -70,6 +87,8 @@ def _valid_exercises(text: str, seen: set[str]) -> _Batch:
         return _Batch(error="empty_exercises")
 
     batch = _Batch(received=len(items))
+    if formats is None:
+        formats = Counter()
     for item in items:
         exercise = _to_exercise(item)
         if isinstance(exercise, str):
@@ -79,6 +98,15 @@ def _valid_exercises(text: str, seen: set[str]) -> _Batch:
         if key in seen:
             batch.rejected["duplicate"] += 1
             continue
+        if used_answers is not None:
+            if formats[exercise["type"]] >= CHOICE_COUNT:
+                batch.rejected["format_limit"] += 1
+                continue
+            reason = _vocabulary_issue(exercise, used_answers)
+            if reason:
+                batch.rejected[reason] += 1
+                continue
+            formats[exercise["type"]] += 1
         seen.add(key)
         batch.exercises.append(exercise)
     return batch
@@ -94,6 +122,25 @@ def _question_key(text: str) -> str:
 
 def _mentions(text: str, phrase: str) -> bool:
     return re.search(rf"\b{re.escape(_key(phrase))}\b", _key(text)) is not None
+
+
+def _vocabulary_issue(exercise: dict, used_answers: set[str]) -> str | None:
+    question = exercise["question"]
+    if re.search(r"\b(?:he is a male|she is a female)\b", question, re.IGNORECASE):
+        return "redundant_clue"
+    if exercise["type"] == "multiple_choice":
+        answers = [exercise["options"][exercise["answerIndex"]]]
+    else:
+        answers = exercise["answers"]
+    if any(_mentions(question, answer) for answer in answers):
+        return "answer_leak"
+    if not _mentions(exercise["explanation"], answers[0]):
+        return "answer_mismatch"
+    keys = {_key(answer) for answer in answers}
+    if keys & used_answers:
+        return "repeated_answer"
+    used_answers.update(keys)
+    return None
 
 
 def _to_exercise(item) -> dict | str:
@@ -153,6 +200,9 @@ def _multiple_choice(exercise: dict, item: dict) -> dict | str:
     # Loi giai khong nhac den dap an dung la khoa va loi giai lech nhau: bo bai, cac bai con lai van dung duoc
     if not _mentions(exercise["explanation"], options[index]):
         return "answer_mismatch"
+    blanks = len(_BLANK.findall(exercise["question"]))
+    if blanks > 1 or (not blanks and not exercise["question"].endswith("?")):
+        return "missing_question"
     return {**exercise, "options": options, "answerIndex": index}
 
 

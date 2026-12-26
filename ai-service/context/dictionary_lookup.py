@@ -8,6 +8,15 @@ MAX_DEFINITIONS = 5
 MAX_RELATED = 8
 
 
+def vocabulary_words(topic: str, db_path: Path = DB_PATH) -> list[tuple[str, str]]:
+    with closing(sqlite3.connect(f"{db_path.as_uri()}?mode=ro&immutable=1", uri=True)) as db:
+        return db.execute(
+            "SELECT w.word, w.meaning FROM topic_words w JOIN topics t ON t.id = w.topic_id "
+            "WHERE t.name_vi = ? ORDER BY w.id",
+            (topic,),
+        ).fetchall()
+
+
 def lookup_word(term: str, db_path: Path = DB_PATH) -> dict | None:
     """Tra 1 tu tieng Anh trong dictionary.db cua Lori (cung du lieu voi man Tu dien tren Android).
 
