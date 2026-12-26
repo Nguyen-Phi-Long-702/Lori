@@ -112,17 +112,16 @@
     <string name="reminder_text">Dành vài phút ôn từ vựng hôm nay để giữ chuỗi ngày học nhé.</string>
     <string name="settings_sound_title">Âm thanh &amp; phát âm</string>
     <string name="settings_sound_desc">Đọc to từ vựng khi bấm nút loa</string>
-    <string name="settings_dark_mode_title">Giao diện tối</string>
-    <string name="settings_dark_mode_desc">Dùng nền tối cho các màn hình</string>
+    <string name="settings_dark_mode_title">Giao diện</string>
     <string name="settings_clear_cache_title">Xóa bộ nhớ đệm</string>
     <string name="settings_clear_cache_desc_format">%1$s đã sử dụng</string>
     <string name="settings_clear_cache_done">Đã xóa bộ nhớ đệm</string>
     <string name="settings_about_title">Về ứng dụng</string>
     <string name="settings_about_version_format">Phiên bản %1$s</string>
-    <string name="settings_about_dialog_message">Lori giúp bạn học từ vựng và ngữ pháp, tra từ và dịch câu, luyện đề TOEIC và IELTS. Với AI English Tutor, bạn có thể luyện hội thoại qua chat, phân tích câu và học từ mới qua nhận diện ảnh.</string>
+    <string name="settings_about_dialog_message">Lori giúp bạn học từ vựng và ngữ pháp, tra từ và dịch câu, luyện đề TOEIC và IELTS. Với Trợ lý tiếng Anh, bạn có thể luyện hội thoại qua chat, phân tích câu và học từ mới qua nhận diện ảnh.</string>
     <string name="settings_dialog_close">Đóng</string>
     <string name="premium_badge_label">PREMIUM</string>
-    <string name="premium_prompt_upgrade_button">Xem các gói học</string>
+    <string name="premium_prompt_upgrade_button">Xem các gói Premium</string>
     <string name="premium_prompt_later_button">Để sau</string>
     <string name="premium_prompt_desc_format">Bạn có thể dùng %1$s khi nâng cấp.</string>
     <string name="premium_prompt_default_feature">tính năng này</string>
@@ -262,9 +261,9 @@
     <string name="premium_hero_title">Lori Premium</string>
     <string name="premium_hero_subtitle">Luyện đề, ôn tập và học từ qua ảnh</string>
     <string name="premium_features_header">TÍNH NĂNG PREMIUM BAO GỒM</string>
-    <string name="premium_feature_toeic">Đề thi TOEIC đầy đủ (7 parts)</string>
-    <string name="premium_feature_ielts">Đề thi IELTS Academic (Listening, Reading)</string>
-    <string name="premium_feature_ai_tutor">Hỏi đáp và phân tích câu cùng AI</string>
+    <string name="premium_feature_toeic">Đề thi TOEIC đầy đủ 7 phần</string>
+    <string name="premium_feature_ielts">IELTS Academic · Nghe và Đọc</string>
+    <string name="premium_feature_ai_tutor">Hỏi đáp, phân tích câu và hội thoại AI</string>
     <string name="premium_feature_exercises">Bài tập và lộ trình ôn tập cá nhân</string>
     <string name="premium_feature_image">Học từ và phiên âm qua hình ảnh</string>
     <string name="premium_plans_header">CHỌN GÓI</string>
@@ -278,7 +277,7 @@
     <string name="premium_plan_yearly_save" formatted="false">Tiết kiệm ~32% so với gói tháng</string>
     <string name="premium_plan_lifetime_name">Gói vĩnh viễn</string>
     <string name="premium_plan_lifetime_price">999.000</string>
-    <string name="premium_plan_lifetime_unit">đ / một lần</string>
+    <string name="premium_plan_lifetime_unit">đ (một lần)</string>
     <string name="premium_plan_lifetime_save">Mua một lần, dùng trọn đời</string>
     <string name="premium_pay_button_format">Thanh toán %1$s đ</string>
     <string name="premium_pay_processing">Đang xử lý…</string>
@@ -287,7 +286,7 @@
     <string name="premium_success_title">Chào mừng Premium!</string>
     <string name="premium_success_desc">Bạn đã nâng cấp thành công. Tất cả tính năng cao cấp đã được mở khóa.</string>
     <string name="premium_success_item_exam">Đề thi TOEIC và IELTS</string>
-    <string name="premium_success_item_ai">AI English Tutor cá nhân hóa</string>
+    <string name="premium_success_item_ai">Hội thoại AI và bài tập cá nhân hóa</string>
     <string name="premium_success_item_image">Nhận diện ảnh</string>
     <string name="premium_success_button">Bắt đầu khám phá</string>
     <string name="auth_error_session_expired">Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại</string>
@@ -681,4 +680,7 @@
     <string name="profile_streak_legend_today">Dấu chấm đánh dấu ngày đã học. Ô có viền là hôm nay.</string>
     <string name="leaderboard_you_name">Bạn · %1$s</string>
     <string name="forgot_password_wait_seconds">Gửi lại mã sau %1$d giây</string>
+    <string name="theme_system">Theo hệ thống</string>
+    <string name="theme_light">Sáng</string>
+    <string name="theme_dark">Tối</string>
 </resources>

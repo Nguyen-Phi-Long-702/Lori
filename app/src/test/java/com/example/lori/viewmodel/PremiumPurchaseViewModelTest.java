@@ -204,11 +204,12 @@ public class PremiumPurchaseViewModelTest {
     }
 
     @Test
-    public void forbidden_hidesDemoEvenAfterChangingPlan() {
+    public void forbidden_keepsTheOriginalPlanAndBlocksSelection() {
         purchaseWith(ApiResult.httpError(403, null));
         assertError(R.string.premium_error_forbidden);
         viewModel.selectPlan(PremiumPurchaseViewModel.PLAN_MONTHLY);
-        assertNull(viewModel.getErrorMessage().getValue());
+        assertEquals(PremiumPurchaseViewModel.PLAN_YEARLY, viewModel.getSelectedPlan().getValue());
+        assertError(R.string.premium_error_forbidden);
         assertEquals(Boolean.TRUE, viewModel.getUnavailable().getValue());
     }
 

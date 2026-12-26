@@ -26,26 +26,25 @@ public final class ThemeHelper {
     //Đọc tuỳ chọn giao diện tối đã lưu và áp dụng ngay; bắt buộc gọi trước super.onCreate() của activity
     public static void applySavedNightMode(Context context) {
         SharedPreferences prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
-        boolean darkModeEnabled = prefs.getBoolean(KEY_DARK_MODE_ENABLED, false);
-        AppCompatDelegate.setDefaultNightMode(
-                darkModeEnabled ? AppCompatDelegate.MODE_NIGHT_YES : AppCompatDelegate.MODE_NIGHT_NO);
+        int mode = prefs.getInt("night_mode", prefs.getBoolean(KEY_DARK_MODE_ENABLED, false)
+                ? AppCompatDelegate.MODE_NIGHT_YES : AppCompatDelegate.MODE_NIGHT_NO);
+        AppCompatDelegate.setDefaultNightMode(mode);
     }
 
-    //Lưu lại tuỳ chọn giao diện tối để áp dụng lại ở lần mở app tiếp theo
-    public static void saveDarkModePreference(Context context, boolean enabled) {
-        SharedPreferences prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
-        prefs.edit().putBoolean(KEY_DARK_MODE_ENABLED, enabled).apply();
+    public static void saveNightMode(Context context, int mode) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit().putInt("night_mode", mode).apply();
+        AppCompatDelegate.setDefaultNightMode(mode);
     }
 
-    //Bật EdgeToEdge và đồng bộ màu biểu tượng thanh trạng thái theo giao diện sáng/tối của ứng dụng
-    //(EdgeToEdge.enable mặc định đọc uiMode của hệ thống nên giữ biểu tượng tối dù app đang bật giao diện tối)
     public static void enableEdgeToEdge(AppCompatActivity activity) {
         // Trên API 29, System UI có thể vẫn vẽ biểu tượng trắng dù đã nhận LIGHT_STATUS_BAR.
         boolean android10 = Build.VERSION.SDK_INT == Build.VERSION_CODES.Q;
         boolean lightStatusBar = !android10 && activity.getResources().getBoolean(R.bool.lori_light_status_bar);
         if (android10) {
-            SystemBarStyle navy = SystemBarStyle.dark(activity.getColor(R.color.lori_navy));
-            EdgeToEdge.enable(activity, navy, navy);
+            SystemBarStyle bars = SystemBarStyle.dark(activity.getColor(
+                    activity.getResources().getBoolean(R.bool.lori_light_status_bar)
+                            ? R.color.lori_navy : R.color.lori_surface));
+            EdgeToEdge.enable(activity, bars, bars);
         } else {
             EdgeToEdge.enable(activity, lightStatusBar
                     ? SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)

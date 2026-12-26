@@ -21,6 +21,8 @@ import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.Navigation;
 
+import androidx.appcompat.app.AppCompatDelegate;
+import com.example.lori.utils.ThemeHelper;
 import com.example.lori.R;
 import com.example.lori.viewmodel.SettingsViewModel;
 import com.example.lori.AuthActivity;
@@ -57,14 +59,13 @@ public class SettingsFragment extends Fragment {
         view.findViewById(R.id.btnBackSettings).setOnClickListener(v ->
                 Navigation.findNavController(v).navigateUp());
 
-        //Theo prototype v7: dòng Gói Premium mở thẳng màn mua
         view.findViewById(R.id.rowPremium).setOnClickListener(v ->
                 startActivity(new Intent(requireContext(), PremiumPurchaseActivity.class)));
 
         view.findViewById(R.id.rowEditProfile).setOnClickListener(v ->
-                Navigation.findNavController(v).navigate(R.id.action_settingsFragment_to_editProfileFragment));
+                NavigationActions.open(this, R.id.action_settingsFragment_to_editProfileFragment));
         view.findViewById(R.id.rowChangePassword).setOnClickListener(v ->
-                Navigation.findNavController(v).navigate(R.id.action_settingsFragment_to_changePasswordFragment));
+                NavigationActions.open(this, R.id.action_settingsFragment_to_changePasswordFragment));
 
         //Đăng xuất: còn tiến trình chưa đồng bộ thì hỏi lại; đăng xuất xong về màn Đăng nhập, xóa hết các màn trước
         AuthViewModel authViewModel = new ViewModelProvider(this).get(AuthViewModel.class);
@@ -97,11 +98,11 @@ public class SettingsFragment extends Fragment {
         viewModel.getPremiumStatus().observe(getViewLifecycleOwner(), status -> {
             TextView label = view.findViewById(R.id.tvPremiumStatus);
             label.setText(status);
-            boolean premium = viewModel.isPremium();
-            view.findViewById(R.id.rowPremium).setClickable(!premium);
-            view.findViewById(R.id.tvPremiumChevron).setVisibility(premium ? View.GONE : View.VISIBLE);
+            boolean lifetime = viewModel.hasLifetimePlan();
+            view.findViewById(R.id.rowPremium).setClickable(!lifetime);
+            view.findViewById(R.id.tvPremiumChevron).setVisibility(lifetime ? View.GONE : View.VISIBLE);
         });
-        for (int id : new int[]{R.id.switchNotification, R.id.switchSound, R.id.switchDarkMode}) {
+        for (int id : new int[]{R.id.switchNotification, R.id.switchSound}) {
             MaterialSwitch toggle = view.findViewById(id);
             View row = (View) toggle.getParent();
             row.setOnClickListener(v -> toggle.performClick());
@@ -139,11 +140,21 @@ public class SettingsFragment extends Fragment {
         switchSound.setOnCheckedChangeListener((buttonView, isChecked) ->
                 viewModel.setSoundEnabled(isChecked));
 
-        MaterialSwitch switchDarkMode = view.findViewById(R.id.switchDarkMode);
-        switchDarkMode.setOnCheckedChangeListener(null);
-        switchDarkMode.setChecked(viewModel.isDarkModeEnabled());
-        switchDarkMode.setOnCheckedChangeListener((buttonView, isChecked) ->
-                viewModel.setDarkModeEnabled(isChecked));
+        int[] modes = {AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM, AppCompatDelegate.MODE_NIGHT_NO,
+                AppCompatDelegate.MODE_NIGHT_YES};
+        String[] labels = {getString(R.string.theme_system), getString(R.string.theme_light),
+                getString(R.string.theme_dark)};
+        int mode = AppCompatDelegate.getDefaultNightMode();
+        int selected = mode == modes[1] ? 1 : mode == modes[2] ? 2 : 0;
+        TextView theme = view.findViewById(R.id.tvThemeMode);
+        theme.setText(labels[selected]);
+        view.findViewById(R.id.rowTheme).setOnClickListener(v -> new MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.settings_dark_mode_title)
+                .setSingleChoiceItems(labels, selected, (dialog, which) -> {
+                    dialog.dismiss();
+                    theme.setText(labels[which]);
+                    ThemeHelper.saveNightMode(requireContext(), modes[which]);
+                }).show());
     }
 
     //Hiển thị dung lượng bộ nhớ đệm hiện tại và cho phép xóa
@@ -152,9 +163,13 @@ public class SettingsFragment extends Fragment {
         viewModel.getCacheSizeLabel().observe(getViewLifecycleOwner(), size ->
                 tvCacheSize.setText(getString(R.string.settings_clear_cache_desc_format, size)));
 
-        view.findViewById(R.id.rowClearCache).setOnClickListener(v -> {
-            viewModel.clearCache();
-            Toast.makeText(requireContext(), R.string.settings_clear_cache_done, Toast.LENGTH_SHORT).show();
+        View clear = view.findViewById(R.id.rowClearCache);
+        clear.setOnClickListener(v -> viewModel.clearCache());
+        viewModel.getClearing().observe(getViewLifecycleOwner(), busy -> {
+            if (!busy && !clear.isEnabled()) {
+                Toast.makeText(requireContext(), R.string.settings_clear_cache_done, Toast.LENGTH_SHORT).show();
+            }
+            clear.setEnabled(!busy);
         });
     }
 

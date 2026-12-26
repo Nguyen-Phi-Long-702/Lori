@@ -48,7 +48,7 @@ public class PremiumPurchaseViewModel extends AndroidViewModel {
 
     //Đổi gói đang chọn (không đổi khi đang xử lý giao dịch)
     public void selectPlan(String planType) {
-        if (isBusy()) {
+        if (isBusy() || Boolean.TRUE.equals(unavailable.getValue())) {
             return;
         }
         errorMessage.setValue(null);

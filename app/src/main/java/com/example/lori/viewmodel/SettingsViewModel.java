@@ -5,7 +5,6 @@ import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 
 import androidx.annotation.NonNull;
-import androidx.appcompat.app.AppCompatDelegate;
 import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
@@ -22,16 +21,24 @@ import com.example.lori.repository.UserRepository;
 import com.example.lori.data.reminder.ReminderManager;
 import com.example.lori.utils.PremiumManager;
 import com.example.lori.utils.SoundPreference;
-import com.example.lori.utils.ThemeHelper;
 
 //Quản lý dữ liệu và thao tác của màn hình cài đặt: tuỳ chọn lưu local, bộ nhớ đệm, thông tin ứng dụng
 public class SettingsViewModel extends AndroidViewModel {
+
+    private final java.util.concurrent.ExecutorService cacheExecutor =
+            java.util.concurrent.Executors.newSingleThreadExecutor();
+    private final MutableLiveData<Boolean> clearing = new MutableLiveData<>(false);
+    private boolean lifetime;
+
+    public boolean hasLifetimePlan() { return lifetime; }
+
+    public LiveData<Boolean> getClearing() { return clearing; }
 
     private final MutableLiveData<String> cacheSizeLabel = new MutableLiveData<>();
 
     public SettingsViewModel(@NonNull Application application) {
         super(application);
-        refreshCacheSize();
+        cacheExecutor.execute(this::refreshCacheSize);
     }
 
     public boolean isNotificationEnabled() {
@@ -52,27 +59,28 @@ public class SettingsViewModel extends AndroidViewModel {
         SoundPreference.setEnabled(getApplication(), enabled);
     }
 
-    public boolean isDarkModeEnabled() {
-        return AppCompatDelegate.getDefaultNightMode() == AppCompatDelegate.MODE_NIGHT_YES;
-    }
-
-    //Bật/tắt giao diện tối và lưu lại lựa chọn để áp dụng lại ở lần mở app tiếp theo
-    public void setDarkModeEnabled(boolean enabled) {
-        AppCompatDelegate.setDefaultNightMode(
-                enabled ? AppCompatDelegate.MODE_NIGHT_YES : AppCompatDelegate.MODE_NIGHT_NO);
-        ThemeHelper.saveDarkModePreference(getApplication(), enabled);
-    }
-
-    //Xóa sạch bộ nhớ đệm rồi cập nhật lại dung lượng hiển thị
     public void clearCache() {
-        deleteDirectoryContents(getApplication().getCacheDir());
-        refreshCacheSize();
+        if (Boolean.TRUE.equals(clearing.getValue())) return;
+        clearing.setValue(true);
+        cacheExecutor.execute(() -> {
+            try {
+                deleteDirectoryContents(getApplication().getCacheDir());
+                refreshCacheSize();
+            } finally {
+                clearing.postValue(false);
+            }
+        });
     }
 
-    //Tính lại dung lượng bộ nhớ đệm hiện tại và cập nhật livedata
+    @Override
+    protected void onCleared() {
+        cacheExecutor.shutdown();
+        super.onCleared();
+    }
+
     private void refreshCacheSize() {
         long sizeBytes = getDirectorySize(getApplication().getCacheDir());
-        cacheSizeLabel.setValue(formatFileSize(sizeBytes));
+        cacheSizeLabel.postValue(formatFileSize(sizeBytes));
     }
 
     //Tính tổng dung lượng của một thư mục, bao gồm các thư mục con
@@ -102,7 +110,7 @@ public class SettingsViewModel extends AndroidViewModel {
     private String formatFileSize(long bytes) {
         if (bytes < 1024) return bytes + " B";
         int exponent = (int) (Math.log(bytes) / Math.log(1024));
-        String unit = "KMGT".charAt(exponent - 1) + "B";
+        String unit = "KMGTPE".charAt(exponent - 1) + "B";
         return String.format(Locale.forLanguageTag("vi-VN"), "%.1f %s", bytes / Math.pow(1024, exponent), unit);
     }
 
@@ -131,6 +139,7 @@ public class SettingsViewModel extends AndroidViewModel {
     public void refreshPremiumStatus() {
         Application app = getApplication();
         if (!isPremium()) {
+            lifetime = false;
             premiumStatus.setValue(app.getString(R.string.settings_premium_row_status));
             return;
         }
@@ -142,6 +151,7 @@ public class SettingsViewModel extends AndroidViewModel {
             UserResponse user = result.getData();
             if (!result.isSuccess() || user == null) return;
             PremiumManager.setPremium(app, user.premium);
+            lifetime = user.premium && "LIFETIME".equals(user.premiumPlanType);
             premiumStatus.setValue(formatPremium(user));
         });
     }

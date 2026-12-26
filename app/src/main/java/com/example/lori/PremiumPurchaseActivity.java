@@ -101,6 +101,10 @@ public class PremiumPurchaseActivity extends AppCompatActivity {
         viewModel.getUnavailable().observe(this, unavailable -> {
             boolean blocked = Boolean.TRUE.equals(unavailable);
             btnPay.setVisibility(blocked ? View.GONE : View.VISIBLE);
+            for (View card : new View[]{cardMonthly, cardYearly, cardLifetime}) {
+                card.setEnabled(!blocked);
+                card.setAlpha(blocked ? 0.5f : 1f);
+            }
             TextView note = findViewById(R.id.tvPremiumDemo);
             note.setText(blocked ? R.string.premium_error_forbidden : R.string.premium_demo_note);
         });
