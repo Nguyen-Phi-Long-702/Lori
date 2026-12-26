@@ -693,4 +693,5 @@
     <string name="exam_no_correct">Chưa có câu trả lời đúng.</string>
     <string name="try_translation">Thử dịch câu này</string>
     <string name="profile_streak_legend_today">Dấu chấm đánh dấu ngày đã học. Ô có viền là hôm nay.</string>
+    <string name="cd_sentence_clear">Xóa nội dung câu</string>
 </resources>

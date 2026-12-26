@@ -67,6 +67,8 @@
             android:layout_marginHorizontal="16dp"
             android:layout_marginVertical="8dp"
             app:startIconDrawable="@drawable/ic_action_search"
+            app:endIconContentDescription="@string/cd_search_clear"
+            app:endIconDrawable="@drawable/ic_action_close"
             app:endIconMode="clear_text">
 
             <com.google.android.material.textfield.TextInputEditText

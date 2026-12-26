@@ -40,6 +40,7 @@ public class TranslateFragment extends Fragment {
 
         EditText etInput = view.findViewById(R.id.etTranslateInput);
         TextChanges.suggest(etInput, view.findViewById(R.id.btnSample));
+        View sampleLabel = view.findViewById(R.id.tvTranslateSampleLabel);
         TextChanges.bindClearIcon(etInput, view.findViewById(R.id.layoutTranslateInput));
         TextView tvCharCount = view.findViewById(R.id.tvTranslateCharCount);
         TextView chipSource = view.findViewById(R.id.chipTranslateSource);
@@ -60,6 +61,7 @@ public class TranslateFragment extends Fragment {
         tvCharCount.setText(getString(R.string.translate_char_count_format, 0, MAX_CHARS));
 
         TextChanges.listen(etInput, text -> {
+            sampleLabel.setVisibility(text.isEmpty() ? View.VISIBLE : View.GONE);
             tvCharCount.setText(getString(R.string.translate_char_count_format, text.length(), MAX_CHARS));
             viewModel.onInputChanged(text);
         });
