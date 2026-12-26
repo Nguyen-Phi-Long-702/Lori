@@ -77,6 +77,9 @@ public class ExamListViewModel extends AndroidViewModel {
     //Luôn hỏi Backend thay vì đọc cờ PremiumManager trên máy (cờ có thể chưa kịp cập nhật, vd vừa đăng nhập tài khoản Premium):
     //200 = Premium, hiện danh sách; 403 PREMIUM_REQUIRED = Free, hiện khung khóa
     public void refresh() {
+        if (pendingRequests > 0) return;
+        examsError.setValue(null);
+        resultsError.setValue(null);
         load(examRepository.list(), this::handleExams);
     }
 
