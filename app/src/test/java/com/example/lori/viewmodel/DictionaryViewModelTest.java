@@ -60,6 +60,22 @@ public class DictionaryViewModelTest {
         org.junit.Assert.assertTrue(viewModel.getSearchResults().getValue().isEmpty());
     }
 
+    @Test
+    public void restoredQueryClearsRecentWordsAndIgnoresOlderResults() throws InterruptedException {
+        viewModel.search("cat");
+        Runnable previous = callbacks.poll(3, TimeUnit.SECONDS);
+        viewModel.clearPendingResults();
+        previous.run();
+        org.junit.Assert.assertNull(viewModel.getSearchResults().getValue());
+        viewModel.search("");
+        when(dictionaryDao.searchByPrefix("acid")).thenReturn(Collections.singletonList(
+                new com.example.lori.data.local.entity.DictionarySuggestion()));
+        viewModel.search("acid");
+        org.junit.Assert.assertNull(viewModel.getSearchResults().getValue());
+        callbacks.poll(3, TimeUnit.SECONDS).run();
+        org.junit.Assert.assertEquals(1, viewModel.getSearchResults().getValue().size());
+    }
+
     @After
     public void tearDown() {
         viewModel.onCleared();

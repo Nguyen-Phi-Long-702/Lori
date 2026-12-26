@@ -70,10 +70,8 @@ public class DictionaryFragment extends Fragment {
 
         btnClear.setOnClickListener(v -> etSearch.setText(""));
 
-        TextChanges.listen(etSearch, this::scheduleSearch);
         view.findViewById(R.id.btnDictionarySample).setOnClickListener(v ->
                 etSearch.setText(R.string.dictionary_sample));
-        scheduleSearch("");
 
         viewModel.getSearchResults().observe(getViewLifecycleOwner(), this::onSearchResultsChanged);
         viewModel.getWordDetail().observe(getViewLifecycleOwner(), this::onWordDetailLoaded);
@@ -88,6 +86,15 @@ public class DictionaryFragment extends Fragment {
         });
     }
 
+    @Override
+    public void onViewStateRestored(@Nullable Bundle savedInstanceState) {
+        super.onViewStateRestored(savedInstanceState);
+        String query = etSearch.getText().toString();
+        btnClear.setVisibility(query.isEmpty() ? View.GONE : View.VISIBLE);
+        viewModel.search(query);
+        TextChanges.listen(etSearch, this::scheduleSearch);
+    }
+
     //Trì hoãn tìm kiếm 300ms sau lần gõ cuối cùng, tránh query liên tục theo từng ký tự
     private void scheduleSearch(String query) {
         btnClear.setVisibility(query.isEmpty() ? View.GONE : View.VISIBLE);
@@ -98,6 +105,7 @@ public class DictionaryFragment extends Fragment {
             viewModel.search("");
             return;
         }
+        viewModel.clearPendingResults();
         pendingSearch = () -> viewModel.search(query);
         debounceHandler.postDelayed(pendingSearch, SEARCH_DEBOUNCE_MS);
     }

@@ -41,6 +41,11 @@ public class DictionaryViewModel extends AndroidViewModel {
         db = AppDatabase.getInstance(application);
     }
 
+    public void clearPendingResults() {
+        queryVersion++;
+        searchResults.setValue(null);
+    }
+
     // Tìm kiếm theo tiền tố người dùng nhập
     public void search(String query) {
         //ViewModel đã bị hủy thì luồng nền đã đóng: lệnh tìm trễ (debounce 300 ms của màn hình) không được chạy nữa
@@ -52,6 +57,7 @@ public class DictionaryViewModel extends AndroidViewModel {
             return;
         }
         //Escape % _ \ để ký tự người dùng gõ chỉ khớp đúng ký tự đó, không thành ký tự đại diện
+        searchResults.setValue(null);
         String escaped = normalized.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_");
         executor.execute(() -> {
             List<DictionarySuggestion> result = db.dictionaryDao().searchByPrefix(escaped);
