@@ -28,13 +28,11 @@
 
         </LinearLayout>
 
-        <!-- WebView phải cao theo nội dung để cuộn chung với NestedScrollView -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="16dp"
-            tools:ignore="WebViewLayout">
+            android:padding="16dp">
 
             <TextView
                 android:id="@+id/tvGrammarEyebrow"
