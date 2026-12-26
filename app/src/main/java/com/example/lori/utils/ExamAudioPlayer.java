@@ -21,6 +21,8 @@ public class ExamAudioPlayer {
         //Bắt đầu/dừng phát
         void onPlayingChanged(boolean playing);
 
+        void onBufferingChanged(boolean buffering);
+
         //Vị trí và độ dài hiện tại (durationMs = 0 khi chưa biết)
         void onProgress(long positionMs, long durationMs);
 
@@ -65,6 +67,8 @@ public class ExamAudioPlayer {
 
         @Override
         public void onPlaybackStateChanged(int playbackState) {
+            listener.onBufferingChanged(playbackState == Player.STATE_BUFFERING);
+            if (playbackState == Player.STATE_ENDED) listener.onPlayingChanged(false);
             //Có độ dài file (STATE_READY) hoặc phát xong (STATE_ENDED) thì cập nhật thanh tiến trình
             if (playbackState == Player.STATE_READY || playbackState == Player.STATE_ENDED) {
                 reportProgress();
@@ -73,6 +77,7 @@ public class ExamAudioPlayer {
 
         @Override
         public void onPlayerError(@NonNull PlaybackException error) {
+            listener.onBufferingChanged(false);
             listener.onError();
         }
     };

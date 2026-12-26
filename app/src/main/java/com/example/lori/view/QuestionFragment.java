@@ -191,12 +191,15 @@ public class QuestionFragment extends Fragment {
 
     private void loadSectionImage(ImageView imageView, TextView tvError) {
         tvError.setVisibility(View.GONE);
+        View progress = requireView().findViewById(R.id.sectionImageLoading);
+        progress.setVisibility(View.VISIBLE);
         Glide.with(this)
                 .load(item.imageUrl)
                 .listener(new RequestListener<Drawable>() {
                     @Override
                     public boolean onLoadFailed(@Nullable GlideException e, Object model,
                                                 Target<Drawable> target, boolean isFirstResource) {
+                        progress.setVisibility(View.GONE);
                         tvError.setVisibility(View.VISIBLE);
                         return false;
                     }
@@ -204,6 +207,13 @@ public class QuestionFragment extends Fragment {
                     @Override
                     public boolean onResourceReady(Drawable resource, Object model, Target<Drawable> target,
                                                    DataSource dataSource, boolean isFirstResource) {
+                        progress.setVisibility(View.GONE);
+                        imageView.post(() -> {
+                            if (isAdded() && imageView.isAttachedToWindow()
+                                    && getActivity() instanceof com.example.lori.ExamTakingActivity activity) {
+                                activity.onSectionImageReady(item.imageUrl);
+                            }
+                        });
                         return false;
                     }
                 })
@@ -243,6 +253,13 @@ public class QuestionFragment extends Fragment {
     //lettered = false: giá trị đáp án chính là chữ của lựa chọn (TRUE / FALSE / NOT GIVEN), không có huy hiệu
     private void bindOptions(List<String> texts, boolean lettered) {
         LayoutInflater inflater = LayoutInflater.from(requireContext());
+        boolean compact = lettered && layoutOptions instanceof android.widget.LinearLayout;
+        for (int i = 0; i < texts.size(); i++) {
+            String option = texts.get(i);
+            if (option != null && !option.trim().isEmpty()
+                    && !option.trim().equals(String.valueOf((char) ('A' + i)))) compact = false;
+        }
+        if (compact) ((android.widget.LinearLayout) layoutOptions).setOrientation(android.widget.LinearLayout.HORIZONTAL);
         for (int i = 0; i < texts.size(); i++) {
             MaterialCardView card = (MaterialCardView) inflater.inflate(R.layout.item_exam_option, layoutOptions, false);
             TextView tvLetter = card.findViewById(R.id.tvOptionLetter);
@@ -263,6 +280,16 @@ public class QuestionFragment extends Fragment {
 
             card.setOnClickListener(v -> viewModel.setAnswer(item.questionId, value));
 
+            if (compact) {
+                android.widget.LinearLayout.LayoutParams params = (android.widget.LinearLayout.LayoutParams) card.getLayoutParams();
+                params.width = 0;
+                params.weight = 1;
+                params.setMarginEnd(Math.round(4 * getResources().getDisplayMetrics().density));
+                android.widget.LinearLayout content = (android.widget.LinearLayout) tvLetter.getParent();
+                content.setGravity(android.view.Gravity.CENTER);
+                content.setPadding(0, content.getPaddingTop(), 0, content.getPaddingBottom());
+                card.setContentDescription(value);
+            }
             layoutOptions.addView(card);
             optionCards.add(card);
             optionLetters.add(tvLetter);

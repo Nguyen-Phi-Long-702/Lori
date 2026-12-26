@@ -55,6 +55,8 @@ public class ExamTakingActivity extends AppCompatActivity {
 
     private ExamTakingViewModel viewModel;
     private ExamAudioPlayer audioPlayer;
+    private final java.util.Set<String> loadedImages = new java.util.HashSet<>();
+    private String pendingAudio;
     //Hộp thoại xác nhận/lỗi/thoát đang hiện (mỗi lúc chỉ một) và hộp thoại tiến trình "Đang nộp bài"
     private AlertDialog activeDialog;
     private AlertDialog submittingDialog;
@@ -168,6 +170,12 @@ public class ExamTakingActivity extends AppCompatActivity {
     private void setUpAudioPlayer() {
         audioPlayer = new ExamAudioPlayer(this, new ExamAudioPlayer.Listener() {
             @Override
+            public void onBufferingChanged(boolean buffering) {
+                findViewById(R.id.audioLoading).setVisibility(buffering ? View.VISIBLE : View.GONE);
+                btnAudioPlay.setVisibility(buffering ? View.INVISIBLE : View.VISIBLE);
+            }
+
+            @Override
             public void onPlayingChanged(boolean playing) {
                 btnAudioPlay.setImageResource(playing ? R.drawable.ic_action_pause : R.drawable.ic_action_play);
                 btnAudioPlay.setContentDescription(getString(playing ? R.string.cd_audio_pause : R.string.cd_audio_play));
@@ -213,7 +221,12 @@ public class ExamTakingActivity extends AppCompatActivity {
         findViewById(R.id.btnBackExam).setOnClickListener(v -> confirmExit());
         findViewById(R.id.btnExamTakingRetry).setOnClickListener(v -> viewModel.retry());
         btnGrid.setOnClickListener(v ->
-                new QuestionNavigatorSheet().show(getSupportFragmentManager(), "question_navigator"));
+                {
+                    if (!getSupportFragmentManager().isStateSaved()
+                            && getSupportFragmentManager().findFragmentByTag("question_navigator") == null) {
+                        new QuestionNavigatorSheet().showNow(getSupportFragmentManager(), "question_navigator");
+                    }
+                });
         getSupportFragmentManager().setFragmentResultListener(
                 QuestionNavigatorSheet.RESULT_SUBMIT, this, (requestKey, result) -> confirmSubmit());
 
@@ -229,7 +242,10 @@ public class ExamTakingActivity extends AppCompatActivity {
 
         findViewById(R.id.btnAudioRewind).setOnClickListener(v -> audioPlayer.rewind());
         findViewById(R.id.btnAudioForward).setOnClickListener(v -> audioPlayer.forward());
-        btnAudioPlay.setOnClickListener(v -> audioPlayer.togglePlayPause());
+        btnAudioPlay.setOnClickListener(v -> {
+            pendingAudio = null;
+            audioPlayer.togglePlayPause();
+        });
         findViewById(R.id.btnPassageToggle).setOnClickListener(v -> viewModel.togglePassage());
     }
 
@@ -434,7 +450,7 @@ public class ExamTakingActivity extends AppCompatActivity {
         boolean flagged = item != null && viewModel.isFlagged(item.questionId);
         btnFlag.setText(flagged ? R.string.exam_unflag_button : R.string.exam_flag_button);
         btnFlag.setIconTint(ColorStateList.valueOf(
-                color(flagged ? R.color.exam_question_flagged : R.color.lori_primary)));
+                color(flagged ? R.color.exam_flag_icon : R.color.lori_primary)));
     }
 
     //Cuộn dải ô để ô của câu đang xem nằm giữa màn hình
@@ -475,6 +491,7 @@ public class ExamTakingActivity extends AppCompatActivity {
     //Các câu cùng section dùng chung một file nên chuyển giữa chúng không làm audio phát lại từ đầu
     private void bindAudio(ExamQuestionItem item) {
         String url = item.audioUrl;
+        if (url == null || !url.equals(pendingAudio)) pendingAudio = null;
         if (url == null) {
             audioPlayer.stop();
             layoutAudio.setVisibility(View.GONE);
@@ -493,7 +510,21 @@ public class ExamTakingActivity extends AppCompatActivity {
         //Nghe dở (xoay màn hình, quay lại app) thì nghe tiếp ở đúng vị trí và chờ người dùng bấm Phát;
         //file chưa nghe thì tự phát từ đầu như đề thi thật
         long startPositionMs = viewModel.getSavedAudioPosition(url);
-        audioPlayer.load(url, startPositionMs, startPositionMs == 0L);
+        boolean waitForImage = item.imageUrl != null && !loadedImages.contains(item.imageUrl);
+        if (waitForImage && startPositionMs == 0L) pendingAudio = url;
+        audioPlayer.load(url, startPositionMs, startPositionMs == 0L && !waitForImage);
+    }
+
+    public void onSectionImageReady(String imageUrl) {
+        loadedImages.add(imageUrl);
+        Integer position = viewModel.getCurrentPosition().getValue();
+        ExamQuestionItem item = position == null ? null : viewModel.getQuestion(position);
+        if (item != null && imageUrl.equals(item.imageUrl) && pendingAudio != null
+                && pendingAudio.equals(item.audioUrl) && pendingAudio.equals(audioPlayer.getCurrentUrl())
+                && getLifecycle().getCurrentState().isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)) {
+            pendingAudio = null;
+            audioPlayer.togglePlayPause();
+        }
     }
 
     //Rời màn hình (Home, màn hình tắt, xoay màn hình): tạm dừng audio và nhớ vị trí đang nghe

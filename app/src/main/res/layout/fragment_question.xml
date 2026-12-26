@@ -93,6 +93,12 @@
                     android:minHeight="100dp"
                     android:scaleType="fitCenter" />
 
+                <ProgressBar
+                    android:id="@+id/sectionImageLoading"
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    android:layout_gravity="center" />
+
                 <!-- Hiện khi tải ảnh lỗi; chạm để tải lại -->
                 <TextView
                     android:id="@+id/tvSectionImageError"

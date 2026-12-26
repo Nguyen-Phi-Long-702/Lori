@@ -60,6 +60,12 @@ public class ExamReviewAdapter extends RecyclerView.Adapter<ExamReviewAdapter.Re
     //Audio đang phát (null = đang dừng); nút "Nghe lại" của câu đó đổi thành "Tạm dừng"
     @Nullable
     private String playingUrl;
+    private String bufferingUrl;
+
+    public void setBufferingUrl(@Nullable String url) {
+        bufferingUrl = url;
+        notifyDataSetChanged();
+    }
 
     //Cập nhật danh sách câu và refresh recyclerview
     public void setItems(List<ExamReviewRow> newItems) {
@@ -104,18 +110,21 @@ public class ExamReviewAdapter extends RecyclerView.Adapter<ExamReviewAdapter.Re
         holder.tvQuestion.setText(isBlank(row.question)
                 ? context.getString(R.string.exam_review_question_no_text_format, row.number)
                 : context.getString(R.string.exam_review_question_format, row.number, row.question));
-        boolean hasImage = !isBlank(item.imageUrl);
+        ExamResultDetailResponse.Item previous = position == 0 ? null : items.get(position - 1).item;
+        boolean hasImage = !isBlank(item.imageUrl) && (previous == null || !item.imageUrl.equals(previous.imageUrl));
         holder.ivImage.setVisibility(hasImage ? View.VISIBLE : View.GONE);
         if (hasImage) {
             Glide.with(holder.itemView).load(item.imageUrl).into(holder.ivImage);
         } else {
             Glide.with(holder.itemView).clear(holder.ivImage);
         }
-        boolean hasAudio = !isBlank(item.audioUrl);
+        boolean hasAudio = !isBlank(item.audioUrl) && (previous == null || !item.audioUrl.equals(previous.audioUrl));
         holder.btnAudio.setVisibility(hasAudio ? View.VISIBLE : View.GONE);
         holder.btnAudio.setOnClickListener(hasAudio ? v -> listener.onAudioClick(item.audioUrl) : null);
         boolean playing = hasAudio && item.audioUrl.equals(playingUrl);
-        holder.btnAudio.setText(playing ? R.string.exam_review_audio_pause : R.string.exam_review_audio_button);
+        boolean loading = hasAudio && item.audioUrl.equals(bufferingUrl);
+        holder.btnAudio.setEnabled(!loading);
+        holder.btnAudio.setText(loading ? R.string.exam_audio_loading : playing ? R.string.exam_review_audio_pause : R.string.exam_review_audio_button);
         holder.btnAudio.setIconResource(playing ? R.drawable.ic_action_pause : R.drawable.ic_action_play);
         bindStatus(holder.tvStatus, context, item.correct, skipped);
         bindAnswers(holder.layoutOptions, context, item, skipped);
@@ -144,7 +153,7 @@ public class ExamReviewAdapter extends RecyclerView.Adapter<ExamReviewAdapter.Re
         } else if (skipped) {
             textRes = R.string.exam_review_status_skipped;
             bgColor = R.color.lori_surface_container_high;
-            textColor = R.color.lori_on_surface_variant;
+            textColor = R.color.lori_on_surface;
         } else {
             textRes = R.string.exam_review_status_wrong;
             bgColor = R.color.quiz_incorrect_bg;
@@ -228,7 +237,7 @@ public class ExamReviewAdapter extends RecyclerView.Adapter<ExamReviewAdapter.Re
             card.setCardBackgroundColor(bg);
             card.setStrokeColor(fg);
             tvLetter.setBackgroundTintList(ColorStateList.valueOf(fg));
-            tvLetter.setTextColor(color(context, R.color.white));
+            tvLetter.setTextColor(bg);
             tvText.setTextColor(fg);
             tvTag.setTextColor(fg);
         }
@@ -283,6 +292,7 @@ public class ExamReviewAdapter extends RecyclerView.Adapter<ExamReviewAdapter.Re
             tvStatus = itemView.findViewById(R.id.tvReviewStatus);
             tvQuestion = itemView.findViewById(R.id.tvReviewQuestion);
             ivImage = itemView.findViewById(R.id.ivReviewImage);
+            ivImage.setClipToOutline(true);
             btnAudio = itemView.findViewById(R.id.btnReviewAudio);
             layoutOptions = itemView.findViewById(R.id.layoutReviewOptions);
             cardExplanation = itemView.findViewById(R.id.cardReviewExplanation);

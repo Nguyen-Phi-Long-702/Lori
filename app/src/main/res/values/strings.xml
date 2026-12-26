@@ -689,4 +689,8 @@
     <string name="dictionary_numeral">Số từ</string>
     <string name="quiz_review_question">%1$d. %2$s</string>
     <string name="try_translation">Thử dịch câu này</string>
+    <string name="exam_audio_loading">Đang tải âm thanh…</string>
+    <string name="exam_no_wrong">Không có câu trả lời sai.</string>
+    <string name="exam_no_skipped">Bạn đã trả lời tất cả các câu.</string>
+    <string name="exam_no_correct">Chưa có câu trả lời đúng.</string>
 </resources>

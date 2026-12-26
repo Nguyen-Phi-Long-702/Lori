@@ -55,6 +55,11 @@ public class ExamReviewFragment extends Fragment {
         });
         audioPlayer = new ExamAudioPlayer(requireContext(), new ExamAudioPlayer.Listener() {
             @Override
+            public void onBufferingChanged(boolean buffering) {
+                adapter.setBufferingUrl(buffering ? audioPlayer.getCurrentUrl() : null);
+            }
+
+            @Override
             public void onPlayingChanged(boolean playing) {
                 //Đang phát thì nút của câu đó hiện "Tạm dừng", ngược lại về "Nghe lại"
                 adapter.setPlayingUrl(playing ? audioPlayer.getCurrentUrl() : null);
@@ -84,7 +89,11 @@ public class ExamReviewFragment extends Fragment {
                     : selected == R.id.reviewWrong ? ExamReviewRow.Filter.WRONG
                     : selected == R.id.reviewSkipped ? ExamReviewRow.Filter.SKIPPED : ExamReviewRow.Filter.ALL;
             adapter.setItems(ExamReviewRow.filter(viewModel.getItems().getValue(), filter));
-            view.findViewById(R.id.tvReviewEmpty).setVisibility(viewModel.getItems().getValue() != null
+            android.widget.TextView empty = view.findViewById(R.id.tvReviewEmpty);
+            empty.setText(selected == R.id.reviewWrong ? R.string.exam_no_wrong
+                    : selected == R.id.reviewSkipped ? R.string.exam_no_skipped
+                    : selected == R.id.reviewCorrect ? R.string.exam_no_correct : R.string.search_no_match);
+            empty.setVisibility(viewModel.getItems().getValue() != null
                     && adapter.getItemCount() == 0 ? View.VISIBLE : View.GONE);
         };
         filters.setOnCheckedChangeListener((group, id) -> {

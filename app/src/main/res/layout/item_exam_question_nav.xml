@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Một ô số câu trong dải ô cuộn ngang và trong lưới điều hướng. Nền do ExamQuestionNavAdapter tô theo trạng thái -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="wrap_content"
     android:layout_height="wrap_content">
@@ -36,6 +37,6 @@
         android:backgroundTint="@color/exam_question_answered"
         android:importantForAccessibility="no"
         android:src="@drawable/ic_action_check"
-        android:tint="@color/exam_on_badge" />
+        app:tint="@color/exam_on_badge" />
 
 </FrameLayout>
