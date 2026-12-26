@@ -56,9 +56,11 @@ final class DictionaryPatch {
             {"(xúc phạm, xúc phạm dân tộc, từ lóng) ", "Người Mỹ bản địa hành động và/hoặc suy nghĩ như người da trắng."}
     };
 
+    private static final Pattern PAIRED_LABELS =
+            Pattern.compile("\\(\\(([^()]+)\\)([^()]*)\\(([^()]+)\\)([^()]*)\\)");
+    private static final Pattern NESTED_LABEL = Pattern.compile("\\(\\(([^()]+)\\)([^()]*)\\)");
+
     //Mã đánh dấu wiki còn sót trong nghĩa, ví dụ [[Mỹ><thgt]] hoặc [[|]] (ND-08)
-    private static final Pattern NESTED_LABEL =
-            Pattern.compile("\\(\\(([^()]+)\\)([^()]*)(?:\\(([^()]+)\\)([^()]*))?\\)");
     private static final Pattern WIKI_MARKUP = Pattern.compile("\\[\\[[^\\[\\]]*\\]\\]");
 
     //Mã phiên âm dính ở cuối nghĩa tiếng Việt, ví dụ "giuồm ghiện ỗn['brætis]." (DATA-01). Phải có ký tự IPA trong ngoặc và nằm ở cuối nghĩa, nên ngoặc hợp lệ như "[điện toán]" hay IPA trong nghĩa tiếng Anh không bị đụng tới
@@ -246,7 +248,8 @@ final class DictionaryPatch {
 
     private static String normalizeLabels(String text) {
         if (!text.contains("((") && !text.contains("))")) return text;
-        String normalized = NESTED_LABEL.matcher(text).replaceAll("($1$2$3$4)").replace(" )", ")");
+        String normalized = PAIRED_LABELS.matcher(text).replaceAll("($1$2$3$4)");
+        normalized = NESTED_LABEL.matcher(normalized).replaceAll("($1$2)").replace(" )", ")");
         int balance = 0;
         for (int i = 0; i < normalized.length(); i++) {
             if (normalized.charAt(i) == '(') balance++;
