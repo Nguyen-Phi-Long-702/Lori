@@ -15,7 +15,7 @@ FAMILY = {
     ),
     "father": VocabularyItem(
         "What is a more formal word for ‘dad’? ___", "Dad là cách gọi thân mật của father (bố).",
-        ("brother", "uncle", "son"), True,
+        ("brother", "uncle", "son"),
     ),
     "children": VocabularyItem(
         "The plural of child is ___.", "Dạng số nhiều bất quy tắc của child là children.",
@@ -23,8 +23,8 @@ FAMILY = {
     ),
     "brother": VocabularyItem(
         "Leo and I have the same parents. He is my ___.",
-        "Leo là con trai và có cùng bố mẹ với tôi, nên tôi gọi Leo là brother (anh hoặc em trai).",
-        ("uncle", "father", "cousin"),
+        "Leo và tôi có cùng bố mẹ. Từ chỉ anh hoặc em trai là brother.",
+        ("uncle", "father", "cousin"), True,
     ),
     "sister": VocabularyItem(
         "I have one sibling. She is my ___.",
@@ -42,7 +42,7 @@ FAMILY = {
         ("niece", "sister", "aunt"),
     ),
     "sibling": VocabularyItem(
-        "A brother or a sister is a ___.",
+        "What word can mean either a brother or a sister? ___",
         "Sibling là từ chỉ anh, chị hoặc em mà không phân biệt giới tính.",
         ("parent", "cousin", "grandchild"),
     ),
@@ -102,8 +102,8 @@ FAMILY = {
         ("niece", "daughter", "mother"),
     ),
     "twin": VocabularyItem(
-        "My sister and I are the two babies in this photo. We were born just minutes apart. She is my ___.",
-        "Hai chị em sinh cùng một lần. Mỗi người trong cặp sinh đôi là một twin.",
+        "My sister and I were born just five minutes apart. She is my ___.",
+        "Hai người con sinh đôi chỉ cách nhau năm phút. Mỗi người trong cặp sinh đôi là một twin.",
         ("cousin", "aunt", "niece"),
     ),
     "triplet": VocabularyItem(
@@ -112,9 +112,9 @@ FAMILY = {
         ("twin", "parent", "grandparent"), True,
     ),
     "relative": VocabularyItem(
-        "An aunt, an uncle and a cousin are each a ___ of mine.",
-        "Cô, chú và anh chị em họ đều là người có họ hàng với mình (relative).",
-        ("sibling", "grandchild", "parent"),
+        "My cousin is a member of my family. He is a ___ of mine.",
+        "Anh chị em họ là người có họ hàng với mình. Từ chỉ một người họ hàng là relative.",
+        ("sibling", "grandchild", "parent"), True,
     ),
     "stepfather": VocabularyItem(
         "My mum married again. Her new husband is not my dad. He is my ___.",
@@ -156,7 +156,7 @@ FAMILY = {
         ("cousins", "children", "grandparents"),
     ),
     "baby": VocabularyItem(
-        "My little sister was born yesterday. She is still a ___.",
+        "My little sister was born yesterday. What do we call a child this young? ___",
         "Em bé mới chào đời được gọi là baby.",
         ("teenager", "parent", "grandmother"),
     ),
@@ -167,7 +167,7 @@ FAMILY = {
     ),
     "family": VocabularyItem(
         "My parents, my brother and I are a ___ of four.",
-        "Bố mẹ, anh em và tôi là thành viên của cùng một gia đình (family).",
+        "Bố, mẹ, anh hoặc em trai và tôi tạo thành một gia đình bốn người (a family of four).",
         ("cousin", "parent", "sibling"), True,
     ),
     "wedding": VocabularyItem(

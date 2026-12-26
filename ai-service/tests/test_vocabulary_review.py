@@ -25,7 +25,8 @@ def assert_review(items):
     choices = [item for item in items if item["type"] == "multiple_choice"]
     assert len(choices) == CHOICE_COUNT
     assert len({item["answerIndex"] for item in choices}) == CHOICE_COUNT
-    assert len(_valid_exercises(json.dumps({"exercises": items}), set()).exercises) == EXERCISE_COUNT
+    batch = _valid_exercises(json.dumps({"exercises": items}), set(), used_answers=set())
+    assert batch.exercises == items
     for item in items:
         fact = FAMILY[key(item)]
         assert item["explanation"] == fact.explanation
@@ -53,7 +54,7 @@ def test_each_reviewed_item_has_one_key_and_a_matching_explanation(word):
     for index in [0, 1, 2, 3] + ([] if item.choice_only else [None]):
         question = _render(word, item, index)
         assert key(question) == word
-        batch = _valid_exercises(json.dumps({"exercises": [question]}), set())
+        batch = _valid_exercises(json.dumps({"exercises": [question]}), set(), used_answers=set())
         assert batch.exercises == [question]
 
 
@@ -73,6 +74,35 @@ def test_history_can_exhaust_thirty_fill_candidates_without_losing_the_mix():
     items = exercise_workflow(MockProvider(), {**PAYLOAD, "avoidAnswers": answers})["exercises"]
     assert_review(items)
     assert set(answers).isdisjoint(map(key, items))
+
+
+def test_five_distinct_relations_keep_their_own_clues_in_both_formats():
+    relations = {
+        "uncle": ("My mother has a brother.", "cậu"),
+        "aunt": ("My father's sister", "cô"),
+        "nephew": ("My sister's son", "cháu trai"),
+        "niece": ("My brother has a daughter.", "cháu gái"),
+        "cousin": ("My aunt has a son.", "anh chị em họ"),
+    }
+    for start in range(5):
+        words = list(relations)
+        provider = MockProvider(json.dumps({"words": words[start:] + words[:start]}))
+        items = exercise_workflow(provider, PAYLOAD)["exercises"]
+        assert_review(items)
+        assert set(map(key, items)) == set(relations)
+        for item in items:
+            clue, meaning = relations[key(item)]
+            assert clue in item["question"]
+            assert meaning in item["explanation"]
+
+
+def test_aliases_and_legacy_paraphrases_cannot_restore_an_old_answer():
+    history = ["mum", "dad", "grandpa", "grandma", "son", "aunt", "aunt", "sister", "sister", "uncle"]
+    blocked = {"mother", "father", "grandfather", "grandmother", "son", "aunt", "sister", "uncle"}
+    provider = MockProvider(json.dumps({"words": sorted(blocked)}))
+    items = exercise_workflow(provider, {**PAYLOAD, "avoidAnswers": history})["exercises"]
+    assert_review(items)
+    assert blocked.isdisjoint(map(key, items))
 
 
 def test_legacy_answers_block_the_whole_concept_and_only_available_words_reach_the_model():
