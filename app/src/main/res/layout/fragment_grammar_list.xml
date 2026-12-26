@@ -39,19 +39,13 @@
             android:text="@string/grammar_subtab_grammar" />
     </RadioGroup>
 
-    <HorizontalScrollView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginBottom="8dp"
-        android:clipToPadding="false"
-        android:paddingHorizontal="16dp"
-        android:scrollbars="none">
-
     <com.google.android.material.chip.ChipGroup
         android:id="@+id/chipGroupLevel"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        app:singleLine="true"
+        app:singleLine="false"
+        android:layout_marginHorizontal="16dp"
+        android:layout_marginBottom="8dp"
         app:singleSelection="true"
         app:selectionRequired="true"
         app:chipSpacingHorizontal="3dp">
@@ -85,7 +79,6 @@
             android:layout_height="wrap_content"
             android:text="@string/grammar_level_advanced" />
     </com.google.android.material.chip.ChipGroup>
-    </HorizontalScrollView>
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rvGrammarLessons"

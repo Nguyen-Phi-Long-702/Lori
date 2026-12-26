@@ -79,7 +79,6 @@ public class GrammarListFragment extends Fragment {
     private void openLessonDetail(GrammarLesson lesson) {
         Bundle args = new Bundle();
         args.putInt("lessonId", lesson.id);
-        Navigation.findNavController(requireView())
-                .navigate(R.id.action_grammarListFragment_to_grammarDetailFragment, args);
+        NavigationActions.open(this, R.id.action_grammarListFragment_to_grammarDetailFragment, args);
     }
 }

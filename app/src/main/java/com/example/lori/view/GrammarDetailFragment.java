@@ -34,6 +34,7 @@ import java.util.List;
 public class GrammarDetailFragment extends Fragment {
     private GrammarViewModel viewModel;
     private WebView webViewContent;
+    private LinearLayout lessonBody;
     private TextView tvEyebrow;
     private TextView tvLessonTitle;
     private LinearLayout llExamples;
@@ -58,7 +59,7 @@ public class GrammarDetailFragment extends Fragment {
         ImageButton btnBack = view.findViewById(R.id.btnBackGrammarDetail);
         tvEyebrow = view.findViewById(R.id.tvGrammarEyebrow);
         tvLessonTitle = view.findViewById(R.id.tvGrammarLessonTitle);
-        webViewContent = view.findViewById(R.id.webViewGrammarContent);
+        lessonBody = view.findViewById(R.id.grammarLessonBody);
         llExamples = view.findViewById(R.id.llGrammarExamples);
         llAfterContent = view.findViewById(R.id.llGrammarAfterContent);
         btnComplete = view.findViewById(R.id.btnGrammarComplete);
@@ -71,32 +72,8 @@ public class GrammarDetailFragment extends Fragment {
             quizArgs.putString("quizType", "grammar");
             quizArgs.putInt("itemId", lessonId);
             quizArgs.putString("itemTitle", lessonTitle);
-            Navigation.findNavController(v)
-                    .navigate(R.id.action_grammarDetailFragment_to_quizFragment, quizArgs);
+            NavigationActions.open(this, R.id.action_grammarDetailFragment_to_quizFragment, quizArgs);
         });
-        webViewContent.setBackgroundColor(Color.TRANSPARENT);
-        //Ẩn ví dụ và nút cho tới khi lý thuyết hiện xong, để nội dung tải trễ không đẩy nút xuống
-        View loading = view.findViewById(R.id.grammarLoading);
-        android.content.res.Resources resources = getResources();
-        webViewContent.setWebViewClient(new WebViewClient() {
-            @Override
-            public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
-                String url = request.getUrl().toString();
-                if ("https://appassets.androidplatform.net/manrope.ttf".equals(url)
-                        || "https://appassets.androidplatform.net/manrope-bold.ttf".equals(url)) {
-                    int font = url.endsWith("-bold.ttf") ? R.font.manrope_bold : R.font.manrope_regular;
-                    return new WebResourceResponse("font/ttf", null, resources.openRawResource(font));
-                }
-                return super.shouldInterceptRequest(view, request);
-            }
-
-            @Override
-            public void onPageFinished(WebView view, String url) {
-                loading.setVisibility(View.GONE);
-                llAfterContent.setVisibility(View.VISIBLE);
-            }
-        });
-
         viewModel = new ViewModelProvider(this).get(GrammarViewModel.class);
         viewModel.loadLesson(lessonId);
         viewModel.getLesson().observe(getViewLifecycleOwner(), this::onLessonLoaded);
@@ -112,31 +89,60 @@ public class GrammarDetailFragment extends Fragment {
 
     @Override
     public void onDestroyView() {
-        webViewContent.stopLoading();
-        webViewContent.setWebViewClient(null);
-        if (webViewContent.getParent() instanceof ViewGroup parent) {
-            parent.removeView(webViewContent);
+        if (webViewContent != null) {
+            webViewContent.stopLoading();
+            webViewContent.setWebViewClient(null);
+            lessonBody.removeView(webViewContent);
+            webViewContent.destroy();
+            webViewContent = null;
         }
-        webViewContent.destroy();
-        webViewContent = null;
+        lessonBody = null;
         super.onDestroyView();
     }
 
-    //Hiển thị tiêu đề, thông tin cấp độ và nạp nội dung html của bài học vào webview
     private void onLessonLoaded(GrammarLesson lesson) {
         if (lesson == null) return;
         lessonTitle = lesson.titleVi;
         tvEyebrow.setText(getString(R.string.grammar_lesson_eyebrow_format, levelLabel(lesson.level), lesson.orderIndex));
         tvLessonTitle.setText(lesson.titleVi);
 
-        //Lấy đúng màu chữ và màu viền theo theme đang chạy, để không bị trùng màu nền
+        lessonBody.removeAllViews();
+        if (!lesson.contentHtml.contains("<table")) {
+            TextView body = new TextView(requireContext());
+            body.setTextSize(15);
+            body.setTextColor(resolveThemeColor(com.google.android.material.R.attr.colorOnSurface));
+            body.setLineSpacing(0, 1.2f);
+            body.setText(androidx.core.text.HtmlCompat.fromHtml(lesson.contentHtml,
+                    androidx.core.text.HtmlCompat.FROM_HTML_MODE_COMPACT));
+            lessonBody.addView(body);
+            llAfterContent.setVisibility(View.VISIBLE);
+            return;
+        }
+        if (webViewContent != null) webViewContent.destroy();
+        webViewContent = new WebView(requireContext());
+        lessonBody.addView(webViewContent, ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        webViewContent.setBackgroundColor(Color.TRANSPARENT);
+        //Ẩn ví dụ và nút cho tới khi lý thuyết hiện xong, để nội dung tải trễ không đẩy nút xuống
+        webViewContent.getSettings().setTextZoom(Math.round(100 * getResources().getConfiguration().fontScale));
+        webViewContent.getSettings().setBlockNetworkLoads(true);
+        webViewContent.setWebViewClient(new WebViewClient() {
+            @Override
+            public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
+                return new WebResourceResponse("text/plain", "utf-8", null);
+            }
+
+            @Override
+            public void onPageFinished(WebView view, String url) {
+                if (view != webViewContent) return;
+                llAfterContent.setVisibility(View.VISIBLE);
+            }
+        });
+
         String textColor = toHexColor(resolveThemeColor(com.google.android.material.R.attr.colorOnSurface));
         String borderColor = toHexColor(resolveThemeColor(com.google.android.material.R.attr.colorOutlineVariant));
 
         String html = "<html><head><meta charset='utf-8'>"
-                + "<style>@font-face{font-family:Manrope;src:url(manrope.ttf)}"
-                + "@font-face{font-family:Manrope;font-weight:700;src:url(manrope-bold.ttf)}"
-                + "body{font-family:Manrope,sans-serif;font-size:15px;line-height:1.6;"
+                + "<style>body{font-family:sans-serif;font-size:15px;line-height:1.6;"
                 + "color:" + textColor + ";margin:0;padding:0;}"
                 + "table{border-collapse:collapse;width:100%;}"
                 + "td,th{border:1px solid " + borderColor + ";padding:6px;text-align:left;}</style>"

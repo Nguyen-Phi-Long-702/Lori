@@ -60,6 +60,9 @@
 
     <TextView
         android:id="@+id/tvNoTopics"
+        android:drawablePadding="12dp"
+        app:drawableTopCompat="@drawable/ic_state_search_off"
+        app:drawableTint="?attr/colorOnSurfaceVariant"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:gravity="center"
@@ -75,6 +78,8 @@
         android:clipToPadding="false"
         android:padding="8dp"
         tools:context=".view.TopicListFragment"
-        tools:listitem="@layout/item_topic" />
+        tools:listitem="@layout/item_topic"
+            android:requiresFadingEdge="vertical"
+            android:fadingEdgeLength="10dp" />
 
 </LinearLayout>

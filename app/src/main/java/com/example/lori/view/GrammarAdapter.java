@@ -63,7 +63,7 @@ public class GrammarAdapter extends RecyclerView.Adapter<GrammarAdapter.GrammarV
                 R.string.grammar_lesson_item_title_format, lesson.orderIndex, lesson.titleVi));
         holder.tvLessonLevel.setText(levelLabel(context, lesson.level));
         holder.tvLessonStatus.setCompoundDrawablesRelativeWithIntrinsicBounds(
-                done ? R.drawable.ic_action_check : R.drawable.ic_action_minus, 0, 0, 0);
+                done ? R.drawable.ic_action_check : 0, 0, 0, 0);
         holder.tvLessonStatusLabel.setText(done
                 ? R.string.grammar_progress_done
                 : R.string.grammar_progress_not_done);

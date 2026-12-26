@@ -9,7 +9,6 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
-import androidx.navigation.Navigation;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -37,7 +36,15 @@ public class TopicListFragment extends Fragment {
         viewModel = new ViewModelProvider(this).get(TopicListViewModel.class);
 
         RecyclerView rvTopics = view.findViewById(R.id.rvTopics);
-        rvTopics.setLayoutManager(new GridLayoutManager(requireContext(), 2));
+        GridLayoutManager grid = new GridLayoutManager(requireContext(), 2);
+        grid.setSpanSizeLookup(new GridLayoutManager.SpanSizeLookup() {
+            @Override
+            public int getSpanSize(int position) {
+                int count = grid.getItemCount();
+                return count > 1 && count % 2 == 1 && position == count - 1 ? 2 : 1;
+            }
+        });
+        rvTopics.setLayoutManager(grid);
 
         TopicAdapter adapter = new TopicAdapter(topic -> openFlashcard(view, topic));
         rvTopics.setAdapter(adapter);
@@ -57,8 +64,7 @@ public class TopicListFragment extends Fragment {
         RadioButton chipSubtabGrammar = view.findViewById(R.id.chipSubtabGrammar);
         //Chuyển sang màn hình ngữ pháp khi người dùng bấm subtab tương ứng
         chipSubtabGrammar.setOnClickListener(v ->
-                Navigation.findNavController(view)
-                        .navigate(R.id.action_topicListFragment_to_grammarListFragment));
+                NavigationActions.open(this, R.id.action_topicListFragment_to_grammarListFragment));
     }
 
     @Override
@@ -73,7 +79,6 @@ public class TopicListFragment extends Fragment {
         Bundle args = new Bundle();
         args.putInt("topicId", topic.id);
         args.putString("topicName", topic.nameVi);
-        Navigation.findNavController(view)
-                .navigate(R.id.action_topicListFragment_to_flashcardFragment, args);
+        NavigationActions.open(this, R.id.action_topicListFragment_to_flashcardFragment, args);
     }
 }

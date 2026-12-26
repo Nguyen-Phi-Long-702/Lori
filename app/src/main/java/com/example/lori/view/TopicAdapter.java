@@ -76,18 +76,37 @@ public class TopicAdapter extends RecyclerView.Adapter<TopicAdapter.TopicViewHol
     //viewholder giữ các thành phần giao diện của một chủ đề
     private static int iconForTopic(int id) {
         return switch (id) {
-            case 1, 10, 59, 60 -> R.drawable.ic_nav_home;
-            case 3, 19, 20, 21, 61, 62, 63, 67 -> R.drawable.ic_feature_partner;
-            case 4, 5, 22, 23, 24, 25, 26, 34, 55, 56, 57, 58 -> R.drawable.ic_feature_restaurant;
-            case 7, 15, 37, 48, 49 -> R.drawable.ic_feature_airport;
-            case 9, 33 -> R.drawable.ic_feature_target;
-            case 16, 47, 50 -> R.drawable.ic_feature_interview;
+            case 1, 10, 34, 59, 65 -> R.drawable.ic_nav_home;
+            case 2, 32 -> R.drawable.ic_feature_shirt;
+            case 3, 51, 53, 63 -> R.drawable.ic_nav_profile;
+            case 4 -> R.drawable.ic_topic_fruit;
+            case 5, 22, 25, 26, 56, 57 -> R.drawable.ic_feature_restaurant;
+            case 6, 14, 46 -> R.drawable.ic_feature_palette;
+            case 7, 15, 49 -> R.drawable.ic_feature_airport;
+            case 8, 30 -> R.drawable.ic_action_play;
+            case 9, 33, 41, 44 -> R.drawable.ic_feature_target;
+            case 11 -> R.drawable.ic_topic_paw;
+            case 12, 18, 24, 58, 64 -> R.drawable.ic_topic_leaves;
+            case 13, 35, 36, 42 -> R.drawable.ic_feature_daily;
+            case 16, 50 -> R.drawable.ic_feature_interview;
+            case 17, 38, 52 -> R.drawable.ic_topic_health;
+            case 19, 21, 54 -> R.drawable.ic_topic_heart;
+            case 20, 67 -> R.drawable.ic_feature_partner;
+            case 23, 55 -> R.drawable.ic_topic_drink;
             case 27 -> R.drawable.ic_speaker;
-            case 29, 30, 42, 43, 44, 45, 46 -> R.drawable.ic_feature_camera;
-            case 31, 39, 40, 41 -> R.drawable.ic_feature_teacher;
-            case 2 -> R.drawable.ic_feature_shirt;
-            case 6 -> R.drawable.ic_feature_palette;
-            case 8, 13, 28, 32, 35, 36 -> R.drawable.ic_feature_daily;
+            case 28 -> R.drawable.ic_topic_bag;
+            case 29 -> R.drawable.ic_feature_camera;
+            case 31, 40 -> R.drawable.ic_nav_study;
+            case 37 -> R.drawable.ic_action_flag;
+            case 39 -> R.drawable.ic_feature_teacher;
+            case 43 -> R.drawable.ic_settings_dark_mode;
+            case 45 -> R.drawable.ic_ob_dictionary;
+            case 47 -> R.drawable.ic_feature_chart;
+            case 48 -> R.drawable.ic_nav_home;
+            case 60 -> R.drawable.ic_profile_settings;
+            case 61 -> R.drawable.ic_feature_feedback_natural;
+            case 62 -> R.drawable.ic_feature_partner;
+            case 66 -> R.drawable.ic_topic_sun;
             default -> R.drawable.ic_ob_topics;
         };
     }

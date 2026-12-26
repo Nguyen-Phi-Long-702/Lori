@@ -37,7 +37,8 @@
             android:textStyle="bold"
             android:textSize="15sp"
             android:textColor="?attr/colorOnSurface"
-            tools:text="Gia đình" />
+            tools:text="Gia đình"
+            android:minLines="2" />
 
         <TextView
             android:id="@+id/tvTopicWordCount"
