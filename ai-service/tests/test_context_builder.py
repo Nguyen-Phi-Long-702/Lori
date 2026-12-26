@@ -227,6 +227,14 @@ def test_grammar_and_exercise_language_and_correction_rules():
     assert "one or two simple English sentences" not in EXERCISE_TASK
 
 
+def test_exercise_requires_gender_clues_in_the_question():
+    for pair in ("nephew/niece", "uncle/aunt", "brother/sister", "husband/wife",
+                 "son/daughter", "grandfather/grandmother", "boy/girl", "man/woman"):
+        assert pair in EXERCISE_TASK
+    assert "gender of the person being asked about in the question" in EXERCISE_TASK
+    assert "baby, child or sibling alone" in EXERCISE_TASK
+
+
 def test_exercise_explains_the_clue_without_repeating_the_answer_label():
     assert "Start with the reason or clue" in EXERCISE_TASK
     assert "Do not repeat the answer as a separate statement" in EXERCISE_TASK

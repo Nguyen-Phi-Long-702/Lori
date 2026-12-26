@@ -82,6 +82,53 @@ def test_malformed_exercise_is_dropped_and_the_others_are_kept(bad):
     assert run([bad, MC])["exercises"] == [MC]
 
 
+def test_gender_in_the_explanation_cannot_resolve_an_ambiguous_question():
+    ambiguous = {
+        **MC,
+        "question": "My sister has a small baby. The baby is my ___.",
+        "options": ["nephew", "cousin", "niece", "aunt"],
+        "answerIndex": 2,
+        "explanation": "My sister's daughter is my niece.",
+    }
+    valid = {**ambiguous, "question": "My sister has a baby girl. The baby is my ___."}
+    wrong_key = {**ambiguous, "question": "My sister has a baby boy. The baby is my ___."}
+    assert run([ambiguous, wrong_key, valid])["exercises"] == [valid]
+    with pytest.raises(ProviderError):
+        run([ambiguous])
+
+
+@pytest.mark.parametrize("first, second, question", [
+    ("Nephew", " NIECE ", "My brother’s child is my ___."),
+    ("uncle", "aunt", "My father's sibling is my ___."),
+    ("brother", "sister", "My parents have another kid. That kid is my ___."),
+    ("husband", "wife", "My spouse is my ___."),
+    ("son", "daughter", "This child is my ___."),
+    ("grandfather", "grandmother", "My mother's parent is my ___."),
+    ("boy", "girl", "My cousin is a ___."),
+    ("man", "woman", "The relative in the picture is a ___."),
+])
+def test_neutral_question_is_dropped_only_when_the_answer_has_a_matching_alternative(first, second, question):
+    item = {**MC, "question": question, "options": [first, second, "friend", "neighbor"],
+            "explanation": f"The answer is {first}."}
+    other = {**item, "options": [first, "teacher", "friend", "neighbor"]}
+    assert run([item, other])["exercises"] == [other]
+
+
+@pytest.mark.parametrize("answer, alternative, question", [
+    ("nephew", "niece", "My sister's son is my ___."),
+    ("niece", "nephew", "My brother has a DAUGHTER. She is my ___."),
+    ("niece", "nephew", "My sister has a baby. She's my ___."),
+    ("uncle", "aunt", "My mother's brother is my ___."),
+    ("grandmother", "grandfather", "My father's mother is my ___."),
+    ("sister", "brother", "My female sibling is my ___."),
+    ("boy", "girl", "A young male child is a ___."),
+])
+def test_gender_clue_for_the_target_person_is_accepted(answer, alternative, question):
+    item = {**MC, "question": question, "options": [answer, alternative, "friend", "neighbor"],
+            "explanation": f"The answer is {answer}."}
+    assert run([item])["exercises"] == [item]
+
+
 def test_all_malformed_is_a_provider_error():
     with pytest.raises(ProviderError):
         run([{**MC, "answerIndex": 9}])

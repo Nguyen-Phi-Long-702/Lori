@@ -273,6 +273,10 @@ def build_exam_analysis_prompt(payload: Mapping) -> str:
 
 
 EXERCISE_COUNT = 5
+EXERCISE_GENDER_PAIRS = (
+    ("nephew", "niece"), ("uncle", "aunt"), ("brother", "sister"), ("husband", "wife"),
+    ("son", "daughter"), ("grandfather", "grandmother"), ("boy", "girl"), ("man", "woman"),
+)
 
 EXERCISE_TASK = (
     "<task>\n"
@@ -292,6 +296,11 @@ EXERCISE_TASK = (
     "answerIndex is the position of the correct option, counting from 0.\n"
     "- multiple_choice: the question must contain a specific clue (purpose, body part, weather, or definition) that makes exactly one option fit. "
     "Do not use a vague sentence with only a color or opinion adjective (e.g. 'wearing a beautiful pink ___' fits both dress and hat); test every wrong option in the blank and replace any wrong option or rewrite the sentence if it also sounds natural.\n"
+    "- If the options include both words of a pair ("
+    f"{', '.join('/'.join(pair) for pair in EXERCISE_GENDER_PAIRS)}), "
+    "state the relationship and gender of the person being asked about in the question itself. "
+    "Use boy/son/male or girl/daughter/female as appropriate; baby, child or sibling alone is not enough. "
+    "For nephew/niece, say 'My sister has a baby girl', not just 'My sister has a baby'.\n"
     "- Every question must contain all the facts needed to find one answer. "
     "multiple_choice: the correct word must be one of the options, and explanation must name the same word as options[answerIndex].\n"
     "- fill_blank: question is one sentence with exactly one blank written as ___ (three underscores). "

@@ -1,6 +1,6 @@
 import re
 
-from context.context_builder import EXERCISE_COUNT, build_exercise_prompt
+from context.context_builder import EXERCISE_COUNT, EXERCISE_GENDER_PAIRS, build_exercise_prompt
 from orchestrator.reply_parsing import is_text, parse_json_object
 from providers.base import AiProvider, ProviderError
 
@@ -54,15 +54,36 @@ def _to_exercise(item) -> dict | None:
     return None
 
 
+def _ambiguous_gender(question: str, answer: str, options: set[str]) -> bool:
+    for male, female in EXERCISE_GENDER_PAIRS:
+        if answer not in (male, female) or male not in options or female not in options:
+            continue
+        # "My sister's baby" va "My sister has a baby" khong cho biet gioi tinh cua em be.
+        words = set(re.findall(r"\b[a-z]+(?:'s)?\b(?!\s+(?:has|had)\b)", question.lower().replace("’", "'")))
+        if answer == male:
+            clues = {"boy", "son", "male", "man", "he", "he's", "him"}
+        else:
+            clues = {"girl", "daughter", "female", "woman", "she", "she's"}
+        if male == "uncle":
+            clues.add("brother" if answer == male else "sister")
+        elif male == "grandfather":
+            clues.update(("father", "dad") if answer == male else ("mother", "mom", "mum"))
+        return words.isdisjoint(clues)
+    return False
+
+
 def _multiple_choice(exercise: dict, item: dict) -> dict | None:
     options = item.get("options")
     index = item.get("answerIndex")
     if not (isinstance(options, list) and len(options) == OPTION_COUNT and all(is_text(option) for option in options)):
         return None
     options = [option.strip() for option in options]
-    if len({_key(option) for option in options}) != OPTION_COUNT:
+    keys = {_key(option) for option in options}
+    if len(keys) != OPTION_COUNT:
         return None
     if not (isinstance(index, int) and not isinstance(index, bool) and 0 <= index < OPTION_COUNT):
+        return None
+    if _ambiguous_gender(exercise["question"], _key(options[index]), keys):
         return None
     # Loi giai khong nhac den dap an dung la khoa va loi giai lech nhau: bo bai, cac bai con lai van dung duoc
     if not _mentions(exercise["explanation"], options[index]):
