@@ -23,7 +23,7 @@ _ON_TOPIC_KEYWORDS = (
     "english", "tieng anh", "grammar", "ngu phap", "vocabulary", "vocab", "tu vung", "meaning", "nghia",
     "pronounce", "pronunciation", "phat am", "ielts", "toeic", "translate", "dich", "synonym", "dong nghia",
     "antonym", "trai nghia", "idiom", "thanh ngu", "collocation", "tense", "sentence", "phrase", "difference",
-    "khac nhau", "spelling", "how to say",
+    "khac nhau", "spelling", "how to say", "lam sao noi", "noi the nao", "noi sao cho dung",
 )
 
 

@@ -39,3 +39,7 @@ def test_clearly_off_topic_is_detected(text):
 )
 def test_english_learning_questions_pass(text):
     assert not is_off_topic(text)
+
+def test_asking_how_to_say_a_sentence_about_cooking():
+    assert not is_off_topic("Làm sao nói 'mình thích nấu ăn'?")
+    assert is_off_topic("Nói cho tôi công thức nấu ăn")
