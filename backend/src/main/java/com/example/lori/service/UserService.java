@@ -85,7 +85,7 @@ public class UserService {
         int totalExp = expService.getTotalExp(userId);
         StreakService.Streak streak = streakService.getStreak(userId);
         return new UserStatsResponse(grammarLessons, vocabQuizTopics, grammarQuizLessons, totalCorrect, totalIncorrect,
-                totalExp, ExpService.levelOf(totalExp), streak.current(), streak.longest());
+                totalExp, ExpService.levelOf(totalExp), streak.current(), streak.longest(), streak.recentStudyDates());
     }
 
     /**

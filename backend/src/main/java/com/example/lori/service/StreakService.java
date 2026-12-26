@@ -25,7 +25,7 @@ public class StreakService {
     private final UserStudyDayRepository userStudyDayRepository;
 
     /** Chuoi hien tai (0 neu da bo lo tu hom kia tro ve truoc) va chuoi dai nhat tung dat. */
-    public record Streak(int current, int longest) {
+    public record Streak(int current, int longest, List<LocalDate> recentStudyDates) {
     }
 
     /** Hom nay theo gio Viet Nam. */
@@ -68,6 +68,8 @@ public class StreakService {
             previous = day;
         }
         boolean alive = !daysNewestFirst.isEmpty() && !daysNewestFirst.get(0).isBefore(today.minusDays(1));
-        return new Streak(alive ? newestRun : 0, longest);
+        List<LocalDate> recent = daysNewestFirst.stream()
+                .takeWhile(day -> !day.isBefore(today.minusDays(29))).toList();
+        return new Streak(alive ? newestRun : 0, longest, recent);
     }
 }

@@ -124,21 +124,21 @@ class UserServiceTest {
                 progress("grammar_quiz_lesson", "completed", 4, 1),
                 progress("other_type", "completed", 1, 1)));
         when(expService.getTotalExp(userId)).thenReturn(250);
-        when(streakService.getStreak(userId)).thenReturn(new StreakService.Streak(4, 9));
+        when(streakService.getStreak(userId)).thenReturn(new StreakService.Streak(4, 9, List.of()));
 
         UserStatsResponse stats = service.getStats(userId);
 
-        assertThat(stats).isEqualTo(new UserStatsResponse(1, 1, 1, 15, 5, 250, ExpService.levelOf(250), 4, 9));
+        assertThat(stats).isEqualTo(new UserStatsResponse(1, 1, 1, 15, 5, 250, ExpService.levelOf(250), 4, 9, List.of()));
     }
 
     @Test
     void statsForAUserWithoutProgressAreZero() {
         when(userProgressRepository.findByUserId(userId)).thenReturn(List.of());
         when(expService.getTotalExp(userId)).thenReturn(0);
-        when(streakService.getStreak(userId)).thenReturn(new StreakService.Streak(0, 0));
+        when(streakService.getStreak(userId)).thenReturn(new StreakService.Streak(0, 0, List.of()));
 
         assertThat(service.getStats(userId))
-                .isEqualTo(new UserStatsResponse(0, 0, 0, 0, 0, 0, ExpService.levelOf(0), 0, 0));
+                .isEqualTo(new UserStatsResponse(0, 0, 0, 0, 0, 0, ExpService.levelOf(0), 0, 0, List.of()));
     }
 
     @Test

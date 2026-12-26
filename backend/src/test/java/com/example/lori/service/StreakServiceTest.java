@@ -24,48 +24,54 @@ class StreakServiceTest {
     }
 
     @Test
+    void calendarOnlyIncludesTheLastThirtyDays() {
+        var streak = StreakService.compute(List.of(TODAY, daysAgo(29), daysAgo(30)), TODAY);
+        assertThat(streak.recentStudyDates()).containsExactly(TODAY, daysAgo(29));
+    }
+
+    @Test
     void noStudyDaysMeansNoStreak() {
-        assertThat(StreakService.compute(List.of(), TODAY)).isEqualTo(new StreakService.Streak(0, 0));
+        assertThat(StreakService.compute(List.of(), TODAY)).isEqualTo(new StreakService.Streak(0, 0, List.of()));
     }
 
     @Test
     void studyingOnlyTodayGivesOne() {
-        assertThat(StreakService.compute(List.of(daysAgo(0)), TODAY)).isEqualTo(new StreakService.Streak(1, 1));
+        assertThat(StreakService.compute(List.of(daysAgo(0)), TODAY)).isEqualTo(new StreakService.Streak(1, 1, List.of(daysAgo(0))));
     }
 
     @Test
     void consecutiveDaysUpToTodayCountAsOneRun() {
         List<LocalDate> days = List.of(daysAgo(0), daysAgo(1), daysAgo(2));
 
-        assertThat(StreakService.compute(days, TODAY)).isEqualTo(new StreakService.Streak(3, 3));
+        assertThat(StreakService.compute(days, TODAY)).isEqualTo(new StreakService.Streak(3, 3, days));
     }
 
     @Test
     void streakStaysAliveWhenTheLastStudyDayIsYesterday() {
         List<LocalDate> days = List.of(daysAgo(1), daysAgo(2));
 
-        assertThat(StreakService.compute(days, TODAY)).isEqualTo(new StreakService.Streak(2, 2));
+        assertThat(StreakService.compute(days, TODAY)).isEqualTo(new StreakService.Streak(2, 2, days));
     }
 
     @Test
     void streakIsLostWhenTheLastStudyDayIsTwoDaysAgo() {
         List<LocalDate> days = List.of(daysAgo(2), daysAgo(3));
 
-        assertThat(StreakService.compute(days, TODAY)).isEqualTo(new StreakService.Streak(0, 2));
+        assertThat(StreakService.compute(days, TODAY)).isEqualTo(new StreakService.Streak(0, 2, days));
     }
 
     @Test
     void aGapEndsTheCurrentRunButTheLongestRunIsKept() {
         List<LocalDate> days = List.of(daysAgo(0), daysAgo(1), daysAgo(3), daysAgo(4), daysAgo(5));
 
-        assertThat(StreakService.compute(days, TODAY)).isEqualTo(new StreakService.Streak(2, 3));
+        assertThat(StreakService.compute(days, TODAY)).isEqualTo(new StreakService.Streak(2, 3, days));
     }
 
     @Test
     void longestRunCanBeOlderThanTheCurrentRun() {
         List<LocalDate> days = List.of(daysAgo(0), daysAgo(2), daysAgo(3), daysAgo(4));
 
-        assertThat(StreakService.compute(days, TODAY)).isEqualTo(new StreakService.Streak(1, 3));
+        assertThat(StreakService.compute(days, TODAY)).isEqualTo(new StreakService.Streak(1, 3, days));
     }
 
     @Test
@@ -82,6 +88,6 @@ class StreakServiceTest {
         LocalDate today = StreakService.today();
         when(repository.findStudyDates(userId)).thenReturn(List.of(today, today.minusDays(1)));
 
-        assertThat(service.getStreak(userId)).isEqualTo(new StreakService.Streak(2, 2));
+        assertThat(service.getStreak(userId)).isEqualTo(new StreakService.Streak(2, 2, List.of(today, today.minusDays(1))));
     }
 }
