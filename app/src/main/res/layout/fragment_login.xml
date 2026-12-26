@@ -58,7 +58,7 @@
                 android:background="@drawable/bg_auth_tab_active"
                 android:gravity="center"
                 android:text="@string/auth_tab_login"
-                android:textColor="?attr/colorOnSurfaceInverse"
+                android:textColor="@color/on_segment_active"
                 android:textSize="13sp"
                 android:textStyle="bold" />
 

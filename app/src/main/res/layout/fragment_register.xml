@@ -3,14 +3,16 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:fillViewport="true">
+    android:fillViewport="true"
+            android:requiresFadingEdge="vertical"
+            android:fadingEdgeLength="10dp">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
         android:paddingHorizontal="20dp"
-        android:paddingTop="24dp"
+        android:paddingTop="12dp"
         android:paddingBottom="28dp">
 
         <ImageView
@@ -23,7 +25,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
+            android:layout_marginTop="6dp"
             android:text="@string/auth_eyebrow_register"
             android:textAllCaps="true"
             android:textColor="?attr/colorPrimary"
@@ -34,7 +36,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:layout_marginBottom="20dp"
+            android:layout_marginBottom="10dp"
             android:text="@string/auth_headline"
             android:textAppearance="@style/TextAppearance.Lori.Title"
             android:textColor="?attr/colorOnSurface"
@@ -45,7 +47,7 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="22dp"
+            android:layout_marginBottom="8dp"
             android:background="@drawable/bg_auth_tabs"
             android:orientation="horizontal"
             android:padding="4dp">
@@ -71,7 +73,7 @@
                 android:background="@drawable/bg_auth_tab_active"
                 android:gravity="center"
                 android:text="@string/auth_tab_register"
-                android:textColor="?attr/colorOnSurfaceInverse"
+                android:textColor="@color/on_segment_active"
                 android:textSize="13sp"
                 android:textStyle="bold" />
         </LinearLayout>
@@ -79,7 +81,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="6dp"
+            android:layout_marginBottom="3dp"
             android:labelFor="@id/etName"
             android:text="@string/auth_label_display_name"
             android:textColor="?attr/colorOnSurfaceVariant"
@@ -91,7 +93,7 @@
             style="@style/Widget.Lori.TextInputLayout"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="14dp">
+            android:layout_marginBottom="8dp">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/etName"
@@ -107,7 +109,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="6dp"
+            android:layout_marginBottom="3dp"
             android:labelFor="@id/etEmail"
             android:text="@string/auth_label_email"
             android:textColor="?attr/colorOnSurfaceVariant"
@@ -119,7 +121,7 @@
             style="@style/Widget.Lori.TextInputLayout"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="14dp">
+            android:layout_marginBottom="8dp">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/etEmail"
@@ -135,7 +137,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="6dp"
+            android:layout_marginBottom="3dp"
             android:labelFor="@id/etPassword"
             android:text="@string/auth_label_password"
             android:textColor="?attr/colorOnSurfaceVariant"
@@ -148,7 +150,7 @@
             style="@style/Widget.Lori.TextInputLayout"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="14dp"
+            android:layout_marginBottom="8dp"
             app:endIconContentDescription="@string/cd_password_show"
             app:endIconMode="password_toggle">
 
@@ -166,7 +168,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="6dp"
+            android:layout_marginBottom="3dp"
             android:labelFor="@id/etConfirmPassword"
             android:text="@string/auth_label_confirm_password"
             android:textColor="?attr/colorOnSurfaceVariant"
@@ -178,7 +180,7 @@
             style="@style/Widget.Lori.TextInputLayout"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="14dp"
+            android:layout_marginBottom="8dp"
             app:endIconContentDescription="@string/cd_password_show"
             app:endIconMode="password_toggle">
 
@@ -197,7 +199,7 @@
             android:id="@+id/tvFormError"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="12dp"
+            android:layout_marginBottom="8dp"
             android:accessibilityLiveRegion="polite"
             android:textColor="?attr/colorError"
             android:textSize="13sp"
@@ -207,7 +209,7 @@
             android:id="@+id/progressAuth"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="12dp"
+            android:layout_marginBottom="8dp"
             android:indeterminate="true"
             android:visibility="invisible" />
 
@@ -222,7 +224,7 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginVertical="16dp"
+            android:layout_marginVertical="8dp"
             android:gravity="center_vertical"
             android:orientation="horizontal">
 

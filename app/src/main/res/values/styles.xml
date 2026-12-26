@@ -54,7 +54,8 @@
         <item name="android:foreground">?attr/selectableItemBackgroundBorderless</item>
         <item name="android:background">@drawable/bg_segment</item>
         <item name="android:gravity">center</item>
-        <item name="android:paddingHorizontal">4dp</item>
+        <item name="android:paddingStart">4dp</item>
+        <item name="android:paddingEnd">4dp</item>
         <item name="android:textColor">@color/text_segment</item>
         <item name="android:textSize">13sp</item>
         <item name="android:textStyle">bold</item>
