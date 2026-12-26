@@ -52,4 +52,8 @@
     </style>
 
     <style name="Theme.Lori" parent="Base.Theme.Lori" />
+
+    <style name="Theme.Lori.Splash" parent="Theme.Lori">
+        <item name="android:windowDisablePreview">true</item>
+    </style>
 </resources>
