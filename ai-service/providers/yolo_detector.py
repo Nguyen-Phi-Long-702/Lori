@@ -11,8 +11,7 @@ from PIL import Image, ImageOps
 # yolov8n.pt (pretrained) xuat sang ONNX, xem INFRA.md muc 26
 MODEL_PATH = Path(__file__).resolve().parent.parent / "data" / "yolov8n.onnx"
 IMAGE_SIZE = 640
-# Hai nguong mac dinh cua ultralytics predict
-CONFIDENCE_THRESHOLD = 0.25
+CONFIDENCE_THRESHOLD = 0.40
 IOU_THRESHOLD = 0.7
 PAD_VALUE = 114
 # Backend da gioi han 3 MB; kiem tra lai vi AI Service la ranh gioi tin cay rieng
@@ -106,6 +105,9 @@ def _postprocess(
         x1, y1, x2, y2 = (boxes[i] - [pad_x, pad_y, pad_x, pad_y]) / ratio
         x1, x2 = np.clip([x1, x2], 0, width)
         y1, y2 = np.clip([y1, y2], 0, height)
+        coverage = (x2 - x1) * (y2 - y1) / (width * height)
+        if coverage >= 0.8 and confidences[i] < 0.5:
+            continue
         detections.append(
             Detection(
                 label=names[int(class_ids[i])],

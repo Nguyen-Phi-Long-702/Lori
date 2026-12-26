@@ -61,7 +61,7 @@ def test_identify_image_returns_the_objects_found_in_the_signed_body(monkeypatch
 
 
 def test_blocked_output_returns_502(monkeypatch):
-    monkeypatch.setattr(workflow_module, "detect_objects", lambda data: [Detection("cat", 0.9, 0.1, 0.1, 0.5, 0.5)])
+    monkeypatch.setattr(workflow_module, "detect_objects", lambda data: [Detection("unlisted", 0.9, 0.1, 0.1, 0.5, 0.5)])
     monkeypatch.setattr(
         workflow_module, "lookup_word", lambda word: {"ipa": None, "definitions": [{"meaning": "SELECT * FROM users"}]}
     )

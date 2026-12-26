@@ -1,6 +1,6 @@
 import logging
 
-from config.image_vocabulary import OBJECT_MEANINGS, OBJECT_WORDS
+from config.image_vocabulary import OBJECT_VOCABULARY, OBJECT_WORDS
 from context.context_builder import build_image_examples_prompt
 from context.dictionary_lookup import lookup_word
 from orchestrator.reply_parsing import is_text, parse_json_object
@@ -14,7 +14,8 @@ MAX_OBJECTS = 5
 
 # 4.058 phien am trong dictionary.db cua tu ghep bi mat phan dau (vd "microwave" -> "/.ˌweɪv/"): thieu IPA con hon hien IPA sai
 def _usable_ipa(ipa: str | None) -> str | None:
-    return None if ipa and ipa.startswith("/.") else ipa
+    text = (ipa or "").strip().strip("/")
+    return f"/{text}/" if text and not text.startswith(".") else None
 
 
 # Khong qua sanitize_input: payload chi co anh, tu nhan dien la ten lop co dinh cua YOLO, khong co van ban cua hoc vien
@@ -27,15 +28,17 @@ def image_workflow(provider: AiProvider, payload: dict) -> dict:
 
     objects = []
     for word, detection in found:
-        entry = lookup_word(word) or {}
-        definitions = entry.get("definitions") or []
-        meaning = OBJECT_MEANINGS.get(word) or next(
-            (d["meaning"] for d in definitions if isinstance(d, dict) and is_text(d.get("meaning"))), word
-        )
+        if word in OBJECT_VOCABULARY:
+            meaning, ipa = OBJECT_VOCABULARY[word]
+        else:
+            entry = lookup_word(word) or {}
+            ipa = _usable_ipa(entry.get("ipa"))
+            meaning = next((d["meaning"] for d in entry.get("definitions") or []
+                            if isinstance(d, dict) and is_text(d.get("meaning"))), word)
         objects.append(
             {
                 "word": word,
-                "ipa": _usable_ipa(entry.get("ipa")),
+                "ipa": ipa,
                 "meaning": meaning,
                 "confidence": detection.confidence,
                 "box": {"x": detection.x, "y": detection.y, "width": detection.width, "height": detection.height},
@@ -46,7 +49,7 @@ def image_workflow(provider: AiProvider, payload: dict) -> dict:
     return {
         "type": "image_identification",
         "objects": [
-            {**item, **examples.get(item["word"], {"example": None, "exampleVi": None})} for item in objects
+            {**item, **examples.get(item["word"].strip().lower(), {"example": None, "exampleVi": None})} for item in objects
         ],
     }
 

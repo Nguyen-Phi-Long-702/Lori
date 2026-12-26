@@ -45,7 +45,7 @@ def test_postprocess_drops_low_confidence_and_duplicate_boxes_of_the_same_class(
     output = make_output(
         (320, 320, 200, 200, 0, 0.9),
         (322, 322, 200, 200, 0, 0.6),  # trung voi hop tren -> bi NMS loai
-        (100, 100, 50, 50, 0, 0.1),  # duoi nguong 0.25
+        (100, 100, 50, 50, 0, 0.36),
     )
     detections = _postprocess(output, NAMES, (640, 640), 1, 0, 0)
     assert [d.confidence for d in detections] == [0.9]
@@ -104,3 +104,8 @@ def test_real_model_loads_80_classes_and_runs_on_a_blank_image():
     assert len(names) == 80
     assert {"person", "bus", "hair drier"} <= set(names)
     assert yolo_detector.detect_objects(image_bytes(size=(320, 240))) == []
+
+def test_full_frame_detection_needs_stronger_evidence():
+    output = make_output((320, 320, 620, 620, 0, 0.44), (100, 100, 50, 50, 5, 0.41))
+    detections = _postprocess(output, NAMES, (640, 640), 1, 0, 0)
+    assert [d.label for d in detections] == ["bus"]
