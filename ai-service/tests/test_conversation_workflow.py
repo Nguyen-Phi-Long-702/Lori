@@ -143,6 +143,26 @@ def test_feedback_drops_bad_items_and_keeps_at_most_three():
     assert result["vocabulary"] == []
 
 
+def test_feedback_filters_templates_before_limiting_useful_phrases():
+    template = {"better": "I’m currently working as a/an [job title].", "explanation": "Giới thiệu nghề nghiệp."}
+    examples = [{"better": phrase, "explanation": "Giới thiệu bản thân."} for phrase in (
+        "I work as a teacher.", "I study English.", "I'm a student.",
+    )]
+    data = {**FEEDBACK, "usefulPhrases": [template, *examples]}
+    provider = SpyProvider(reply=json.dumps(data))
+    result = conversation_workflow(provider, payload([turn("user", "Hi")], finish=True))
+    assert result["usefulPhrases"] == [dict(original=None, **item) for item in examples]
+    assert len(provider.prompts) == 1
+
+
+def test_feedback_keeps_summary_when_all_phrases_are_templates():
+    template = {"better": "I study [subject] at [university name].", "explanation": "Giới thiệu ngành học."}
+    data = {**FEEDBACK, "usefulPhrases": [template]}
+    result = conversation_workflow(MockProvider(reply=json.dumps(data)), payload([turn("user", "Hi")], finish=True))
+    assert result["usefulPhrases"] == []
+    assert result["summary"] == FEEDBACK["summary"]
+
+
 def test_feedback_drops_item_without_original_where_original_is_required():
     no_original = {"better": "b", "explanation": "c"}
     data = {**FEEDBACK, "grammar": [no_original], "usefulPhrases": [no_original]}

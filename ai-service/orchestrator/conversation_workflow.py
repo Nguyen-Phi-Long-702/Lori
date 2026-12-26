@@ -56,6 +56,8 @@ def _items(raw, has_original: bool) -> list[dict]:
             continue
         if has_original and not is_text(item.get("original")):
             continue
+        if not has_original and ("[" in item["better"] or "]" in item["better"]):
+            continue
         items.append(
             {
                 "original": item["original"].strip() if has_original else None,
