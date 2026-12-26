@@ -54,6 +54,7 @@ public class AiPersonalizedReviewFragment extends Fragment {
         LinearLayout llTopics = view.findViewById(R.id.llAiReviewTopics);
         View tvRecommendTitle = view.findViewById(R.id.tvAiReviewRecommendTitle);
         LinearLayout llRecommendations = view.findViewById(R.id.llAiReviewRecommendations);
+        View layoutFooter = view.findViewById(R.id.layoutAiReviewFooter);
         View btnStart = view.findViewById(R.id.btnAiReviewStart);
 
         view.findViewById(R.id.btnBackAiReview).setOnClickListener(v ->
@@ -91,6 +92,7 @@ public class AiPersonalizedReviewFragment extends Fragment {
         viewModel.getResult().observe(getViewLifecycleOwner(), result -> {
             ViewAnimations.setVisibleWithFade(scroll, result != null);
             if (result == null) {
+                layoutFooter.setVisibility(View.GONE);
                 return;
             }
             List<LearningTopicResponse> topics = result.topics;
@@ -102,7 +104,7 @@ public class AiPersonalizedReviewFragment extends Fragment {
             cardSummary.setVisibility(hasTopics && hasSummary ? View.VISIBLE : View.GONE);
             tvSummary.setText(result.summary);
             tvTopicsTitle.setVisibility(hasTopics ? View.VISIBLE : View.GONE);
-            btnStart.setVisibility(hasTopics ? View.VISIBLE : View.GONE);
+            layoutFooter.setVisibility(hasTopics ? View.VISIBLE : View.GONE);
             tvRecommendTitle.setVisibility(hasRecommendations ? View.VISIBLE : View.GONE);
 
             llTopics.removeAllViews();
