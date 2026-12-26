@@ -198,6 +198,10 @@ public class ImageLearningViewModel extends AndroidViewModel {
         errorMessage.setValue(messageRes);
     }
 
+    public void clearError() {
+        errorMessage.setValue(null);
+    }
+
     //Bấm "Lưu N từ đã chọn": lưu các từ đang tick vào Room (của tài khoản hiện tại), từ đã có thì bỏ qua
     public void saveAll() {
         List<AiImageResponse.ImageObject> items = objects.getValue();

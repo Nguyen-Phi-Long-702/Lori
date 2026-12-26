@@ -27,6 +27,7 @@ import androidx.camera.lifecycle.ProcessCameraProvider;
 import androidx.camera.view.PreviewView;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
+import androidx.lifecycle.LiveData;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.Navigation;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -77,12 +78,13 @@ public class ImageLearningFragment extends Fragment {
     private File pendingCapture;
     //Chỉ hỏi quyền camera một lần mỗi lần mở màn; các lần quay lại khu chụp sau đó chỉ hiện dòng gợi ý
     private boolean cameraPermissionAsked;
-    //Hết thời gian chờ chụp: mở khóa nút chụp và báo lỗi để người học thử lại
+    //CameraX có thể vẫn giữ yêu cầu đã hết hạn, khiến lần chụp sau bị xếp hàng mãi.
     private final Runnable captureTimeout = () -> {
-        pendingCapture = null;
-        updateShutter();
+        if (pendingCapture == null) return;
+        stopCamera();
         hideCameraHint();
         viewModel.showError(R.string.image_error_capture);
+        startCameraIfPermitted();
     };
 
     private final ActivityResultLauncher<String> cameraPermissionLauncher = registerForActivityResult(
@@ -341,7 +343,9 @@ public class ImageLearningFragment extends Fragment {
                 Camera camera = cameraProvider.bindToLifecycle(getViewLifecycleOwner(),
                         CameraSelector.DEFAULT_BACK_CAMERA, preview, capture);
                 //Camera bị khóa hoặc đang bị app khác dùng báo lỗi bất đồng bộ qua CameraState, không ném ngoại lệ
-                camera.getCameraInfo().getCameraState().observe(getViewLifecycleOwner(), state -> {
+                LiveData<CameraState> states = camera.getCameraInfo().getCameraState();
+                states.removeObservers(getViewLifecycleOwner());
+                states.observe(getViewLifecycleOwner(), state -> {
                     if (version != cameraVersion) return;
                     if (state.getError() != null) {
                         cancelCapture();
@@ -396,6 +400,7 @@ public class ImageLearningFragment extends Fragment {
         }
         //Khóa nút tới khi ViewModel chuyển sang "đang nhận diện" (hoặc chụp lỗi), tránh chụp đúp
         btnShutter.setEnabled(false);
+        viewModel.clearError();
         showCameraHint(R.string.image_capturing);
         btnShutter.postDelayed(captureTimeout, CAPTURE_TIMEOUT_MS);
         File file = new File(requireContext().getCacheDir(), "identify_" + System.currentTimeMillis() + ".jpg");
