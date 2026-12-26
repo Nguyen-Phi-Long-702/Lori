@@ -46,6 +46,7 @@
     <color name="leaderboard_score">#34C5A8</color>
     <color name="segment_active">#205985</color>
     <color name="on_segment_active">#EAF4FF</color>
-    <color name="exam_flag_icon">#FFCA70</color>
+    <color name="attention_text">#FFCA70</color>
+    <color name="exam_flag_icon">@color/attention_text</color>
     <color name="confidence_text">#79D8C0</color>
 </resources>

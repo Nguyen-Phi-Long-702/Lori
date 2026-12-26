@@ -696,4 +696,5 @@
     <string name="cd_sentence_clear">Xóa nội dung câu</string>
     <string name="profile_study_period">30 ngày gần đây · %1$s – %2$s</string>
     <string name="exam_loading">Đang tải đề thi…</string>
+    <string name="exam_weak_answered_title">Điểm cần ôn · Chỉ tính các câu đã trả lời</string>
 </resources>

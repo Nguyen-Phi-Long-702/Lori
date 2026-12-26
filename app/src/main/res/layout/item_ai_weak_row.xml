@@ -39,10 +39,10 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="8dp"
-                android:textColor="@color/confidence_text"
+                android:textColor="@color/attention_text"
                 android:textSize="12sp"
                 android:textStyle="bold"
-                tools:text="Sai 6/10" />
+                tools:text="Đúng 4/10" />
 
             <!-- Chỉ hiện khi dòng bấm được -->
             <ImageView
@@ -64,7 +64,7 @@
             android:layout_marginTop="8dp"
             android:indeterminate="false"
             android:max="100"
-            app:indicatorColor="@color/confidence_text"
+            app:indicatorColor="@color/attention_text"
             app:trackColor="?attr/colorSurfaceContainerHigh"
             app:trackCornerRadius="3dp"
             app:trackThickness="6dp"

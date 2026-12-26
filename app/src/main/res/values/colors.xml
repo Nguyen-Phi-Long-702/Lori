@@ -76,6 +76,7 @@
     <color name="google_red">#EA4335</color>
     <color name="segment_active">@color/lori_inverse_surface</color>
     <color name="on_segment_active">@color/lori_inverse_on_surface</color>
-    <color name="exam_flag_icon">#956000</color>
+    <color name="attention_text">#956000</color>
+    <color name="exam_flag_icon">@color/attention_text</color>
     <color name="confidence_text">#116A59</color>
 </resources>

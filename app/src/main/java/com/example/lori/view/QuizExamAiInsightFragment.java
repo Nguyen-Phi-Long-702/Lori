@@ -58,7 +58,7 @@ public class QuizExamAiInsightFragment extends Fragment {
         View cardSummary = view.findViewById(R.id.cardAiInsightSummary);
         TextView tvSummary = view.findViewById(R.id.tvAiInsightSummary);
         TextView tvNoWeak = view.findViewById(R.id.tvAiInsightNoWeak);
-        View tvWeakTitle = view.findViewById(R.id.tvAiInsightWeakTitle);
+        TextView tvWeakTitle = view.findViewById(R.id.tvAiInsightWeakTitle);
         LinearLayout llWeak = view.findViewById(R.id.llAiInsightWeak);
         View tvPatternsTitle = view.findViewById(R.id.tvAiInsightPatternsTitle);
         TextView tvPatterns = view.findViewById(R.id.tvAiInsightPatterns);
@@ -120,6 +120,8 @@ public class QuizExamAiInsightFragment extends Fragment {
                     ? R.string.ai_insight_incomplete : R.string.ai_insight_no_weak);
             tvNoWeak.setVisibility(hasWeak ? View.GONE : View.VISIBLE);
             tvWeakTitle.setVisibility(hasWeak ? View.VISIBLE : View.GONE);
+            tvWeakTitle.setText(fromExam
+                    ? R.string.exam_weak_answered_title : R.string.ai_insight_weak_title);
             tvPatternsTitle.setVisibility(hasPatterns ? View.VISIBLE : View.GONE);
             tvPatterns.setVisibility(hasPatterns ? View.VISIBLE : View.GONE);
             tvPatterns.setText(hasPatterns ? "• " + TextUtils.join("\n• ", insight.patterns) : "");
