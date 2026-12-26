@@ -459,7 +459,7 @@
 
     <!-- Thẻ Trợ lý tiếng Anh ở Home -->
     <string name="home_ai_tutor_title">Trợ lý tiếng Anh</string>
-    <string name="home_ai_tutor_desc">Hỏi đáp, hội thoại, ôn tập và học từ qua ảnh</string>
+    <string name="home_ai_tutor_desc">Hỏi đáp, hội thoại, ôn tập và học qua ảnh</string>
     <string name="ai_tutor_feature_name">Trợ lý tiếng Anh</string>
 
     <!-- Màn AI Tutor Home -->
