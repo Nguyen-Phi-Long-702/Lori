@@ -63,7 +63,7 @@ public class FlashcardFragment extends Fragment {
 
         viewModel = new ViewModelProvider(this).get(FlashcardViewModel.class);
 
-        pagerAdapter = new FlashcardPagerAdapter(this::speak);
+        pagerAdapter = new FlashcardPagerAdapter(this::speak, viewModel::isFlipped, viewModel::setFlipped);
         vpFlashcards.setAdapter(pagerAdapter);
         //Đồng bộ vị trí flashcard hiện tại với viewmodel
         vpFlashcards.registerOnPageChangeCallback(new ViewPager2.OnPageChangeCallback() {

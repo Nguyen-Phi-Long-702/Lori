@@ -1,6 +1,8 @@
 package com.example.lori.viewmodel;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -60,6 +62,30 @@ public class FlashcardViewModelTest {
         viewModel.setCurrentIndex(3);
 
         assertEquals(Integer.valueOf(3), viewModel.getCurrentIndex().getValue());
+    }
+
+    @Test
+    public void flippedFaceBelongsToWordAndSurvivesReloadingSameTopic() {
+        viewModel.loadTopic(1);
+        viewModel.setFlipped(10, true);
+
+        viewModel.loadTopic(1);
+
+        assertTrue(viewModel.isFlipped(10));
+        assertFalse(viewModel.isFlipped(11));
+        viewModel.setFlipped(10, false);
+        assertFalse(viewModel.isFlipped(10));
+    }
+
+    @Test
+    public void changingTopicClearsFlippedFaces() {
+        viewModel.loadTopic(1);
+        viewModel.setFlipped(10, true);
+
+        viewModel.loadTopic(2);
+        viewModel.loadTopic(1);
+
+        assertFalse(viewModel.isFlipped(10));
     }
 
     @Test

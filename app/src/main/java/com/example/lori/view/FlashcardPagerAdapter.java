@@ -15,6 +15,8 @@ import com.google.android.material.card.MaterialCardView;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.BiConsumer;
+import java.util.function.IntPredicate;
 
 //Adapter quản lý các flashcard hiển thị trong viewpager2
 public class FlashcardPagerAdapter extends RecyclerView.Adapter<FlashcardPagerAdapter.CardViewHolder> {
@@ -26,9 +28,14 @@ public class FlashcardPagerAdapter extends RecyclerView.Adapter<FlashcardPagerAd
 
     private List<TopicWord> words = new ArrayList<>();
     private final OnSpeakClickListener speakClickListener;
+    private final IntPredicate isFlipped;
+    private final BiConsumer<Integer, Boolean> onFlip;
 
-    public FlashcardPagerAdapter(OnSpeakClickListener speakClickListener) {
+    public FlashcardPagerAdapter(OnSpeakClickListener speakClickListener, IntPredicate isFlipped,
+                                 BiConsumer<Integer, Boolean> onFlip) {
         this.speakClickListener = speakClickListener;
+        this.isFlipped = isFlipped;
+        this.onFlip = onFlip;
     }
 
     //Cập nhật danh sách từ vựng và yêu cầu recyclerview vẽ lại các item
@@ -42,12 +49,13 @@ public class FlashcardPagerAdapter extends RecyclerView.Adapter<FlashcardPagerAd
     public CardViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
         View view = LayoutInflater.from(parent.getContext())
                 .inflate(R.layout.item_flashcard, parent, false);
-        return new CardViewHolder(view, speakClickListener);
+        return new CardViewHolder(view, speakClickListener, onFlip);
     }
 
     @Override
     public void onBindViewHolder(@NonNull CardViewHolder holder, int position) {
-        holder.bind(words.get(position));
+        TopicWord word = words.get(position);
+        holder.bind(word, isFlipped.test(word.id));
     }
 
     @Override
@@ -66,8 +74,10 @@ public class FlashcardPagerAdapter extends RecyclerView.Adapter<FlashcardPagerAd
         private final TextView tvMeaningBack;
         private final TextView tvWordBack;
         private final ImageButton btnSpeakFront;
+        private int wordId;
 
-        CardViewHolder(@NonNull View itemView, OnSpeakClickListener speakClickListener) {
+        CardViewHolder(@NonNull View itemView, OnSpeakClickListener speakClickListener,
+                       BiConsumer<Integer, Boolean> onFlip) {
             super(itemView);
             cardFront = itemView.findViewById(R.id.cardFront);
             cardBack = itemView.findViewById(R.id.cardBack);
@@ -83,7 +93,11 @@ public class FlashcardPagerAdapter extends RecyclerView.Adapter<FlashcardPagerAd
             cardFront.setCameraDistance(distance);
             cardBack.setCameraDistance(distance);
 
-            View.OnClickListener flipListener = v -> flip();
+            View.OnClickListener flipListener = v -> {
+                boolean showBack = cardFront.getVisibility() == View.VISIBLE;
+                onFlip.accept(wordId, showBack);
+                flip(showBack);
+            };
             cardFront.setOnClickListener(flipListener);
             cardBack.setOnClickListener(flipListener);
             ((View) tvWordFront.getParent()).setOnClickListener(flipListener);
@@ -98,15 +112,15 @@ public class FlashcardPagerAdapter extends RecyclerView.Adapter<FlashcardPagerAd
             });
         }
 
-        //Gán dữ liệu từ vựng và đưa flashcard về mặt trước trước khi tái sử dụng
-        void bind(TopicWord word) {
+        void bind(TopicWord word, boolean flipped) {
+            wordId = word.id;
             cardFront.animate().cancel();
             cardBack.animate().cancel();
 
             cardFront.setRotationY(0f);
-            cardFront.setVisibility(View.VISIBLE);
+            cardFront.setVisibility(flipped ? View.INVISIBLE : View.VISIBLE);
             cardBack.setRotationY(0f);
-            cardBack.setVisibility(View.INVISIBLE);
+            cardBack.setVisibility(flipped ? View.VISIBLE : View.INVISIBLE);
 
             tvWordFront.setText(word.word);
             tvWordBack.setText(word.word);
@@ -120,8 +134,7 @@ public class FlashcardPagerAdapter extends RecyclerView.Adapter<FlashcardPagerAd
         }
 
         //Thực hiện hiệu ứng lật giữa mặt trước và mặt sau của flashcard
-        private void flip() {
-            boolean frontVisible = cardFront.getVisibility() == View.VISIBLE;
+        private void flip(boolean frontVisible) {
             MaterialCardView viewOut = frontVisible ? cardFront : cardBack;
             MaterialCardView viewIn = frontVisible ? cardBack : cardFront;
 
