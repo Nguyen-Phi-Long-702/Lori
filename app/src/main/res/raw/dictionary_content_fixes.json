@@ -207,6 +207,7 @@
     ["grammar_lessons", "Câu tường thuật (câu hỏi & mệnh lệnh)", "content_html", "<em>\"Close the door,\" he said.</em> → <em>He told me to close the door.</em>", "<em>\"Open the window,\" he said.</em> → <em>He told me to open the window.</em>"],
     ["grammar_lessons", "Mệnh đề phân từ", "content_html", "Walking down the street, I saw an old friend.", "Walking home, I saw an old friend."],
     ["grammar_lessons", "Mệnh đề phân từ", "content_html", "Written in 1990, the book became a bestseller.", "Written in English, the book reached a wider audience."],
+    ["grammar_lessons", "Mệnh đề phân từ", "content_html", "(= The book, which was written in 1990...)", "(= The book, which was written in English...)"],
     ["grammar_lessons", "Câu chẻ", "content_html", " <em>It was John who broke the window.</em>", ""],
     ["grammar_lessons", "Câu chẻ", "content_html", " <em>What I need is a holiday.</em>", ""],
     ["definitions", null, "definition", "Mặt đồng hồ, công tơ... ) ((cũng) plate dial); đĩa số (máy điện thoại).", "Mặt đồng hồ, công tơ... ((cũng) plate dial); đĩa số (máy điện thoại)."],

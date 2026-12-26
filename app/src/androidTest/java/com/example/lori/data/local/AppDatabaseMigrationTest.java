@@ -70,6 +70,22 @@ public class AppDatabaseMigrationTest {
     }
 
     @Test
+    public void upgradeAlignsParticipleExplanationWithRevisedExample() {
+        AppDatabase.MIGRATION_3_4.migrate(db);
+        db.execSQL("INSERT INTO dictionary_patch (version) VALUES (4)");
+        String example = "<em>Written in English, the book reached a wider audience.</em> ";
+        db.execSQL("INSERT INTO grammar_lessons (id, title, title_vi, level, content_html, order_index) "
+                + "VALUES (91, 'Participle Clauses', 'Mệnh đề phân từ', 'advanced', ?, 29)",
+                new Object[]{example + "(= The book, which was written in 1990...)"});
+        Context context = ApplicationProvider.getApplicationContext();
+        DictionaryPatch.apply(db, context.getResources());
+        try (Cursor lesson = db.query("SELECT content_html FROM grammar_lessons WHERE id = 91")) {
+            assertTrue(lesson.moveToFirst());
+            assertEquals(example + "(= The book, which was written in English...)", lesson.getString(0));
+        }
+    }
+
+    @Test
     public void upgradePreservesNestedMeaningAndRemovesDuplicateParentheses() {
         AppDatabase.MIGRATION_3_4.migrate(db);
         db.execSQL("INSERT INTO dictionary_patch (version) VALUES (3)");

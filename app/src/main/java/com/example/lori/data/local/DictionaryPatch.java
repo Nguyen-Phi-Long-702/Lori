@@ -25,7 +25,7 @@ import java.util.regex.Pattern;
 //Sửa dữ liệu của dictionary.db đóng sẵn trong APK. Tăng PATCH_VERSION khi thay đổi bản vá.
 final class DictionaryPatch {
 
-    private static final int PATCH_VERSION = 4;
+    private static final int PATCH_VERSION = 5;
     private static final String TAG = "DictionaryPatch";
 
     //{từ, từ loại, nghĩa}: các từ cơ bản đóng gói thiếu nghĩa (L20-09)
