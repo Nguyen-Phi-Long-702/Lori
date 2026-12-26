@@ -3,8 +3,10 @@ from collections import Counter
 from dataclasses import dataclass, field
 
 from context.context_builder import EXERCISE_COUNT, EXERCISE_GENDER_PAIRS, build_exercise_prompt
+from context.reviewed_vocabulary import REVIEWED_VOCABULARY
 from guardrails.sanitized_log import log_exercise_batch
 from orchestrator.reply_parsing import is_text, parse_json_object
+from orchestrator.vocabulary_review import reviewed_exercises
 from providers.base import AiProvider, ProviderError
 
 OPTION_COUNT = 4
@@ -27,6 +29,11 @@ class _Batch:
 
 # Khong qua sanitize_input: payload la du lieu co cau truc do Backend dung, khong co van ban tu do cua hoc vien
 def exercise_workflow(provider: AiProvider, payload: dict) -> dict:
+    if payload["category"] == "vocabulary":
+        bank = REVIEWED_VOCABULARY.get(_key(payload["topic"]))
+        if bank:
+            return reviewed_exercises(provider, payload, bank)
+
     earlier = list(payload.get("avoidQuestions") or [])
     seen = {_question_key(question) for question in earlier}
     exercises = []

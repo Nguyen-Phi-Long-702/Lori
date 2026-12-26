@@ -39,6 +39,13 @@ def log_exercise_batch(attempt, received, accepted, missing, rejected, error=Non
     )
 
 
+def log_exercise_selection(available, chosen, filled, error):
+    logger.info(
+        "exercise_selection available=%d chosen=%d filled=%d error=%s",
+        available, chosen, filled, error or "-",
+    )
+
+
 def log_ai_call(request_id, task_type, model_id, latency_ms, payload, response, error):
     """Lop 7: moi lan goi AI ghi mot dong, noi dung da qua PiiRedactor; khong ghi thong diep cua loi (co the chua noi dung)."""
     logger.info(
