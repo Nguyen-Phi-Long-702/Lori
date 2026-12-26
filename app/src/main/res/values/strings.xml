@@ -289,7 +289,7 @@
     <string name="premium_success_item_ai">Hội thoại AI và bài tập cá nhân hóa</string>
     <string name="premium_success_item_image">Nhận diện ảnh</string>
     <string name="premium_success_button">Bắt đầu khám phá</string>
-    <string name="auth_error_session_expired">Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại</string>
+    <string name="auth_error_session_expired">Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.</string>
     <string name="premium_error_forbidden">Thanh toán thử chưa được bật.</string>
     <string name="premium_error_already_lifetime">Bạn đã có Premium vĩnh viễn</string>
 

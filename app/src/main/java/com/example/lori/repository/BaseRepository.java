@@ -8,6 +8,7 @@ import androidx.lifecycle.MutableLiveData;
 
 import com.example.lori.data.local.SessionManager;
 import com.example.lori.data.remote.RetrofitClient;
+import com.example.lori.data.remote.TokenAuthenticator;
 import com.example.lori.data.remote.dto.ApiErrorResponse;
 import com.example.lori.utils.NetworkStateManager;
 import com.google.gson.Gson;
@@ -58,6 +59,10 @@ public abstract class BaseRepository {
             @Override
             public void onFailure(@NonNull Call<T> call, @NonNull Throwable t) {
                 if (call.isCanceled()) {
+                    return;
+                }
+                if (t instanceof TokenAuthenticator.RefreshException failure) {
+                    result.setValue(ApiResult.httpError(failure.code, null));
                     return;
                 }
                 result.setValue(t instanceof SocketTimeoutException

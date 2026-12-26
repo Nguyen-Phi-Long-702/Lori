@@ -1,6 +1,9 @@
 package com.example.lori.data.remote;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertSame;
+import static org.junit.Assert.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -15,6 +18,7 @@ import org.junit.Before;
 import org.junit.Test;
 
 import java.io.IOException;
+import java.net.SocketTimeoutException;
 
 import okhttp3.Protocol;
 import okhttp3.Request;
@@ -47,9 +51,44 @@ public class TokenAuthenticatorTest {
     }
 
     @Test
-    public void networkFailureKeepsSession() throws IOException {
-        when(call.execute()).thenThrow(new IOException());
-        assertNull(authenticator.authenticate(null, unauthorized));
+    public void networkFailureReachesCallerWithoutExpiringSession() throws IOException {
+        IOException failure = new IOException();
+        when(call.execute()).thenThrow(failure);
+        assertSame(failure, assertThrows(IOException.class, () -> authenticator.authenticate(null, unauthorized)));
+        verify(store, never()).expire();
+    }
+
+    @Test
+    public void refreshTimeoutKeepsItsTypeAndAllowsRetry() throws IOException {
+        AuthResponse renewed = new AuthResponse();
+        renewed.accessToken = "renewed";
+        renewed.refreshToken = "next";
+        when(call.execute()).thenThrow(new SocketTimeoutException()).thenReturn(retrofit2.Response.success(renewed));
+
+        assertThrows(SocketTimeoutException.class, () -> authenticator.authenticate(null, unauthorized));
+        verify(store, never()).expire();
+        verify(store, never()).saveTokens(any(), any());
+        Request retry = authenticator.authenticate(null, unauthorized);
+        assertEquals("Bearer renewed", retry.header("Authorization"));
+        verify(store).saveTokens("renewed", "next");
+    }
+
+    @Test
+    public void unavailableRefreshDoesNotReturnOriginalUnauthorized() throws IOException {
+        when(call.execute()).thenReturn(retrofit2.Response.error(503, ResponseBody.create("", null)));
+        TokenAuthenticator.RefreshException failure = assertThrows(TokenAuthenticator.RefreshException.class,
+                () -> authenticator.authenticate(null, unauthorized));
+        assertEquals(503, failure.code);
+        verify(store, never()).expire();
+    }
+
+    @Test
+    public void incompleteRefreshCannotOverwriteSession() throws IOException {
+        AuthResponse incomplete = new AuthResponse();
+        incomplete.accessToken = "renewed";
+        when(call.execute()).thenReturn(retrofit2.Response.success(incomplete));
+        assertThrows(IOException.class, () -> authenticator.authenticate(null, unauthorized));
+        verify(store, never()).saveTokens(any(), any());
         verify(store, never()).expire();
     }
 

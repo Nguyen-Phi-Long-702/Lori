@@ -31,7 +31,7 @@ public class TokenAuthenticator implements Authenticator {
     }
 
     @Override
-    public Request authenticate(Route route, Response response) {
+    public Request authenticate(Route route, Response response) throws IOException {
         //401 của /api/auth/* (vd sai mật khẩu khi đăng nhập) là lỗi nghiệp vụ, không phải token hết hạn
         if (response.request().url().encodedPath().startsWith(AUTH_PATH_PREFIX)) {
             return null;
@@ -58,13 +58,8 @@ public class TokenAuthenticator implements Authenticator {
                 return null;
             }
 
-            retrofit2.Response<AuthResponse> refreshResponse;
-            try {
-                refreshResponse = refreshApi.refresh(new RefreshTokenRequest(refreshToken)).execute();
-            } catch (IOException e) {
-                //Lỗi mạng: giữ nguyên token, để request gốc nhận lỗi 401
-                return null;
-            }
+            retrofit2.Response<AuthResponse> refreshResponse =
+                    refreshApi.refresh(new RefreshTokenRequest(refreshToken)).execute();
 
             synchronized (tokenStore) {
                 //Không ghi đè phiên đã đổi hoặc đã đăng xuất trong khi chờ mạng
@@ -72,15 +67,29 @@ public class TokenAuthenticator implements Authenticator {
                     return null;
                 }
                 AuthResponse body = refreshResponse.body();
-                if (refreshResponse.isSuccessful() && body != null) {
+                if (refreshResponse.isSuccessful() && body != null
+                        && body.accessToken != null && !body.accessToken.trim().isEmpty()
+                        && body.refreshToken != null && !body.refreshToken.trim().isEmpty()) {
                     tokenStore.saveTokens(body.accessToken, body.refreshToken);
                     return withBearerToken(response.request(), body.accessToken);
                 }
                 if (refreshResponse.code() == 401) {
                     tokenStore.expire();
+                    return null;
                 }
-                return null;
+                if (refreshResponse.code() >= 500 || refreshResponse.code() == 429) {
+                    throw new RefreshException(refreshResponse.code());
+                }
+                throw new IOException("Không thể làm mới phiên đăng nhập");
             }
+        }
+    }
+
+    public static final class RefreshException extends IOException {
+        public final int code;
+
+        private RefreshException(int code) {
+            this.code = code;
         }
     }
 
