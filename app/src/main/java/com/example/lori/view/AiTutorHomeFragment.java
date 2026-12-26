@@ -30,21 +30,21 @@ public class AiTutorHomeFragment extends Fragment {
                 .setOnClickListener(v -> Navigation.findNavController(v).navigateUp());
 
         view.findViewById(R.id.cardAiChat).setOnClickListener(v ->
-                Navigation.findNavController(v).navigate(R.id.action_aiTutorHomeFragment_to_aiChatFragment));
+                NavigationActions.open(this, R.id.action_aiTutorHomeFragment_to_aiChatFragment));
 
         view.findViewById(R.id.cardAiSentenceCheck).setOnClickListener(v ->
-                Navigation.findNavController(v).navigate(R.id.action_aiTutorHomeFragment_to_sentenceCheckFragment));
+                NavigationActions.open(this, R.id.action_aiTutorHomeFragment_to_sentenceCheckFragment));
 
         view.findViewById(R.id.cardAiPractice).setOnClickListener(v ->
-                Navigation.findNavController(v).navigate(R.id.action_aiTutorHomeFragment_to_aiPersonalizedReviewFragment));
+                NavigationActions.open(this, R.id.action_aiTutorHomeFragment_to_aiPersonalizedReviewFragment));
 
         view.findViewById(R.id.cardAiInsight).setOnClickListener(v ->
-                Navigation.findNavController(v).navigate(R.id.action_aiTutorHomeFragment_to_learningInsightFragment));
+                NavigationActions.open(this, R.id.action_aiTutorHomeFragment_to_learningInsightFragment));
 
         view.findViewById(R.id.cardAiImage).setOnClickListener(v ->
-                Navigation.findNavController(v).navigate(R.id.action_aiTutorHomeFragment_to_imageLearningFragment));
+                NavigationActions.open(this, R.id.action_aiTutorHomeFragment_to_imageLearningFragment));
 
         view.findViewById(R.id.cardAiConversation).setOnClickListener(v ->
-                Navigation.findNavController(v).navigate(R.id.action_aiTutorHomeFragment_to_aiConversation));
+                NavigationActions.open(this, R.id.action_aiTutorHomeFragment_to_aiConversation));
     }
 }

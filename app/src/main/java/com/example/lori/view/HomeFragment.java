@@ -18,7 +18,6 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
-import androidx.navigation.Navigation;
 
 import com.example.lori.MainActivity;
 import com.example.lori.R;
@@ -139,7 +138,7 @@ public class HomeFragment extends Fragment {
         //Premium: mở AI Tutor Home; Free: mở dialog nâng cấp (giống cách QuizFragment gác tính năng Premium)
         cardAiTutor.setOnClickListener(v -> {
             if (viewModel.isPremium()) {
-                Navigation.findNavController(v).navigate(R.id.action_homeFragment_to_aiTutorHomeFragment);
+                NavigationActions.open(this, R.id.action_homeFragment_to_aiTutorHomeFragment);
             } else {
                 PremiumPromptDialog.newInstance(getString(R.string.ai_tutor_feature_name))
                         .show(getChildFragmentManager(), "premium_prompt");

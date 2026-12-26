@@ -21,7 +21,7 @@
     <string name="home_exp_format">%1$s</string>
     <string name="home_exp_placeholder">–</string>
     <string name="home_exp_gain_format">+%1$s EXP</string>
-    <string name="home_back_exit_hint">Nhấn Back lần nữa để thoát</string>
+    <string name="home_back_exit_hint">Nhấn Quay lại lần nữa để thoát</string>
     <string name="home_level_format">Lv %1$d</string>
     <string name="home_level_placeholder">Lv –</string>
     <string name="home_streak_format">%1$d ngày</string>

@@ -13,7 +13,6 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
-import androidx.navigation.Navigation;
 
 import com.example.lori.AuthActivity;
 import com.example.lori.R;
@@ -84,8 +83,7 @@ public class RegisterFragment extends Fragment {
         });
 
         //Chuyển sang tab Đăng nhập
-        tabLogin.setOnClickListener(v -> Navigation.findNavController(v)
-                .navigate(R.id.action_registerFragment_to_loginFragment));
+        tabLogin.setOnClickListener(v -> NavigationActions.open(this, R.id.action_registerFragment_to_loginFragment));
 
         viewModel.getNameError().observe(getViewLifecycleOwner(),
                 res -> FormErrorClearer.setError(layoutName, res == null ? null : getString(res)));

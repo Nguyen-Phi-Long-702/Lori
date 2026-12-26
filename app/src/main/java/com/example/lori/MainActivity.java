@@ -52,6 +52,7 @@ public class MainActivity extends AppCompatActivity {
         ViewCompat.setOnApplyWindowInsetsListener(bottomNav, (v, insets) -> insets);
         //Đồng bộ bottomnavigationview với navcontroller
         NavigationUI.setupWithNavController(bottomNav, navController);
+        bottomNav.setOnItemReselectedListener(item -> navController.popBackStack(item.getItemId(), false));
 
         //Bật lịch đồng bộ 30 phút/lần. Vào được MainActivity nghĩa là đã đăng nhập; gọi lại nhiều lần vẫn an toàn (chỉ có 1 lịch)
         SyncManager.schedule(this);
@@ -64,6 +65,8 @@ public class MainActivity extends AppCompatActivity {
                 bannerOffline.setVisibility(Boolean.FALSE.equals(online) ? View.VISIBLE : View.GONE));
 
         navController.addOnDestinationChangedListener((controller, destination, arguments) -> {
+            androidx.core.view.WindowCompat.getInsetsController(getWindow(), bottomNav)
+                    .hide(WindowInsetsCompat.Type.ime());
             int destId = destination.getId();
 
             //Ẩn thanh điều hướng dưới ở các màn hình cần tập trung toàn màn hình hoặc đã có nút quay lại riêng
@@ -103,6 +106,9 @@ public class MainActivity extends AppCompatActivity {
     //Ánh xạ một màn hình con về đúng tab cha của nó trên thanh điều hướng dưới
     //Trả về -1 nếu màn hình đã khớp trực tiếp với 1 tab
     private int resolveParentTabId(int destinationId, @Nullable Bundle arguments) {
+        if (destinationId == R.id.wordDetailFragment && (arguments == null || arguments.getInt("topicId", -1) < 0)) {
+            return R.id.dictionaryFragment;
+        }
         if (destinationId == R.id.flashcardFragment
                 || destinationId == R.id.wordDetailFragment
                 || destinationId == R.id.grammarListFragment

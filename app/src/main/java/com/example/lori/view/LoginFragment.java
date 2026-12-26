@@ -13,7 +13,6 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
-import androidx.navigation.Navigation;
 
 import com.example.lori.AuthActivity;
 import com.example.lori.R;
@@ -77,11 +76,9 @@ public class LoginFragment extends Fragment {
         });
 
         //Chuyển sang tab Đăng ký
-        tabRegister.setOnClickListener(v -> Navigation.findNavController(v)
-                .navigate(R.id.action_loginFragment_to_registerFragment));
+        tabRegister.setOnClickListener(v -> NavigationActions.open(this, R.id.action_loginFragment_to_registerFragment));
 
-        view.findViewById(R.id.tvForgotPassword).setOnClickListener(v -> Navigation.findNavController(v)
-                .navigate(R.id.action_loginFragment_to_forgotPasswordFragment));
+        view.findViewById(R.id.tvForgotPassword).setOnClickListener(v -> NavigationActions.open(this, R.id.action_loginFragment_to_forgotPasswordFragment));
 
         viewModel.getEmailError().observe(getViewLifecycleOwner(),
                 res -> FormErrorClearer.setError(layoutEmail, res == null ? null : getString(res)));

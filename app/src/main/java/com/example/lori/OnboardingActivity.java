@@ -102,6 +102,7 @@ public class OnboardingActivity extends AppCompatActivity {
             ImageView dot = new ImageView(this);
             LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(sizePx, sizePx);
             params.setMargins(marginPx, 0, marginPx, 0);
+            dot.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
             dot.setLayoutParams(params);
             dotsContainer.addView(dot);
         }

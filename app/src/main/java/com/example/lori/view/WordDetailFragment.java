@@ -79,8 +79,7 @@ public class WordDetailFragment extends Fragment {
                 quizArgs.putString("quizType", "vocab");
                 quizArgs.putInt("itemId", topicId);
                 quizArgs.putString("itemTitle", topicName);
-                Navigation.findNavController(v)
-                        .navigate(R.id.action_wordDetailFragment_to_quizFragment, quizArgs);
+                NavigationActions.open(this, R.id.action_wordDetailFragment_to_quizFragment, quizArgs);
             });
         } else {
             btnStartQuiz.setVisibility(View.GONE);

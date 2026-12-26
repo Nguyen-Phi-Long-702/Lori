@@ -42,6 +42,11 @@ public class SplashActivity extends AppCompatActivity {
             return insets;
         });
 
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
         playLogoAnimation();
     }
 
@@ -63,10 +68,10 @@ public class SplashActivity extends AppCompatActivity {
     }
 
     @Override
-    protected void onDestroy() {
+    protected void onPause() {
         findViewById(R.id.imgLogo).animate().cancel();
         handler.removeCallbacks(navigate);
-        super.onDestroy();
+        super.onPause();
     }
 
     //Chọn màn hình tiếp theo: lần đầu -> giới thiệu; đã có phiên đăng nhập -> vào thẳng app; còn lại -> Đăng nhập
