@@ -86,6 +86,8 @@ public class FlashcardPagerAdapter extends RecyclerView.Adapter<FlashcardPagerAd
             View.OnClickListener flipListener = v -> flip();
             cardFront.setOnClickListener(flipListener);
             cardBack.setOnClickListener(flipListener);
+            ((View) tvWordFront.getParent()).setOnClickListener(flipListener);
+            ((View) tvWordBack.getParent()).setOnClickListener(flipListener);
 
             //Chuyển yêu cầu phát âm về fragment thông qua callback
             itemView.findViewById(R.id.btnSpeakBack).setOnClickListener(v -> btnSpeakFront.performClick());

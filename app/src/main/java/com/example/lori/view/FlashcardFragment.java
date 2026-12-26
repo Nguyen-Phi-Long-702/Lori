@@ -69,7 +69,7 @@ public class FlashcardFragment extends Fragment {
         vpFlashcards.registerOnPageChangeCallback(new ViewPager2.OnPageChangeCallback() {
             @Override
             public void onPageSelected(int position) {
-                viewModel.setCurrentIndex(position);
+                if (pagerAdapter.getItemCount() > 0) viewModel.setCurrentIndex(position);
             }
         });
 
@@ -80,11 +80,15 @@ public class FlashcardFragment extends Fragment {
             args.putString("quizType", "vocab");
             args.putInt("itemId", topicId);
             args.putString("itemTitle", topicName);
-            Navigation.findNavController(v).navigate(R.id.action_flashcardFragment_to_quizFragment, args);
+            NavigationActions.open(this, R.id.action_flashcardFragment_to_quizFragment, args);
         });
         viewModel.getWords().observe(getViewLifecycleOwner(), words -> {
             quiz.setEnabled(words != null && !words.isEmpty());
-            onWordsChanged(words);
+            Integer saved = viewModel.getCurrentIndex().getValue();
+            pagerAdapter.setWords(words);
+            int index = Math.max(0, Math.min(saved == null ? 0 : saved, pagerAdapter.getItemCount() - 1));
+            if (pagerAdapter.getItemCount() > 0) vpFlashcards.setCurrentItem(index, false);
+            updateProgress(index);
         });
         viewModel.getCurrentIndex().observe(getViewLifecycleOwner(), this::updateProgress);
 
@@ -99,12 +103,6 @@ public class FlashcardFragment extends Fragment {
     }
 
     //Cập nhật danh sách flashcard và reset vị trí hiển thị
-    private void onWordsChanged(List<TopicWord> words) {
-        pagerAdapter.setWords(words);
-        updateProgress(0);
-    }
-
-    //Cập nhật vị trí hiện tại và thanh tiến độ của bộ flashcard
     private void updateProgress(int index) {
         List<TopicWord> words = viewModel.getWords().getValue();
         int total = words != null ? words.size() : 0;
@@ -121,7 +119,7 @@ public class FlashcardFragment extends Fragment {
         args.putString("meaning", word.meaning);
         args.putString("topicName", topicName);
         args.putInt("topicId", topicId);
-        Navigation.findNavController(view).navigate(R.id.action_flashcardFragment_to_wordDetailFragment, args);
+        NavigationActions.open(this, R.id.action_flashcardFragment_to_wordDetailFragment, args);
     }
 
     //Yêu cầu speechhelper phát âm từ vựng
