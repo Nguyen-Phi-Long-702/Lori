@@ -136,9 +136,9 @@
     <string name="quiz_result_subtitle_format">%1$s · %2$s</string>
     <string name="quiz_correct_label_format">Đúng: %1$d</string>
     <string name="quiz_incorrect_label_format">Sai: %1$d</string>
-    <string name="quiz_ai_insight_title">Xem phân tích AI chi tiết</string>
-    <string name="quiz_ai_insight_desc">AI sẽ chỉ ra điểm mạnh, điểm yếu và gợi ý ôn tập riêng cho bạn</string>
-    <string name="quiz_ai_insight_feature_name">phân tích AI chi tiết</string>
+    <string name="quiz_ai_insight_title">Xem nhận xét chi tiết</string>
+    <string name="quiz_ai_insight_desc">Điểm mạnh, lỗi thường gặp và gợi ý ôn tập</string>
+    <string name="quiz_ai_insight_feature_name">tính năng nhận xét chi tiết</string>
     <string name="quiz_finish_button">Quay lại</string>
     <string name="quiz_start_button">Làm bài kiểm tra</string>
     <string name="quiz_explanation_format"><b>Giải thích:</b> ^1</string>
@@ -500,9 +500,9 @@
 
     <!-- Bài tập AI (Tuần 13 Ngày 7) -->
     <string name="ai_retry_button">Thử lại</string>
-    <string name="nav_label_ai_exercise">Bài tập AI</string>
-    <string name="ai_exercise_loading">AI đang soạn bài tập cho bạn… Việc này có thể mất vài chục giây</string>
-    <string name="ai_analyzing_loading">Trợ lý tiếng Anh đang phân tích dữ liệu học tập của bạn. Việc này có thể mất vài chục giây.</string>
+    <string name="nav_label_ai_exercise">@string/ai_tutor_card_practice_title</string>
+    <string name="ai_exercise_loading">Đang chuẩn bị bài tập cho bạn…</string>
+    <string name="ai_analyzing_loading">Đang xem lại kết quả học tập của bạn…</string>
     <string name="ai_exercise_type_choice">TRẮC NGHIỆM</string>
     <string name="ai_exercise_type_fill">ĐIỀN VÀO CHỖ TRỐNG</string>
     <string name="ai_exercise_answer_hint">Nhập đáp án của bạn…</string>
@@ -511,7 +511,7 @@
     <string name="ai_exercise_feedback_correct_format">Chính xác! %1$s</string>
     <string name="ai_exercise_feedback_wrong_format">Chưa đúng. Đáp án đúng: %1$s\n%2$s</string>
     <string name="ai_exercise_result_button">Xem kết quả</string>
-    <string name="ai_exercise_result_subtitle_format">Bài tập AI · %1$s</string>
+    <string name="ai_exercise_result_subtitle_format">Bài tập · %1$s</string>
     <string name="ai_exercise_more_button">Luyện thêm</string>
 
     <!-- Ôn tập hôm nay (Tuần 13 Ngày 7) -->
@@ -524,7 +524,7 @@
     <string name="ai_weak_right_format">Đúng %1$d/%2$d</string>
 
     <!-- Phân tích AI sau Quiz/Exam (Tuần 13 Ngày 7) -->
-    <string name="nav_label_ai_insight">Phân tích AI</string>
+    <string name="nav_label_ai_insight">Nhận xét chi tiết</string>
     <string name="ai_insight_overview_title">TỔNG QUAN</string>
     <string name="ai_insight_weak_title">ĐIỂM YẾU PHÁT HIỆN ĐƯỢC</string>
     <string name="ai_insight_patterns_title">KIỂU LỖI HAY GẶP</string>
