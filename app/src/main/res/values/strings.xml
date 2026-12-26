@@ -567,7 +567,7 @@
     <string name="image_check_hint">AI có thể nhận nhầm vật. Hãy chọn những từ đúng trước khi lưu.</string>
     <string name="image_result_empty">Chưa nhận ra vật nào. Hãy chụp gần hơn hoặc thử ảnh khác.</string>
     <string name="image_example_title_format">Ví dụ với từ “%1$s”</string>
-    <string name="image_example_text_format">\"%1$s\"</string>
+    <string name="image_example_text_format">“%1$s”</string>
     <string name="image_save_selected_format">Lưu %1$d từ đã chọn</string>
     <string name="image_check_word_format">Chọn từ %1$s để lưu</string>
     <string name="image_save_done">Đã lưu</string>

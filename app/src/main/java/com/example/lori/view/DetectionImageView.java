@@ -3,6 +3,7 @@ package com.example.lori.view;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Paint;
+import android.graphics.Path;
 import android.graphics.RectF;
 import android.graphics.drawable.Drawable;
 import android.util.AttributeSet;
@@ -13,6 +14,7 @@ import androidx.annotation.Nullable;
 import androidx.appcompat.widget.AppCompatImageView;
 import androidx.core.graphics.ColorUtils;
 
+import com.example.lori.R;
 import com.example.lori.data.remote.dto.AiImageResponse;
 import com.google.android.material.color.MaterialColors;
 
@@ -32,6 +34,8 @@ public class DetectionImageView extends AppCompatImageView {
     private final Paint boxPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint labelBgPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint labelTextPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Path imageClip = new Path();
+    private final float cornerRadius;
     private final RectF imageRect = new RectF();
     private final float density;
     private final int primaryColor;
@@ -41,6 +45,7 @@ public class DetectionImageView extends AppCompatImageView {
 
     public DetectionImageView(@NonNull Context context, @Nullable AttributeSet attrs) {
         super(context, attrs);
+        cornerRadius = getResources().getDimension(R.dimen.content_image_radius);
         density = getResources().getDisplayMetrics().density;
         primaryColor = MaterialColors.getColor(this, androidx.appcompat.R.attr.colorPrimary);
 
@@ -61,14 +66,19 @@ public class DetectionImageView extends AppCompatImageView {
 
     @Override
     protected void onDraw(@NonNull Canvas canvas) {
-        super.onDraw(canvas);
         Drawable drawable = getDrawable();
-        if (drawable == null || objects.isEmpty()) {
+        if (drawable == null) {
             return;
         }
         //Hình chữ nhật mà ảnh thực sự chiếm trong view sau khi fitCenter
         imageRect.set(0, 0, drawable.getIntrinsicWidth(), drawable.getIntrinsicHeight());
         getImageMatrix().mapRect(imageRect);
+        imageClip.rewind();
+        imageClip.addRoundRect(imageRect, cornerRadius, cornerRadius, Path.Direction.CW);
+        int saved = canvas.save();
+        canvas.clipPath(imageClip);
+        super.onDraw(canvas);
+        canvas.restoreToCount(saved);
 
         for (int i = 0; i < objects.size(); i++) {
             if (i != selectedIndex) {
