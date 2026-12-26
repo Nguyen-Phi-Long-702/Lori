@@ -4,6 +4,7 @@ import android.os.Bundle;
 import android.view.View;
 import android.widget.TextView;
 
+import androidx.annotation.IdRes;
 import androidx.annotation.Nullable;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.appcompat.app.AppCompatActivity;
@@ -24,6 +25,8 @@ import com.example.lori.viewmodel.QuizExamAiInsightViewModel;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 
 public class MainActivity extends AppCompatActivity {
+    private BottomNavigationView bottomNav;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         //Áp dụng lại giao diện tối đã lưu, phòng trường hợp hệ điều hành khôi phục thẳng mainactivity mà không chạy lại splashactivity
@@ -44,7 +47,7 @@ public class MainActivity extends AppCompatActivity {
                 .findFragmentById(R.id.nav_host_fragment);
         NavController navController = navHostFragment.getNavController();
 
-        BottomNavigationView bottomNav = findViewById(R.id.bottom_nav);
+        bottomNav = findViewById(R.id.bottom_nav);
         //main đã đệm thanh hệ thống ở trên; chặn BottomNavigationView tự cộng thêm inset đó lần nữa
         ViewCompat.setOnApplyWindowInsetsListener(bottomNav, (v, insets) -> insets);
         //Đồng bộ bottomnavigationview với navcontroller
@@ -89,6 +92,12 @@ public class MainActivity extends AppCompatActivity {
                 bottomNav.getMenu().findItem(parentTabId).setChecked(true);
             }
         });
+    }
+
+    public void openTab(@IdRes int tabId) {
+        if (bottomNav.getSelectedItemId() != tabId) {
+            bottomNav.setSelectedItemId(tabId);
+        }
     }
 
     //Ánh xạ một màn hình con về đúng tab cha của nó trên thanh điều hướng dưới

@@ -20,6 +20,7 @@ import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.Navigation;
 
+import com.example.lori.MainActivity;
 import com.example.lori.R;
 import com.example.lori.utils.ExpFormatter;
 import com.example.lori.viewmodel.HomeViewModel;
@@ -85,7 +86,7 @@ public class HomeFragment extends Fragment {
         TextView tvProgressSubtitle = view.findViewById(R.id.tvProgressSubtitle);
         MaterialButton btnStartLearning = view.findViewById(R.id.btnStartLearning);
         view.findViewById(R.id.btnHomeLookup).setOnClickListener(v ->
-                Navigation.findNavController(v).navigate(R.id.dictionaryFragment));
+                ((MainActivity) requireActivity()).openTab(R.id.dictionaryFragment));
         View cardAiTutor = view.findViewById(R.id.cardAiTutor);
         View layoutProgress = view.findViewById(R.id.layoutProgress);
 
@@ -133,7 +134,7 @@ public class HomeFragment extends Fragment {
 
         //Chuyển đến danh sách chủ đề để bắt đầu học
         btnStartLearning.setOnClickListener(v ->
-                Navigation.findNavController(v).navigate(R.id.topicListFragment));
+                ((MainActivity) requireActivity()).openTab(R.id.topicListFragment));
 
         //Premium: mở AI Tutor Home; Free: mở dialog nâng cấp (giống cách QuizFragment gác tính năng Premium)
         cardAiTutor.setOnClickListener(v -> {

@@ -19,6 +19,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 
+import com.example.lori.MainActivity;
 import com.example.lori.R;
 import com.example.lori.data.remote.dto.LeaderboardEntryResponse;
 import com.example.lori.data.remote.dto.LeaderboardMeResponse;
@@ -89,8 +90,11 @@ public class LeaderboardFragment extends Fragment {
         swipeRefresh = view.findViewById(R.id.swipeLeaderboard);
         rvLeaderboard = view.findViewById(R.id.rvLeaderboard);
         emptyState = view.findViewById(R.id.layoutLeaderboardEmpty);
-        view.findViewById(R.id.btnLeaderboardStudy).setOnClickListener(v ->
-                Navigation.findNavController(v).navigate(R.id.topicListFragment));
+        view.findViewById(R.id.btnLeaderboardStudy).setOnClickListener(v -> {
+            //Đóng bảng xếp hạng trước khi NavigationUI lưu trạng thái tab Tôi.
+            Navigation.findNavController(v).popBackStack(R.id.profileFragment, false);
+            ((MainActivity) requireActivity()).openTab(R.id.topicListFragment);
+        });
         layoutError = view.findViewById(R.id.layoutLeaderboardError);
         tvError = view.findViewById(R.id.tvLeaderboardError);
         cardMe = view.findViewById(R.id.cardLeaderboardMe);
