@@ -88,6 +88,9 @@ public class LearningInsightFragment extends Fragment {
                              ChipGroup chipStrengths, View tvNoStrengths, LinearLayout llWeaknesses,
                              View tvNoWeaknesses, View btnReview) {
         //Chưa đủ câu ngữ pháp thì không hiện "A1" như một kết quả
+        progressLevel.setVisibility(profile.levelEstimated ? View.VISIBLE : View.GONE);
+        tvLevel.setVisibility(profile.levelEstimated ? View.VISIBLE : View.GONE);
+        tvLevel.setGravity(android.view.Gravity.CENTER);
         tvLevel.setText(profile.levelEstimated ? profile.estimatedLevel : getString(R.string.learning_insight_level_unknown));
         ((TextView) requireView().findViewById(R.id.tvLearningLevelCaption)).setText(profile.levelEstimated
                 ? R.string.learning_insight_level_caption

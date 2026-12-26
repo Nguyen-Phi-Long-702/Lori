@@ -130,7 +130,7 @@ public class QuizExamAiInsightFragment extends Fragment {
             llWeak.removeAllViews();
             for (AiInsight.WeakRow row : insight.weakRows) {
                 AiInsightViews.addWeakRow(llWeak, row.name,
-                        getString(R.string.ai_weak_wrong_format, row.wrong, row.total), row.wrongPercent, null);
+                        getString(R.string.ai_weak_right_format, row.total - row.wrong, row.total), row.total == 0 ? 0 : 100 - row.wrongPercent, null);
             }
             AiInsightViews.bindRecommendations(llRecommendations, insight.recommendations, this::openLesson);
         });

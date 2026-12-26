@@ -98,7 +98,7 @@
         android:layout_height="0dp"
         android:layout_weight="1"
         android:requiresFadingEdge="vertical"
-        android:fadingEdgeLength="24dp"
+        android:fadingEdgeLength="8dp"
         android:visibility="gone">
 
         <LinearLayout
@@ -127,7 +127,7 @@
                         android:layout_height="wrap_content"
                         android:letterSpacing="0.08"
                         android:text="@string/ai_review_eyebrow"
-                        android:textColor="?attr/colorPrimary"
+                        android:textColor="?attr/colorOnPrimaryContainer"
                         android:textSize="12sp"
                         android:textStyle="bold" />
 

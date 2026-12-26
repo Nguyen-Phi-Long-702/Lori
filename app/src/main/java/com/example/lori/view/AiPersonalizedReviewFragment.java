@@ -111,8 +111,8 @@ public class AiPersonalizedReviewFragment extends Fragment {
             for (LearningTopicResponse topic : topics) {
                 int total = topic.correctCount + topic.incorrectCount;
                 AiInsightViews.addWeakRow(llTopics, topic.topicName,
-                        getString(R.string.ai_weak_wrong_format, topic.incorrectCount, total),
-                        total == 0 ? 0 : topic.incorrectCount * 100 / total,
+                        getString(R.string.ai_weak_right_format, topic.correctCount, total),
+                        total == 0 ? 0 : topic.correctCount * 100 / total,
                         () -> openExercise(topic));
             }
             AiInsightViews.bindRecommendations(llRecommendations, result.recommendations, this::openLesson);

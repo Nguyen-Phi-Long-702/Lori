@@ -107,8 +107,8 @@
 
             <!-- Vòng tròn trình độ: vòng = (vị trí mức A1..C1) / 5, max 1000 = phần nghìn (giống vòng điểm ở màn Kết quả bài thi) -->
             <FrameLayout
-                android:layout_width="160dp"
-                android:layout_height="160dp"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
                 android:layout_gravity="center_horizontal">
 
                 <com.google.android.material.progressindicator.CircularProgressIndicator

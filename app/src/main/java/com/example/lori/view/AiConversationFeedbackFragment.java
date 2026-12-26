@@ -48,7 +48,7 @@ public class AiConversationFeedbackFragment extends Fragment {
         view.findViewById(R.id.btnBackAiConversationFeedback).setOnClickListener(v -> navController.navigateUp());
         //Xong: về thẳng AI Tutor Home; rời graph hội thoại nên buổi này bị hủy
         view.findViewById(R.id.btnConversationDone)
-                .setOnClickListener(v -> navController.popBackStack(R.id.aiTutorHomeFragment, false));
+                .setOnClickListener(v -> navController.popBackStack(R.id.aiConversationFragment, false));
 
         viewModel.getFeedback().observe(getViewLifecycleOwner(), feedback -> {
             if (feedback == null) {
@@ -97,6 +97,15 @@ public class AiConversationFeedbackFragment extends Fragment {
                     : item.better);
             ((TextView) row.findViewById(R.id.tvFeedbackExplanation)).setText(item.explanation);
             container.addView(row);
+            if (titleRes == R.string.ai_conversation_feedback_phrases && item.better != null) {
+                android.widget.ImageButton play = new android.widget.ImageButton(requireContext());
+                play.setImageResource(R.drawable.ic_speaker);
+                play.setContentDescription(getString(R.string.cd_speak));
+                int size = Math.round(48 * getResources().getDisplayMetrics().density);
+                play.setOnClickListener(v -> com.example.lori.utils.SpeechHelper.getInstance(requireContext())
+                        .speak(item.better, "feedback_phrase"));
+                container.addView(play, size, size);
+            }
         }
         parent.addView(section);
     }

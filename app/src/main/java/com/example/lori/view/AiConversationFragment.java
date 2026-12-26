@@ -48,8 +48,9 @@ public class AiConversationFragment extends Fragment {
         RecyclerView rvModes = view.findViewById(R.id.rvAiConversationModes);
         rvModes.setLayoutManager(new GridLayoutManager(requireContext(), COLUMNS));
         AiConversationModeAdapter.OnModeClickListener start = mode -> {
-            viewModel.startSession(mode.getId());
-            navController.navigate(R.id.action_aiConversationFragment_to_aiConversationChatFragment);
+            if (NavigationActions.open(this, R.id.action_aiConversationFragment_to_aiConversationChatFragment)) {
+                viewModel.startSession(mode.getId());
+            }
         };
         List<ConversationMode> modes = new ArrayList<>(ConversationMode.ALL);
         ConversationMode ielts = ConversationMode.find("ielts_speaking");

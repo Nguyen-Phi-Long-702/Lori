@@ -21,7 +21,7 @@ public class ConversationMode {
             new ConversationMode("interview", R.string.ai_conversation_mode_interview,
                     R.string.ai_conversation_role_interview, R.drawable.ic_feature_interview),
             new ConversationMode("daily", R.string.ai_conversation_mode_daily,
-                    R.string.ai_conversation_role_daily, R.drawable.ic_feature_daily),
+                    R.string.ai_conversation_role_daily, R.drawable.ic_ai_chat),
             new ConversationMode("teacher", R.string.ai_conversation_mode_teacher,
                     R.string.ai_conversation_role_teacher, R.drawable.ic_feature_teacher),
             new ConversationMode("partner", R.string.ai_conversation_mode_partner,
