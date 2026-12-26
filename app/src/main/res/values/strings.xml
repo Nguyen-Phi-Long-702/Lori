@@ -40,8 +40,8 @@
     <string name="onboarding_desc_2">Tra cứu tức thời, hoàn toàn offline. Không cần chờ mạng, không giới hạn số lần tra.</string>
     <string name="onboarding_title_3">Premium: Đề thi và Trợ lý tiếng Anh</string>
     <string name="onboarding_desc_3">Nâng cấp Premium để luyện đề TOEIC/IELTS, học cùng Trợ lý tiếng Anh cá nhân&#160;hóa, nhận diện ảnh.</string>
-    <string name="onboarding_title_4">Dữ liệu của bạn được bảo vệ</string>
-    <string name="onboarding_desc_4">Dữ liệu học tập luôn được bảo vệ. Không chia sẻ thông tin ngoài ý muốn của bạn.</string>
+    <string name="onboarding_title_4">Dữ liệu học tập của bạn</string>
+    <string name="onboarding_desc_4">Lori lưu tiến độ trên máy và đồng bộ khi có mạng. Khi bạn chụp hoặc chọn ảnh để học từ, Lori gửi ảnh lên máy chủ để nhận diện.</string>
 
     <string name="topic_word_count_format">%1$d từ</string>
     <string name="topic_quiz_done">Đã làm bài</string>
