@@ -12,4 +12,5 @@ public class UserStatsResponse {
     public int level;
     public int currentStreak;
     public int longestStreak;
+    public java.util.List<String> recentStudyDates;
 }

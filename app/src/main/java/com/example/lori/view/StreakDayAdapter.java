@@ -39,13 +39,13 @@ public class StreakDayAdapter extends RecyclerView.Adapter<StreakDayAdapter.Stre
     public void onBindViewHolder(@NonNull StreakDayViewHolder holder, int position) {
         ProfileViewModel.StreakDay day = days.get(position);
         //Ô chưa học hiện ngày trong tháng (khớp lịch thật); ô đã học hiện ✓
-        String pattern = position == 0 || new SimpleDateFormat("d", Locale.ROOT).format(day.date).equals("1")
-                ? "d/M" : "d";
-        holder.tvDay.setText(new SimpleDateFormat(pattern, Locale.getDefault()).format(day.date));
-        holder.tvDay.setActivated(android.text.format.DateUtils.isToday(day.date.getTime()));
+        SimpleDateFormat format = new SimpleDateFormat("dd/MM", Locale.getDefault());
+        format.setTimeZone(java.util.TimeZone.getTimeZone("Asia/Ho_Chi_Minh"));
+        String date = format.format(day.date);
+        format.applyPattern("d");
+        holder.tvDay.setText(format.format(day.date));
+        holder.tvDay.setActivated(position == days.size() - 1);
         holder.tvDay.setSelected(day.studied);
-        //Ô chỉ hiện số thứ tự hoặc ✓ nên trình đọc màn hình cần ngày thật và trạng thái học
-        String date = new SimpleDateFormat("dd/MM", Locale.getDefault()).format(day.date);
         holder.tvDay.setContentDescription(holder.itemView.getContext().getString(
                 day.studied ? R.string.cd_streak_day_studied : R.string.cd_streak_day_missed, date));
     }
