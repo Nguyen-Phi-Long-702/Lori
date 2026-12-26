@@ -71,7 +71,12 @@ public class LeaderboardPodiumAdapter extends RecyclerView.Adapter<LeaderboardPo
         slot.setVisibility(View.VISIBLE);
         Context context = slot.getContext();
         avatar.bind(entry.displayName, entry.avatarUrl);
-        tvName.setText(entry.displayName);
+        tvName.setText(LeaderboardAdapter.displayName(context, entry));
+        float density = context.getResources().getDisplayMetrics().density;
+        ViewGroup.LayoutParams params = tvBar.getLayoutParams();
+        params.height = Math.round((entry.rank == 1 ? 78 : entry.rank == 2 ? 56 : 40) * density);
+        tvBar.setLayoutParams(params);
+        tvBar.setElevation(2 * density);
         tvScore.setText(context.getString(R.string.leaderboard_score_format, ExpFormatter.format(entry.score)));
         tvBar.setText(String.valueOf(entry.rank));
         int barColor = entry.rank == 1 ? R.color.leaderboard_gold

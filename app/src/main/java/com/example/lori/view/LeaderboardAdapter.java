@@ -12,6 +12,7 @@ import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.lori.R;
+import com.example.lori.data.local.SessionManager;
 import com.example.lori.data.remote.dto.LeaderboardEntryResponse;
 import com.example.lori.utils.ExpFormatter;
 
@@ -25,14 +26,13 @@ public class LeaderboardAdapter extends ListAdapter<LeaderboardEntryResponse, Le
                 @Override
                 public boolean areItemsTheSame(@NonNull LeaderboardEntryResponse oldItem,
                                                @NonNull LeaderboardEntryResponse newItem) {
-                    return oldItem.rank == newItem.rank && Objects.equals(oldItem.displayName, newItem.displayName)
-                    && Objects.equals(oldItem.avatarUrl, newItem.avatarUrl);
+                    return oldItem == newItem || oldItem.userId != null && oldItem.userId.equals(newItem.userId);
                 }
 
                 @Override
                 public boolean areContentsTheSame(@NonNull LeaderboardEntryResponse oldItem,
                                                   @NonNull LeaderboardEntryResponse newItem) {
-                    return oldItem.score == newItem.score
+                    return oldItem.rank == newItem.rank && oldItem.score == newItem.score
                             && Objects.equals(oldItem.displayName, newItem.displayName)
                             && Objects.equals(oldItem.avatarUrl, newItem.avatarUrl);
                 }
@@ -57,12 +57,17 @@ public class LeaderboardAdapter extends ListAdapter<LeaderboardEntryResponse, Le
 
         holder.tvRank.setText(context.getString(R.string.leaderboard_rank_format, entry.rank));
         holder.avatar.bind(entry.displayName, entry.avatarUrl);
-        holder.tvName.setText(entry.displayName);
+        holder.tvName.setText(displayName(context, entry));
         holder.tvScore.setText(context.getString(R.string.leaderboard_score_format,
                 ExpFormatter.format(entry.score)));
     }
 
     //viewholder giữ các thành phần giao diện của một dòng
+    static String displayName(Context context, LeaderboardEntryResponse entry) {
+        boolean self = entry.userId != null && entry.userId.equals(SessionManager.getInstance(context).getUserId());
+        return self ? context.getString(R.string.leaderboard_you_name, entry.displayName) : entry.displayName;
+    }
+
     static class RowViewHolder extends RecyclerView.ViewHolder {
         final TextView tvRank;
         final AvatarView avatar;

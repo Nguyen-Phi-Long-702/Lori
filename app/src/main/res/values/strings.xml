@@ -679,4 +679,5 @@
     <string name="profile_my_words_desc">Xem và ôn lại những từ đã lưu trên thiết bị</string>
     <string name="my_words_review_title">%1$d/%2$d · %3$s</string>
     <string name="profile_streak_legend_today">Dấu chấm đánh dấu ngày đã học. Ô có viền là hôm nay.</string>
+    <string name="leaderboard_you_name">Bạn · %1$s</string>
 </resources>

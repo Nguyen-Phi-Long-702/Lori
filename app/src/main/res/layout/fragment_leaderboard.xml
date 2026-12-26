@@ -145,7 +145,9 @@
                 android:layout_height="match_parent"
                 android:clipToPadding="false"
                 android:paddingBottom="8dp"
-                tools:listitem="@layout/item_leaderboard_row" />
+                tools:listitem="@layout/item_leaderboard_row"
+            android:requiresFadingEdge="vertical"
+            android:fadingEdgeLength="10dp" />
         </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
 
         <LinearLayout
