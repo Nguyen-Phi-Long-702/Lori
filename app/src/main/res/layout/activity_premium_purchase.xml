@@ -384,9 +384,8 @@
                         <ImageView
                             android:layout_width="28dp"
                             android:layout_height="28dp"
-                            android:src="@drawable/ic_ai_chat"
                             android:contentDescription="@null"
-                            app:tint="?attr/colorPrimary" />
+                            android:src="@drawable/ic_feature_chatbot" />
 
                         <TextView
                             android:layout_width="0dp"

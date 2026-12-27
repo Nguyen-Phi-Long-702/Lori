@@ -23,12 +23,11 @@
             app:tint="?attr/colorOnSurface" />
 
         <ImageView
-            android:layout_width="28dp"
-            android:layout_height="28dp"
-            android:layout_marginStart="8dp"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:layout_marginStart="4dp"
             android:importantForAccessibility="no"
-            android:src="@drawable/ic_feature_chart"
-            app:tint="?attr/colorPrimary" />
+            android:src="@drawable/ic_feature_chatbot" />
 
         <TextView
             android:layout_width="0dp"

@@ -22,12 +22,11 @@
             app:tint="?attr/colorOnSurface" />
 
         <ImageView
-            android:layout_width="32dp"
-            android:layout_height="32dp"
-            android:layout_marginStart="8dp"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:layout_marginStart="4dp"
             android:contentDescription="@null"
-            android:src="@drawable/ic_ai_chat"
-            app:tint="?attr/colorPrimary" />
+            android:src="@drawable/ic_feature_chatbot" />
 
         <LinearLayout
             android:layout_width="0dp"
