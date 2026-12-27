@@ -25,6 +25,7 @@ import com.example.lori.ExamTakingActivity;
 import com.example.lori.R;
 import com.example.lori.viewmodel.ExamListViewModel;
 import android.widget.RadioGroup;
+import com.google.android.material.button.MaterialButton;
 import com.google.android.material.progressindicator.LinearProgressIndicator;
 
 import java.util.List;
@@ -97,7 +98,7 @@ public class ExamListFragment extends Fragment {
         rvResults.setAdapter(resultAdapter);
 
         TextView title = view.findViewById(R.id.tvExamListTitle);
-        TextView historyButton = view.findViewById(R.id.chipExamHistory);
+        MaterialButton historyButton = view.findViewById(R.id.chipExamHistory);
         historyButton.setOnClickListener(v -> viewModel.selectTab(
                 ExamListViewModel.TAB_HISTORY.equals(viewModel.getSelectedTab().getValue())
                         ? tabForChip(chipGroupExam.getCheckedRadioButtonId()) : ExamListViewModel.TAB_HISTORY));
@@ -121,6 +122,7 @@ public class ExamListFragment extends Fragment {
             boolean history = ExamListViewModel.TAB_HISTORY.equals(tab);
             title.setText(history ? R.string.exam_tab_history : R.string.exam_screen_title);
             historyButton.setText(history ? R.string.exam_screen_title : R.string.exam_tab_history);
+            historyButton.setIconResource(history ? 0 : R.drawable.ic_history);
             if (!history) chipGroupExam.check(chipIdForTab(tab));
             render();
         });

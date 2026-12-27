@@ -96,10 +96,7 @@ public class MyWordsFragment extends Fragment {
             count.setText(getString(R.string.topic_word_count_format, results.size()));
             view.findViewById(R.id.layoutWordTools).setVisibility(words.isEmpty() ? View.GONE : View.VISIBLE);
             view.findViewById(R.id.layoutMyWordsEmpty).setVisibility(results.isEmpty() ? View.VISIBLE : View.GONE);
-            tvEmpty.setCompoundDrawablesRelativeWithIntrinsicBounds(0, words.isEmpty()
-                    ? R.drawable.ic_action_bookmark_add : R.drawable.ic_state_search_off, 0, 0);
-            tvEmpty.setText(words.isEmpty() ? R.string.my_words_empty : R.string.search_no_match);
-            add.setVisibility(words.isEmpty() ? View.VISIBLE : View.GONE);
+            if (results.isEmpty()) bindEmptyState(tvEmpty, add, words.isEmpty());
             review.setEnabled(!results.isEmpty());
             review.setOnClickListener(v -> reviewWords(results, 0, false));
             if (reviewDialog == null && reviewIndex >= 0 && reviewIndex < results.size()) {
@@ -109,6 +106,16 @@ public class MyWordsFragment extends Fragment {
         };
         TextChanges.listen(search, text -> filter.run());
         viewModel.getWords().observe(getViewLifecycleOwner(), words -> filter.run());
+    }
+
+    static void bindEmptyState(TextView message, View add, boolean noSavedWords) {
+        message.setCompoundDrawablesRelativeWithIntrinsicBounds(0,
+                noSavedWords ? R.drawable.ic_feature_camera : R.drawable.ic_state_search_off, 0, 0);
+        if (noSavedWords) {
+            message.getCompoundDrawablesRelative()[1].mutate().setTint(message.getContext().getColor(R.color.lori_primary));
+        }
+        message.setText(noSavedWords ? R.string.my_words_empty : R.string.search_no_match);
+        add.setVisibility(noSavedWords ? View.VISIBLE : View.GONE);
     }
 
     private void reviewWords(List<MyWord> words, int index, boolean showMeaning) {
