@@ -334,10 +334,11 @@
                         <ImageView
                             android:layout_width="56dp"
                             android:layout_height="32dp"
-                            android:background="@drawable/bg_feature_logo"
-                            android:padding="4dp"
+                            android:padding="2dp"
                             android:scaleType="fitCenter"
                             android:src="@drawable/ic_toeic"
+                            app:tint="@color/premium_logo_tint"
+                            app:tintMode="src_atop"
                             android:contentDescription="@null" />
 
                         <TextView
@@ -361,10 +362,11 @@
                         <ImageView
                             android:layout_width="56dp"
                             android:layout_height="32dp"
-                            android:background="@drawable/bg_feature_logo"
-                            android:padding="4dp"
+                            android:padding="2dp"
                             android:scaleType="fitCenter"
                             android:src="@drawable/ic_ielts"
+                            app:tint="@color/premium_logo_tint"
+                            app:tintMode="src_atop"
                             android:contentDescription="@null" />
 
                         <TextView

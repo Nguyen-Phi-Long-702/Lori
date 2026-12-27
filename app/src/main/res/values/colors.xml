@@ -4,6 +4,7 @@
     <color name="premium_badge_gradient_start">#D4A843</color>
     <color name="premium_badge_gradient_end">#F5D580</color>
     <color name="premium_badge_text">#4A3500</color>
+    <color name="premium_logo_tint">@android:color/transparent</color>
     <color name="premium_hero_start">@color/lori_navy</color>
     <color name="premium_hero_center">@color/avatar_blue</color>
     <color name="premium_hero_end">@color/avatar_teal</color>

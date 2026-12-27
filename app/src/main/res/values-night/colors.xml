@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="lori_primary">#5AA9E6</color>
+    <color name="premium_logo_tint">#70FFFFFF</color>
     <color name="lori_on_primary">#0B2438</color>
     <color name="lori_primary_container">#14507F</color>
     <color name="lori_on_primary_container">#D3E5F5</color>
