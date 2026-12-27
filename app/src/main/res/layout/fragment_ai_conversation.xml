@@ -75,7 +75,8 @@
                 android:layout_height="wrap_content"
                 android:layout_margin="16dp"
                 android:text="@string/ai_conversation_mode_ielts_speaking"
-                app:icon="@drawable/ic_ai_chat"
+                app:icon="@drawable/ic_feature_speaking"
+                app:iconSize="24dp"
                 app:iconGravity="textStart" />
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
