@@ -332,11 +332,13 @@
                         android:orientation="horizontal">
 
                         <ImageView
-                            android:layout_width="28dp"
-                            android:layout_height="28dp"
-                            android:src="@drawable/ic_nav_exam"
-                            android:contentDescription="@null"
-                            app:tint="?attr/colorPrimary" />
+                            android:layout_width="56dp"
+                            android:layout_height="32dp"
+                            android:background="@drawable/bg_feature_logo"
+                            android:padding="4dp"
+                            android:scaleType="fitCenter"
+                            android:src="@drawable/ic_toeic"
+                            android:contentDescription="@null" />
 
                         <TextView
                             android:layout_width="0dp"
@@ -357,11 +359,13 @@
                         android:orientation="horizontal">
 
                         <ImageView
-                            android:layout_width="28dp"
-                            android:layout_height="28dp"
-                            android:src="@drawable/ic_exam_questions"
-                            android:contentDescription="@null"
-                            app:tint="?attr/colorPrimary" />
+                            android:layout_width="56dp"
+                            android:layout_height="32dp"
+                            android:background="@drawable/bg_feature_logo"
+                            android:padding="4dp"
+                            android:scaleType="fitCenter"
+                            android:src="@drawable/ic_ielts"
+                            android:contentDescription="@null" />
 
                         <TextView
                             android:layout_width="0dp"
@@ -382,8 +386,10 @@
                         android:orientation="horizontal">
 
                         <ImageView
-                            android:layout_width="28dp"
-                            android:layout_height="28dp"
+                            android:layout_width="56dp"
+                            android:layout_height="32dp"
+                            android:padding="2dp"
+                            android:scaleType="fitCenter"
                             android:contentDescription="@null"
                             android:src="@drawable/ic_feature_chatbot" />
 
@@ -406,9 +412,9 @@
                         android:orientation="horizontal">
 
                         <ImageView
-                            android:layout_width="28dp"
-                            android:layout_height="28dp"
-                            android:padding="3dp"
+                            android:layout_width="56dp"
+                            android:layout_height="32dp"
+                            android:padding="5dp"
                             android:scaleType="fitCenter"
                             android:src="@drawable/ic_feature_target"
                             android:contentDescription="@null"
@@ -433,9 +439,9 @@
                         android:orientation="horizontal">
 
                         <ImageView
-                            android:layout_width="28dp"
-                            android:layout_height="28dp"
-                            android:padding="3dp"
+                            android:layout_width="56dp"
+                            android:layout_height="32dp"
+                            android:padding="5dp"
                             android:scaleType="fitCenter"
                             android:src="@drawable/ic_feature_camera"
                             android:contentDescription="@null"
