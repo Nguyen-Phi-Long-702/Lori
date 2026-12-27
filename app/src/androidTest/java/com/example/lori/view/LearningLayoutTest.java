@@ -8,7 +8,9 @@ import static org.junit.Assert.assertTrue;
 import android.content.Context;
 import android.content.res.Configuration;
 import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
+import android.graphics.Color;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.view.ContextThemeWrapper;
@@ -26,6 +28,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
 
 import com.example.lori.R;
+import com.example.lori.data.local.entity.GrammarLesson;
 import com.example.lori.data.local.entity.Topic;
 import com.example.lori.data.remote.dto.ExamResultDetailResponse.Item;
 import com.example.lori.viewmodel.ChatItem;
@@ -195,6 +198,85 @@ public class LearningLayoutTest {
             avatar.bind("Minh", null);
             assertEquals(View.INVISIBLE, photo.getVisibility());
         });
+    }
+
+    @Test
+    public void grammarRowsKeepTheirStatusIconWhenReused() {
+        InstrumentationRegistry.getInstrumentation().runOnMainSync(() -> {
+            GrammarLesson lesson = new GrammarLesson();
+            lesson.id = 1;
+            lesson.titleVi = "Thì hiện tại đơn";
+            lesson.level = "beginner";
+            GrammarAdapter adapter = new GrammarAdapter(null);
+            adapter.setLessons(Collections.singletonList(lesson));
+            for (int mode : new int[]{Configuration.UI_MODE_NIGHT_NO, Configuration.UI_MODE_NIGHT_YES}) {
+                Context context = themedContext(mode);
+                GrammarAdapter.GrammarViewHolder holder = adapter.onCreateViewHolder(new FrameLayout(context), 0);
+                for (boolean done : new boolean[]{false, true, false}) {
+                    adapter.setCompletedLessonIds(done ? Collections.singleton(lesson.id) : Collections.emptySet());
+                    adapter.onBindViewHolder(holder, 0);
+                    int icon = done ? R.drawable.ic_action_check : R.drawable.ic_action_minus;
+                    assertIcon(context, icon, holder.tvLessonStatus.getCompoundDrawablesRelative()[0]);
+                    assertEquals(context.getString(done ? R.string.grammar_progress_done : R.string.grammar_progress_not_done),
+                            holder.tvLessonStatusLabel.getText().toString());
+                }
+            }
+        });
+    }
+
+    @Test
+    public void emptyWordListAndEmptySearchShowDifferentIcons() {
+        InstrumentationRegistry.getInstrumentation().runOnMainSync(() -> {
+            for (int mode : new int[]{Configuration.UI_MODE_NIGHT_NO, Configuration.UI_MODE_NIGHT_YES}) {
+                Context context = themedContext(mode);
+                View screen = LayoutInflater.from(context).inflate(R.layout.fragment_my_words, new FrameLayout(context), false);
+                TextView message = screen.findViewById(R.id.tvMyWordsEmpty);
+                View add = screen.findViewById(R.id.btnAddWords);
+                for (boolean empty : new boolean[]{true, false, true}) {
+                    MyWordsFragment.bindEmptyState(message, add, empty);
+                    int icon = empty ? R.drawable.ic_feature_camera : R.drawable.ic_state_search_off;
+                    assertIcon(context, icon, message.getCompoundDrawablesRelative()[1]);
+                    assertEquals(context.getString(empty ? R.string.my_words_empty : R.string.search_no_match),
+                            message.getText().toString());
+                    assertEquals(empty ? View.VISIBLE : View.GONE, add.getVisibility());
+                }
+            }
+        });
+    }
+
+    private void assertIcon(Context context, int expectedId, Drawable actual) {
+        assertNotNull(actual);
+        Drawable expected = context.getDrawable(expectedId);
+        assertEquals(expected.getIntrinsicWidth(), actual.getBounds().width());
+        assertEquals(expected.getIntrinsicHeight(), actual.getBounds().height());
+        expected.setBounds(actual.getBounds());
+        if (expectedId == R.drawable.ic_feature_camera) {
+            expected.mutate().setTint(context.getColor(R.color.lori_primary));
+        } else {
+            expected.mutate().setTint(Color.BLACK);
+            actual.mutate().setTint(Color.BLACK);
+        }
+        assertTrue(renderIcon(expected).sameAs(renderIcon(actual)));
+    }
+
+    private Bitmap renderIcon(Drawable icon) {
+        Bitmap bitmap = Bitmap.createBitmap(icon.getBounds().width(), icon.getBounds().height(), Bitmap.Config.ARGB_8888);
+        icon.draw(new Canvas(bitmap));
+        return bitmap;
+    }
+
+    @Test
+    public void premiumExamLogosHaveTransparentCorners() {
+        Context context = ApplicationProvider.getApplicationContext();
+        for (int logo : new int[]{R.drawable.ic_toeic, R.drawable.ic_ielts}) {
+            Bitmap image = BitmapFactory.decodeResource(context.getResources(), logo);
+            assertTrue(image.hasAlpha());
+            for (int x : new int[]{0, image.getWidth() - 1}) {
+                for (int y : new int[]{0, image.getHeight() - 1}) {
+                    assertEquals(0, Color.alpha(image.getPixel(x, y)));
+                }
+            }
+        }
     }
 
     @Test
